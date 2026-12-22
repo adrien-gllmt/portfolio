@@ -22,10 +22,11 @@ Each environment has its own database, uploads and settings: nothing done in one
 ## How a deploy works
 
 Pushing a version tag starts the deploy workflow (`.github/workflows/deploy.yml`) on GitHub: a
-candidate (`v1.2.0-rc.1`) goes to staging, a release (`v1.2.0`) to production. It turns down a tag
-that isn't a version or isn't on its release branch (`v1.2.x` on `release/1.2`), and waits for the
-commit's checks ([handbook, On GitHub](../HANDBOOK.md#on-github)): unless they pass, nothing is
-deployed. Then:
+candidate (`v1.2.0-rc.1`) goes to staging, a release (`v1.2.0`) to production. Both only ever deploy
+from a release branch: the workflow turns down a tag that isn't a version or isn't on its release
+branch (`v1.2.x` on `release/1.2`), and anything started from elsewhere, `main` included, which the
+GitHub environments refuse too. It then waits for the commit's checks
+([handbook, On GitHub](../HANDBOOK.md#on-github)): unless they pass, nothing is deployed. Then:
 
 1. **It joins the server's VPN** as the environment's own member, then speaks to the environment's
    deploy gate over SSH.
@@ -47,9 +48,9 @@ deployed. Then:
 Runs wait their turn, oldest first: one deploy at a time on the server, and no rebuild is dropped.
 
 **Content rebuilds.** Publishing, unpublishing or deleting what the site shows asks for one, a
-minute after the last change: the same workflow, site only, built from the code that environment
-already runs. Drafts and autosaves don't. Actions → Deploy → Run workflow with **Content only** does
-the same by hand.
+minute after the last change: the same workflow, site only, started from the version's tag and built
+from the code that environment already runs. Drafts and autosaves don't. By hand: Actions → Deploy →
+Run workflow, from the release branch, with **Content only**.
 
 ## What the site needs from the server
 
@@ -187,10 +188,8 @@ below, and the infra playbook prints `VPN_ENDPOINT`, `VPN_SERVER_KEY` and `SSH_K
 
 ### 2. GitHub
 
-**Public or private.** In a public repository, everything below comes with GitHub Free. A private
-one needs GitHub Pro for the environments, their secrets and the branch and tag rules, and GitHub
-Enterprise for a required reviewer; on GitHub Free it has no environments at all, and the deploy
-workflow can't run without them.
+**The repository is public**, so everything below comes with GitHub Free. A private one would need
+GitHub Pro for the environments, their secrets and the rules, and the deploy can't run without them.
 
 **Settings → Environments**: create `staging` and `production`. Each holds the settings below; the
 workflow sends them to the server on every deploy, so change them here, not on the server. Values
@@ -208,8 +207,8 @@ Variables:
 | `MAIL_DAILY_LIMIT` | | | e.g. `15`, per environment: together under the mail host's daily limit |
 | `REBUILD_DELAY` | | | seconds after the last publish, `60` if empty |
 
-Secrets. A variable shows in the workflow's logs, which anyone can read in a public repository, so
-the way into the server and the admin's address are in here too:
+Secrets. Variables show in the workflow's logs, which anyone can read, so the way into the server
+and the admin's address are in here too:
 
 | Name | |
 | --- | --- |
@@ -232,41 +231,50 @@ A **required reviewer** on `production` makes each production deploy wait for ap
 holds the content rebuilds the CMS asks for too.
 
 The rebuild token reaches the repository's workflows and nothing else: whoever holds it (the CMS's
-server) can run, re-run or cancel deploys of commits already in the repository and delete their
-logs, but can't change the code, the secrets or the environments. Each environment can have its
-own. Note when it expires: rebuilds on publish stop with it.
+server) can run, re-run or cancel deploys of versions already tagged and delete their logs, but
+can't change the code, the secrets or the environments. Each environment can have its own. Note
+when it expires: rebuilds on publish stop with it.
 
 The images are private packages on GHCR; the workflow signs the server in for each deploy and
 out again.
 
-**Settings → General → Pull Requests**: allow merge commits and squash merging, with **Pull request
-title and description** as the squashed commit's default message. `feature/`, `fix/` and `hotfix/`
-branches are squashed; a merge commit is only for a release branch going back into `main`.
+**Settings → General → Pull Requests**: allow merge commits and squash merging, not rebase merging,
+with **Pull request title and description** as the squashed commit's default message. `feature/`,
+`fix/` and `hotfix/` branches are squashed; a merge commit is only for a release branch going back
+into `main`.
 
 **Settings → Rules → Rulesets**, one for the branches and one for the tags:
 
-- **`main` and `release/*`** take changes through pull requests only, never a force push, and need
-  three checks to pass: **Code**, **Whole stack**, and **Title and description**. The list offers
-  them once they've run. Creating a release branch is the one push, so tick **Do not require status
-  checks on creation**.
+- **`main` and `release/*`** take changes through pull requests only, can't be force-pushed or
+  deleted, and need three checks to pass: **Code**, **Whole stack**, and **Title and description**.
+  The list offers them once they've run. Creating a release branch is the one push, so tick **Do not
+  require status checks on creation**.
 - **`v*` tags** are restricted to the repository's admins for creating, moving and deleting, since
   pushing one deploys it.
 
-**Settings → Environments**: in each, limit **Deployment branches and tags** to `main`, where
-content rebuilds and Run workflow start, and to tags `v*`.
+**Settings → Environments**: in each, limit **Deployment branches and tags** to the tags `v*`, where
+deploys and content rebuilds start, and to the branches `release/*`, for runs by hand. Not `main`:
+staging and production only deploy from release branches.
 
-**Settings → Code security**: turn on Dependabot alerts and Dependabot security updates. Version
-updates need nothing more: `.github/dependabot.yml` sets them up ([Updates](#updates)).
+**Settings → Advanced Security**: turn on Dependabot alerts and Dependabot security updates, then
+secret scanning with push protection, which refuses a push holding a key or a token it recognises.
+Version updates need nothing more: `.github/dependabot.yml` sets them up ([Updates](#updates)).
+
+**Settings → Actions → General**: under **Approval for running fork pull request workflows from
+contributors**, require it for all external contributors, so nothing runs for a stranger's pull
+request before it's been looked at.
 
 ### 3. The first deploy
 
-1. Run the workflow for the environment. The CMS starts on an empty database and creates its tables.
+1. **Push the version's tag** ([Releasing, step by step](#releasing-step-by-step)): a candidate's
+   for staging, a release's for production. The CMS starts on an empty database and creates its
+   tables.
 2. **The first account** is created as the CMS starts, from `FIRST_ADMIN_EMAIL` and
    `FIRST_ADMIN_PASSWORD`, only while there is none. Until an account exists, the admin offers to
    create one to whoever arrives first (only VPN members reach it, but still): don't leave a new
    CMS without these set. Once signed in, remove the password secret.
 3. **Content.** An empty CMS can't build the site, so the first deploy stops at the site step. Fill
-   it, then run the workflow again:
+   it, then run that deploy again (**Re-run failed jobs**, on its page):
    - by hand in the admin, or
    - from another database, e.g. development's: its content only (the migrations made the tables),
      leaving out accounts, admin preferences and messages, then its uploads. On the PC, with the
@@ -307,14 +315,13 @@ what, for each.
 
 Known vulnerabilities in the packages are looked up every Monday
 (`.github/workflows/vulnerabilities.yml`): a serious one fails the run, and GitHub sends an email.
-In a public repository, GitHub stops the weekly runs after 60 days without a commit, and says so by
-email too.
+GitHub stops the weekly runs after 60 days without a commit, and says so by email too.
 
 ## Rolling back
 
-Deploy the version before by hand: Actions → Deploy → Run workflow, environment `production`,
-version `v1.1.0`. It doesn't wait for any check, and its CMS image is still in the registry, so only
-the site and its preview are built again.
+Deploy the version before by hand: Actions → Deploy → Run workflow, from the release branch,
+environment `production`, version `v1.1.0`. It doesn't wait for any check, and its CMS image is
+still in the registry, so only the site and its preview are built again.
 
 The CMS's migrations only go forward. If the version being left applied one (a new file in
 `apps/cms/src/migrations`), the older CMS may fail on the newer database, so put the database back
@@ -352,6 +359,6 @@ it healthy, then `dc restart web-green`.
 ## Not ready yet
 
 **Dev**, which runs `main`, isn't deployed by the workflow yet: the workflow and `deploy.sh` know
-only staging and production, and the server expects a `compose.dev.yaml` that today holds local
-development's database and Mailpit, so one of them gets renamed. Dev's build needs `NOINDEX` like
-staging's.
+only staging and production, both kept to release branches, and the server expects a
+`compose.dev.yaml` that today holds local development's database and Mailpit, so one of them gets
+renamed. Dev's build needs `NOINDEX` like staging's.

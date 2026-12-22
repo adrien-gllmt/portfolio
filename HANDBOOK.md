@@ -416,8 +416,8 @@ only. In development, Mailpit catches them all at http://localhost:8025.
 
 Publishing, unpublishing or deleting anything the site shows asks for a rebuild, a minute after the
 last change (`REBUILD_DELAY`, in seconds). That's a POST to `REBUILD_WEBHOOK_URL`
-(`src/rebuild.ts`), and GitHub's API then runs the deploy workflow, content only. Drafts and
-autosaves don't trigger anything.
+(`src/rebuild.ts`), and GitHub's API then runs the deploy workflow, content only, from the tag of
+the version that's running (`REBUILD_WEBHOOK_REF`). Drafts and autosaves don't trigger anything.
 
 ### SEO fields
 

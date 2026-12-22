@@ -4,6 +4,7 @@ const fetched = vi.fn(async (_url: string, _init: RequestInit) => new Response(n
 vi.useFakeTimers()
 vi.stubGlobal('fetch', fetched)
 vi.stubEnv('REBUILD_WEBHOOK_URL', 'https://api.example.com/dispatches')
+vi.stubEnv('REBUILD_WEBHOOK_REF', 'v1.2.0-rc.1')
 vi.stubEnv('REBUILD_WEBHOOK_TOKEN', 'token')
 vi.stubEnv('REBUILD_DELAY', '60')
 vi.stubEnv('DEPLOY_ENVIRONMENT', 'staging')
@@ -39,7 +40,7 @@ test('asks for one rebuild a minute after the last change, and says what changed
   expect(fetched).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(1_000)
   expect(asked()).toEqual([
-    { ref: 'main', inputs: { environment: 'staging', content_only: 'true', changes: 'projects, topics, site' } },
+    { ref: 'v1.2.0-rc.1', inputs: { environment: 'staging', content_only: 'true', changes: 'projects, topics, site' } },
   ])
   expect(fetched.mock.calls[0][1].headers).toMatchObject({ Authorization: 'Bearer token' })
 })

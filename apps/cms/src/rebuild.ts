@@ -29,7 +29,7 @@ async function send(payload: Payload, url: string) {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
-        ref: process.env.REBUILD_WEBHOOK_REF || 'main',
+        ref: process.env.REBUILD_WEBHOOK_REF,
         inputs: {
           environment: process.env.DEPLOY_ENVIRONMENT ?? '',
           content_only: 'true',
