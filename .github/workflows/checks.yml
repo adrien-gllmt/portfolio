@@ -83,6 +83,10 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: Build the images and deploy them here, with sample content
+        env:
+          # The site's build reads the CMS through the host's network. Building with Bake, GitHub's Compose (2.38) is
+          # refused it; without Bake it isn't. Compose 5.7 and later get it either way.
+          COMPOSE_BAKE: 'false'
         run: npm run e2e:up
 
       - name: Browser tests
