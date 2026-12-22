@@ -13,19 +13,30 @@
     "dev:web": "npm run dev -w @portfolio/web --",
     "dev:preview": "npm run dev:preview -w @portfolio/web --",
     "build:web": "npm run build -w @portfolio/web",
-    "check": "npm run lint && npm run check --workspaces --if-present",
+    "check": "npm run lint && npm run types && npm test",
     "lint": "biome ci && prettier --check \"**/*.astro\"",
     "format": "biome check --write && prettier --write \"**/*.astro\"",
+    "types": "tsc && tsc -p e2e && npm run check --workspaces --if-present",
+    "test": "vitest run",
+    "e2e": "playwright test -c e2e",
+    "e2e:up": "node e2e/stack.ts up",
+    "e2e:logs": "node e2e/stack.ts logs",
+    "e2e:down": "node e2e/stack.ts down",
     "dev:cms": "npm run dev -w @portfolio/cms --",
     "build:cms": "npm run build -w @portfolio/cms",
     "prepare": "node scripts/hooks.mjs"
   },
   "overrides": {
-    "dompurify": "^3.5.1"
+    "dompurify": "^3.5.1",
+    "happy-dom": "^21.0.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "prettier": "3.10.3",
-    "prettier-plugin-astro": "1.1.2"
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
   }
 }

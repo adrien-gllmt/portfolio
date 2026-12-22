@@ -1,0 +1,84 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { content } from '../settings.ts';
+import { expect, test } from '../test.ts';
+
+test.use({ contextOptions: { reducedMotion: 'reduce' }, expected: /status of 404/ });
+
+const themes = [
+  ['dark', 'night'],
+  ['light', 'day'],
+] as const;
+
+/** Holds what's on screen to the WCAG's A and AA rules, in both themes. */
+async function check(page: Page) {
+  for (const [colorScheme, theme] of themes) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    // Halfway from one theme to the other, a colour can be hard to read
+    await page.evaluate(() => {
+      const fading = document.getAnimations().filter((a) => a instanceof CSSTransition);
+      return Promise.allSettled(fading.map((a) => a.finished)).then(() => {});
+    });
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+      .analyze();
+    const found = violations.map(({ id, help, nodes }) => ({ id, help, at: nodes.map((n) => n.target.join(' ')) }));
+    expect.soft(found, `in the ${theme} theme`).toEqual([]);
+  }
+}
+
+/** The text that runs past the edges of the screen; a box that scrolls sideways may hold some. */
+const cutOff = (page: Page) =>
+  page.evaluate(() => {
+    const scrolls = (el: Element | null): boolean =>
+      !!el && (/auto|scroll/.test(getComputedStyle(el).overflowX) || scrolls(el.parentElement));
+    const found: string[] = [];
+    const range = document.createRange();
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const text = texts.currentNode;
+      const el = text.parentElement;
+      if (!text.textContent?.trim() || !el?.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        continue;
+      if (el.closest('[aria-hidden="true"], .sr-only') || scrolls(el)) continue;
+      range.selectNodeContents(text);
+      const { left, right } = range.getBoundingClientRect();
+      if (left < -1 || right > innerWidth + 1) found.push(text.textContent.trim());
+    }
+    return found;
+  });
+
+for (const lang of ['', '/en']) {
+  for (const path of ['/', '/projects/', `/projects/${content.withPicture}/`, '/blog/', '/blog/post-1/', '/nowhere/']) {
+    test(`${lang}${path}`, async ({ page }) => {
+      await page.goto(lang + path);
+      await check(page);
+      expect(await cutOff(page), 'cut off by the edge of the screen').toEqual([]);
+    });
+  }
+}
+
+test('the menu on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'larger screens show its links in the header');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await check(page);
+});
+
+test('the contact form, with mistakes and with an answer', async ({ page }) => {
+  await page.goto('/#contact');
+  await page.getByRole('button', { name: 'Envoyer le message' }).click();
+  await expect(page.getByLabel('Nom')).toHaveAttribute('aria-invalid', 'true');
+  await check(page);
+
+  await page.goto('/en/#contact-sent');
+  await expect(page.locator('[data-notice="sent"]')).toBeVisible();
+  await check(page);
+});
+
+test('a list where nothing matches the filters', async ({ page }) => {
+  await page.goto('/projects/?tags=vbnet,php,react');
+  await expect(page.getByText('Aucun projet ne réunit ces critères.')).toBeVisible();
+  await check(page);
+});
