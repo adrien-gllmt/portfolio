@@ -10,16 +10,17 @@ import { shows } from '@/lib/pictures';
 interface Props {
   project: Project;
   level?: 2 | 3;
+  large?: boolean;
   class?: string;
 }
-const { project: p, level = 3, class: className } = Astro.props;
+const { project: p, level = 3, large = false, class: className } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
 const lang = langOf(Astro);
 const s = await getUi(lang);
 ---
 
-<div class:list={['project-card', 'card', className]} data-project-card>
-  <Picture image={p.cover} label={s.projectScreenshot} sizes={shows.card} />
+<div class:list={['project-card', 'card', large && 'project-card--large', className]} data-project-card>
+  <Picture image={p.cover} label={s.projectScreenshot} sizes={large ? shows.largeCard : shows.card} />
   <div class="body">
     <div class="head">
       <H class="title text-subheading">
@@ -106,5 +107,26 @@ const s = await getUi(lang);
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-1);
+  }
+
+  @media (--tablet-up) {
+    .project-card--large .title {
+      font-size: var(--text-tagline);
+    }
+  }
+  @media (--desktop-up) {
+    .project-card--large {
+      display: grid;
+      grid-template-columns: 60% minmax(0, 1fr); /* shows.largeCard, lib/pictures.ts */
+      align-items: center;
+      gap: var(--group);
+    }
+    .project-card--large .body {
+      gap: var(--space-4);
+    }
+    .project-card--large .summary {
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+    }
   }
 </style>

@@ -1,7 +1,7 @@
 ---
 import '@/styles/components/deco.css';
 
-type Point = [ring: number, dy: number, r: number];
+type Point = [ring: number, angle: number, r: number];
 
 interface Props {
   edge?: 'left' | 'right';
@@ -15,14 +15,23 @@ const H = 900;
 const CY = 450;
 const RINGS = [450, 392, 340, 282, 230, 182];
 const ACCENT = 2;
+/* Past the screen's edge at rest: the turn brings them in as others leave */
+const BEYOND: Point[] = [
+  [5, -54, 4.5],
+  [3, -94, 4.5],
+  [1, -112, 6],
+  [5, 56, 4.5],
+  [2, 94, 4.5],
+  [0, 108, 6],
+];
 
 const {
   edge = 'right',
   points = [
-    [0, -380, 6],
-    [3, -60, 4.5],
-    [2, 150, 4.5],
-    [1, 330, 6],
+    [0, -58, 6],
+    [3, -12, 4.5],
+    [2, 26, 4.5],
+    [1, 57, 6],
   ],
   dot = 1,
   class: className,
@@ -30,7 +39,13 @@ const {
 
 const cx = edge === 'right' ? W + 130 : -130;
 const dir = edge === 'right' ? -1 : 1;
-const at = ([ring, dy]: Point) => +(cx + dir * Math.sqrt(RINGS[ring] ** 2 - dy ** 2)).toFixed(1);
+const at = ([ring, angle]: Point) => {
+  const a = (angle * Math.PI) / 180;
+  return {
+    cx: +(cx + dir * RINGS[ring] * Math.cos(a)).toFixed(1),
+    cy: +(CY + RINGS[ring] * Math.sin(a)).toFixed(1),
+  };
+};
 ---
 
 <svg
@@ -43,8 +58,8 @@ const at = ([ring, dy]: Point) => +(cx + dir * Math.sqrt(RINGS[ring] ** 2 - dy *
     <circle class:list={['ring', { accent: i === ACCENT }]} cx={cx} cy={CY} r={r} vector-effect="non-scaling-stroke" />
   ))}
   <g class="points" style={`stroke-width: ${6 * dot}`}>
-    {points.map((p) => (
-      <circle cx={at(p)} cy={CY + p[1]} r={+(p[2] * dot).toFixed(2)} />
+    {[...points, ...BEYOND].map((p) => (
+      <circle {...at(p)} r={+(p[2] * dot).toFixed(2)} />
     ))}
   </g>
 </svg>
@@ -68,18 +83,21 @@ const at = ([ring, dy]: Point) => +(cx + dir * Math.sqrt(RINGS[ring] ** 2 - dy *
   }
   @media (--motion-ok) {
     @supports (animation-timeline: view()) {
+      .orbit {
+        view-timeline-name: --orbit;
+      }
       .points {
         animation: orbit-turn linear both;
-        animation-timeline: view();
+        animation-timeline: --orbit;
       }
     }
   }
   @keyframes orbit-turn {
     from {
-      rotate: calc(var(--dir) * 9deg);
+      rotate: calc(var(--dir) * 75deg);
     }
     to {
-      rotate: calc(var(--dir) * -9deg);
+      rotate: calc(var(--dir) * -75deg);
     }
   }
 </style>

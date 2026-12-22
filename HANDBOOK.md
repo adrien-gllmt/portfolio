@@ -109,7 +109,7 @@ src/
     components/         deco.css: rules the background shapes share
     index.css           the cascade: @layer reset, tokens, base, utilities
   scripts/              what runs in the browser: the menu, popovers, the theme, filterable lists,
-                        the contact form, the scrollbar
+                        the contact form, the scrollbar, what plays once in view
     inline/             the few scripts written straight into a page (the theme before first paint,
                         the language, page switches, the back link...), hashed into its CSP
   cms/                  reads the CMS at build time: the client, an adapter per content type, rich
@@ -207,8 +207,9 @@ npm run e2e:down   # stops it all and deletes its data
 
 - **What they go through**, on a computer's screen and on a phone's: every page and every link, the
   menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
-  redirects, pictures, drafts and their preview, and accessibility (axe, in both themes). Any error
-  the browser reports fails the test too, like a script blocked by the CSP.
+  redirects, pictures, drafts and their preview, the scrolling animations, and accessibility (axe,
+  in both themes). Any error the browser reports fails the test too, like a script blocked by the
+  CSP.
 - **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
   goes online with its own texts alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
@@ -285,6 +286,11 @@ fields are read in the page's own language only, never falling back to French.
   values come from the palette (`lib/theme.ts`). Fluid tokens use `cqi`, with `<body>` as the size
   container.
 - **Colour**: one marigold per theme. Anything marigold uses the `--color-accent-*` roles.
+- **Hovered and pressed**: on something that stays on the page, a hover look goes in
+  `@media (--fine-pointer)`, as it would stay stuck after a finger's tap. Under a finger
+  (`@media (--touch)`), buttons, chips and icons take `--color-accent-pressed` in their own shape,
+  and links and cards the marigold line they show on hover. The browser's own flash is turned off
+  in `global.css`.
 - **Fonts**: Atkinson Hyperlegible Next and Mono, served with the site through Astro's Fonts API
   (`fonts` in `astro.config.mjs`, with the files from the @fontsource packages: `fonts.mjs`). A face
   only loads when a page uses it, the fallbacks are adjusted to its metrics, and only the regular
@@ -298,6 +304,8 @@ fields are read in the page's own language only, never falling back to French.
   default) and its cover (`cover`), then `WriteUp` lays out its chapters.
 - **Cards** are a single link, the title's, stretched over the whole card (`.card`, `.card-link` in
   `global.css`). A screen reader hears just the title, and the focus ring goes round the card.
+- **A single project on Home** gets the large card (`large`): full width on a tablet, the picture
+  beside the text on a computer. On a phone it's the regular card.
 - **Customising a component**: components read custom properties, with a default where one makes
   sense (`var(--band-bg, …)`, `--pic-ratio`, `--w`, `--mark-w`…). Set them on the class passed in:
   with `scopedStyleStrategy: 'class'`, a parent's scoped styles reach the child it passes a class
@@ -309,10 +317,19 @@ fields are read in the page's own language only, never falling back to French.
 
 ### Motion
 
-Only where it helps: page changes (cross-document view transitions), the menu, popovers, a project
-card's picture growing into its page's cover (and back into the card on the way back), and
-background shapes reacting to scroll (scroll-driven animations, where the browser supports them).
-`prefers-reduced-motion` turns the movement off.
+Only where it helps: page changes (cross-document view transitions), the menu, popovers, the other
+theme spreading from its button, a project card's picture growing into its page's cover (and back
+into the card on the way back), and background shapes reacting to scroll. `prefers-reduced-motion`
+turns the movement off.
+
+Two things play once instead, the first time they come into view: Home's contact circles, drawn like
+the phone menu's, and the empty state's dots. They start as `data-play="off"`, and
+`scripts/in-view.ts` turns that to `on`. Without JavaScript the circles are simply there.
+
+The scrolling ones are plain CSS (`animation-timeline: view()`), for Chrome and Edge 115, Safari 26,
+Firefox 159 and up. In an older browser the shapes are there, just still. `cssTarget` in
+`astro.config.mjs` keeps them working once built: it names the oldest browsers the styles are
+written for, and without it the minifier writes something every browser refuses.
 
 ### Accessibility
 

@@ -113,9 +113,21 @@ const slots = decoSlots(Math.min(total, PAGE_SIZE), decos.length, layout === 'st
     font-size: var(--text-ui);
     font-weight: var(--weight-medium);
   }
-  .clear:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text-primary);
+  @media (--fine-pointer) {
+    .clear:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+  @media (--touch) {
+    .clear {
+      transition: background-color var(--duration-base) var(--ease-out);
+    }
+    .clear:active {
+      background: var(--color-accent-pressed);
+      color: var(--color-text-primary);
+      transition-duration: 0s;
+    }
   }
 
   .list {
