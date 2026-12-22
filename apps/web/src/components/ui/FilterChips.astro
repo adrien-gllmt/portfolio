@@ -105,17 +105,10 @@ const { groups } = Astro.props;
       background-color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out);
   }
-  select:hover {
-    border-color: var(--color-border-strong);
-    background: var(--color-bg-hover);
-  }
   select:has(option[value='']:not(:checked)) {
     border-color: var(--color-accent-line);
     background: var(--color-accent-fill);
     color: var(--color-accent-on-fill);
-  }
-  select:has(option[value='']:not(:checked)):hover {
-    background: var(--color-accent-fill-hover);
   }
   select:has(option[value='']:not(:checked)) + :global(.chevron) {
     color: var(--color-accent-on-fill);
@@ -156,12 +149,6 @@ const { groups } = Astro.props;
       border-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
   }
-  .chip:hover {
-    color: var(--color-text-primary);
-  }
-  .chip:hover .box {
-    background: var(--color-bg-hover);
-  }
   .chip[aria-pressed='true'] {
     color: var(--color-accent-on-fill);
   }
@@ -169,8 +156,33 @@ const { groups } = Astro.props;
     border-color: var(--color-accent-line);
     background: var(--color-accent-fill);
   }
-  .chip[aria-pressed='true']:hover .box {
-    background: var(--color-accent-fill-hover);
+  @media (--fine-pointer) {
+    select:hover {
+      border-color: var(--color-border-strong);
+      background: var(--color-bg-hover);
+    }
+    .chip:not([aria-pressed='true']):hover {
+      color: var(--color-text-primary);
+    }
+    .chip:hover .box {
+      background: var(--color-bg-hover);
+    }
+    select:has(option[value='']:not(:checked)):hover,
+    .chip[aria-pressed='true']:hover .box {
+      background: var(--color-accent-fill-hover);
+    }
+  }
+  @media (--touch) {
+    select:active,
+    .chip:active .box {
+      border-color: var(--color-accent-line);
+      background: var(--color-accent-pressed);
+      transition-duration: 0s;
+    }
+    select:has(option[value='']:not(:checked)):active,
+    .chip[aria-pressed='true']:active .box {
+      background: var(--color-accent-fill-hover);
+    }
   }
   .chip :global(.tick) {
     display: none;

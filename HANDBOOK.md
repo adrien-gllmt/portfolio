@@ -286,6 +286,11 @@ fields are read in the page's own language only, never falling back to French.
   values come from the palette (`lib/theme.ts`). Fluid tokens use `cqi`, with `<body>` as the size
   container.
 - **Colour**: one marigold per theme. Anything marigold uses the `--color-accent-*` roles.
+- **Hovered and pressed**: on something that stays on the page, a hover look goes in
+  `@media (--fine-pointer)`, as it would stay stuck after a finger's tap. Under a finger
+  (`@media (--touch)`), buttons, chips and icons take `--color-accent-pressed` in their own shape,
+  and links and cards the marigold line they show on hover. The browser's own flash is turned off
+  in `global.css`.
 - **Fonts**: Atkinson Hyperlegible Next and Mono, served with the site through Astro's Fonts API
   (`fonts` in `astro.config.mjs`, with the files from the @fontsource packages: `fonts.mjs`). A face
   only loads when a page uses it, the fallbacks are adjusted to its metrics, and only the regular

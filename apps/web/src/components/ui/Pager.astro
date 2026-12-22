@@ -61,10 +61,20 @@ const s = await getUi(langOf(Astro));
       background-color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out);
   }
-  .pager :global(.num:hover),
-  .arrow:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text-primary);
+  @media (--fine-pointer) {
+    .pager :global(.num:hover),
+    .arrow:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+  @media (--touch) {
+    .pager :global(.num:active),
+    .arrow:active {
+      border-color: var(--color-accent-line);
+      background: var(--color-accent-pressed);
+      transition-duration: 0s;
+    }
   }
   .pager :global(.num[aria-current='page']) {
     font-weight: var(--weight-semibold);
@@ -78,11 +88,13 @@ const s = await getUi(langOf(Astro));
   .arrow :global(.icon) {
     transition: translate var(--duration-base) var(--ease-out);
   }
-  [data-page='next']:hover :global(.icon) {
-    translate: var(--nudge) 0;
-  }
-  [data-page='prev']:hover :global(.icon) {
-    translate: calc(-1 * var(--nudge)) 0;
+  @media (--fine-pointer) {
+    [data-page='next']:hover :global(.icon) {
+      translate: var(--nudge) 0;
+    }
+    [data-page='prev']:hover :global(.icon) {
+      translate: calc(-1 * var(--nudge)) 0;
+    }
   }
   .arrow[aria-disabled='true'] {
     pointer-events: none;

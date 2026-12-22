@@ -127,6 +127,15 @@ const describedby = hint ? `${id}-hint` : undefined;
   .tip-btn:focus-visible {
     color: var(--color-text-primary);
   }
+  @media (--touch) {
+    .tip-btn {
+      transition: background-color var(--duration-base) var(--ease-out);
+    }
+    .tip-btn:active {
+      background: var(--color-accent-pressed);
+      transition-duration: 0s;
+    }
+  }
   .tip-text {
     position: absolute;
     bottom: calc(100% + var(--space-1));

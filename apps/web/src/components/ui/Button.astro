@@ -50,15 +50,30 @@ const type = ((rest as { type?: string }).type ?? 'button') as 'button' | 'submi
     --btn-fg: var(--color-accent-on-fill);
     --btn-border: var(--color-accent-fill);
   }
-  .btn--primary:hover {
-    --btn-bg: var(--color-accent-fill-hover);
-    --btn-border: var(--color-accent-fill-hover);
-  }
   .btn--secondary {
     --btn-bg: var(--band-bg, var(--color-bg-page));
   }
-  .btn--secondary:hover {
-    --btn-bg: var(--color-bg-hover);
+  @media (--fine-pointer) {
+    .btn--primary:hover {
+      --btn-bg: var(--color-accent-fill-hover);
+      --btn-border: var(--color-accent-fill-hover);
+    }
+    .btn--secondary:hover {
+      --btn-bg: var(--color-bg-hover);
+    }
+  }
+  @media (--touch) {
+    .btn:active {
+      transition-duration: 0s;
+    }
+    .btn--primary:active {
+      --btn-bg: var(--color-accent-fill-hover);
+      --btn-border: var(--color-accent-fill-hover);
+    }
+    .btn--secondary:active {
+      --btn-bg: color-mix(in srgb, var(--color-accent-line) 35%, var(--band-bg, var(--color-bg-page)));
+      --btn-border: var(--color-accent-line);
+    }
   }
   @media (--forced-colors) {
     .btn {
