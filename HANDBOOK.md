@@ -109,7 +109,7 @@ src/
     components/         deco.css: rules the background shapes share
     index.css           the cascade: @layer reset, tokens, base, utilities
   scripts/              what runs in the browser: the menu, popovers, the theme, filterable lists,
-                        the contact form, the scrollbar
+                        the contact form, the scrollbar, what plays once in view
     inline/             the few scripts written straight into a page (the theme before first paint,
                         the language, page switches, the back link...), hashed into its CSP
   cms/                  reads the CMS at build time: the client, an adapter per content type, rich
@@ -321,6 +321,10 @@ Only where it helps: page changes (cross-document view transitions), the menu, p
 theme spreading from its button, a project card's picture growing into its page's cover (and back
 into the card on the way back), and background shapes reacting to scroll. `prefers-reduced-motion`
 turns the movement off.
+
+Two things play once instead, the first time they come into view: Home's contact circles, drawn like
+the phone menu's, and the empty state's dots. They start as `data-play="off"`, and
+`scripts/in-view.ts` turns that to `on`. Without JavaScript the circles are simply there.
 
 The scrolling ones are plain CSS (`animation-timeline: view()`), for Chrome and Edge 115, Safari 26,
 Firefox 159 and up. In an older browser the shapes are there, just still. `cssTarget` in

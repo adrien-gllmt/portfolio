@@ -36,11 +36,11 @@ const strings = {
 ---
 
 <Band as="section" id="contact" labelledby="contact-title" class="contact">
-  <Arcs slot="deco" accent={1} draw="view" class="contact-arcs" />
+  <Arcs slot="deco" accent={1} draw="once" class="contact-arcs" />
   <SectionHead id="contact-title" title={home.headings.contact} />
   <div class="cols">
     <div class="opener">
-      <p class="text-subheading">{nowrap(c.question)}</p>
+      <p class="question text-subheading">{nowrap(c.question)}</p>
       {c.sub && <p class="sub">{c.sub}</p>}
     </div>
     <form
@@ -100,10 +100,20 @@ const strings = {
 </script>
 
 <style>
-  .contact :global(.contact-arcs) {
-    --s: clamp(12rem, 34cqi, 30rem);
-    --deco-left: calc(var(--s) * -0.5);
-    --deco-bottom: calc(var(--s) * -0.5);
+  @media (--below-desktop) {
+    /* The rings are centred on the heading and reach into the section above */
+    .contact {
+      --half-heading: calc(var(--text-heading) * var(--leading-heading) / 2);
+      --rings: min((1.8 * var(--section) + var(--half-heading)) / 0.46, 60cqi);
+      overflow: clip visible;
+    }
+    .contact :global(.contact-arcs) {
+      --s: var(--rings);
+      --arc-from: 180deg;
+      --arc-span: 180deg;
+      --deco-right: calc(var(--s) * -0.5);
+      --deco-top: calc(var(--section) + var(--half-heading) - var(--s) * 0.5);
+    }
   }
   .cols {
     display: grid;
@@ -111,18 +121,46 @@ const strings = {
     gap: var(--space-6);
   }
   @media (--desktop-up) {
+    .contact :global(.contact-arcs) {
+      --s: clamp(12rem, 34cqi, 30rem);
+      --arc-span: 90deg;
+      --deco-left: calc(var(--s) * -0.5);
+      --deco-bottom: calc(var(--s) * -0.5);
+    }
     .cols {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
     }
   }
   .opener {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
     max-width: 26rem;
   }
   .sub {
+    margin-top: var(--space-3);
     color: var(--color-text-secondary);
+  }
+  @media (--below-desktop) {
+    .question {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+    .sub {
+      margin-top: var(--space-1);
+    }
+  }
+  @media (--phone) {
+    .opener {
+      max-width: none;
+    }
+    /* The text follows the rings' curve */
+    .opener::before {
+      --reach: calc(0.46 * var(--rings) + var(--space-3));
+      --above: calc(var(--half-heading) + var(--head-gap));
+      content: '';
+      float: right;
+      width: calc(var(--reach) - var(--gutter));
+      height: calc(var(--reach) - var(--above));
+      shape-outside: circle(var(--reach) at calc(100% + var(--gutter)) calc(-1 * var(--above)));
+    }
   }
   .form {
     display: flex;
