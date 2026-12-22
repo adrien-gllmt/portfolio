@@ -304,6 +304,8 @@ fields are read in the page's own language only, never falling back to French.
   default) and its cover (`cover`), then `WriteUp` lays out its chapters.
 - **Cards** are a single link, the title's, stretched over the whole card (`.card`, `.card-link` in
   `global.css`). A screen reader hears just the title, and the focus ring goes round the card.
+- **A single project on Home** gets the large card (`large`): full width on a tablet, the picture
+  beside the text on a computer. On a phone it's the regular card.
 - **Customising a component**: components read custom properties, with a default where one makes
   sense (`var(--band-bg, …)`, `--pic-ratio`, `--w`, `--mark-w`…). Set them on the class passed in:
   with `scopedStyleStrategy: 'class'`, a parent's scoped styles reach the child it passes a class

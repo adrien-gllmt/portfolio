@@ -31,8 +31,8 @@ const [base, slopeCqi] = read(/--gutter:\s*clamp\([\d.]+rem,\s*([\d.]+)rem\s*\+\
 const slope = slopeCqi / 100;
 
 const round = (n: number) => Math.round(n * 100) / 100;
-const fluid = (columns: number) =>
-  `calc(${round(((1 - 2 * slope) / columns) * 100)}vw - ${round((2 * base + (columns - 1) * gap) / columns)}rem)`;
+const fluid = (share: number, gaps = 0) =>
+  `calc(${round((1 - 2 * slope) * share * 100)}vw - ${round((2 * base + gaps * gap) * share)}rem)`;
 const reaches = (width: number) => `(width >= ${Math.ceil(((width + 2 * base) / (1 - 2 * slope)) * 100) / 100}rem)`;
 
 export const shows = {
@@ -44,9 +44,15 @@ export const shows = {
   ].join(', '),
   card: [
     `${reaches(col)} ${round((col - gap) / 2)}rem`,
-    `${media('desktop-up')} ${fluid(2)}`,
+    `${media('desktop-up')} ${fluid(1 / 2, 1)}`,
     `${reaches(tabletCol)} ${round((tabletCol - gap) / 2)}rem`,
-    `${media('tablet-up')} ${fluid(2)}`,
+    `${media('tablet-up')} ${fluid(1 / 2, 1)}`,
+    fluid(1),
+  ].join(', '),
+  largeCard: [
+    `${reaches(col)} ${round(col * 0.6)}rem`,
+    `${media('desktop-up')} ${fluid(0.6)}`,
+    `${reaches(tabletCol)} ${tabletCol}rem`,
     fluid(1),
   ].join(', '),
   logo: '20px',
