@@ -1,0 +1,59 @@
+---
+import { formatDate } from '@/lib/format';
+import type { Post } from '@/cms/posts';
+import { pathIn } from '@/cms/site';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  post: Post;
+}
+const { post: p } = Astro.props;
+const lang = langOf(Astro);
+---
+
+<li class="post-row">
+  <div class="row card">
+    <span class="meta text-meta">
+      <time datetime={p.date}>{formatDate(p.date, lang)}</time>
+    </span>
+    <span class="text">
+      <span class="title text-subheading" lang={p.lang}>
+        <a href={pathIn(lang, `blog/${p.slug}/`)} class="card-link" hreflang={p.lang}><span class="draw-line">{p.title}</span></a>
+      </span>
+      <span class="summary text-compact" lang={p.lang}>{p.text}</span>
+    </span>
+  </div>
+</li>
+
+<style>
+  .post-row {
+    border-bottom: var(--line) solid var(--color-border-subtle);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-6);
+    padding: var(--space-5) 0;
+  }
+  .meta {
+    flex: 0 0 max(8.5rem, min(100%, (34rem - 100%) * 999));
+    color: var(--color-text-tertiary);
+  }
+  time {
+    white-space: nowrap;
+  }
+  .text {
+    flex: 1 1 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .title {
+    align-self: flex-start;
+  }
+  .summary {
+    color: var(--color-text-secondary);
+  }
+</style>

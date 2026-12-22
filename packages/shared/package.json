@@ -1,0 +1,22 @@
+{
+  "name": "@portfolio/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "What the site and the CMS must agree on: the languages, the pages' addresses, the contact form's rules, slugs, the preview tokens, the pictures' widths.",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "exports": {
+    "./languages": "./src/languages.ts",
+    "./paths": "./src/paths.ts",
+    "./contact": "./src/contact.ts",
+    "./slug": "./src/slug.ts",
+    "./preview-token": "./src/preview-token.ts",
+    "./pictures": "./src/pictures.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from './PageIntro.astro';
+import Big404 from '@/components/deco/Big404.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import { getPages } from '@/cms/pages';
+import { pathIn } from '@/cms/site';
+import { langOf } from '@/i18n/languages';
+import { BIG_404 } from '@/lib/big-404';
+import { inlineScript } from '@/lib/csp';
+import backLinkScript from '@/scripts/inline/back-link.js?raw';
+
+// The CSS below repeats the big 404's proportions, which it cannot import: the build stops if they change
+const { ratio, room, sink } = BIG_404;
+if (ratio !== 1.9865 || room !== 0.4966 || sink !== 0.0068) {
+  throw new Error(`NotFound.astro: the big 404's proportions are now ${ratio}, ${room} and ${sink}: set them in its CSS`);
+}
+
+const lang = langOf(Astro);
+const { notFound } = await getPages(lang);
+---
+
+<BaseLayout title={notFound.title} description={`${notFound.errorCode} ${notFound.lead}`} seo={{ noindex: true }} notFound>
+  <PageIntro title={notFound.title} leadIn={notFound.errorCode} lead={notFound.lead} fill class="not-found">
+    <Big404 slot="deco" class="not-found-404" />
+    <Fragment slot="actions">
+      <ArrowLink href={pathIn(lang)} direction="back">{notFound.homeLink}</ArrowLink>
+      {/* Before first paint, the last page seen takes Home's place (scripts/inline/back-link.js) */}
+      <script is:inline data-label={notFound.backLink} set:html={inlineScript(Astro, backLinkScript)} />
+    </Fragment>
+  </PageIntro>
+</BaseLayout>
+
+<style>
+  .not-found-404.turned {
+    right: var(--gutter);
+    bottom: 0;
+    width: auto;
+    height: min(100% - var(--header) - 2rem, (100cqi - var(--gutter) - var(--margin) - 38rem) * 1.9865, 60rem);
+  }
+  .not-found-404.flat {
+    display: none;
+  }
+  @media (--below-not-found-beside), (--portrait) {
+    .page-intro.not-found {
+      --big-404-w: min(100cqi - 2 * var(--gutter), 34rem);
+      --band-pb: calc(var(--big-404-w) * 0.4966 + var(--intro));
+      min-height: 0;
+    }
+    .not-found-404.turned {
+      display: none;
+    }
+    .not-found-404.flat {
+      display: block;
+      right: var(--gutter);
+      bottom: calc(var(--big-404-w) * -0.0068);
+      width: var(--big-404-w);
+      height: auto;
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import ProjectsSection from '@/components/home/ProjectsSection.astro';
+import About from '@/components/home/About.astro';
+import ExperienceSection from '@/components/home/ExperienceSection.astro';
+import SkillsSection from '@/components/home/SkillsSection.astro';
+import BlogSection from '@/components/home/BlogSection.astro';
+import Contact from '@/components/home/Contact.astro';
+import { getHome } from '@/cms/pages';
+import { seoOf } from '@/cms/seo';
+import { getSite, pathIn } from '@/cms/site';
+import { everyLanguage, langOf } from '@/i18n/languages';
+
+export const getStaticPaths = everyLanguage;
+
+const lang = langOf(Astro);
+const [home, site] = await Promise.all([getHome(lang), getSite(lang)]);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.author,
+  jobTitle: home.hero.tagline,
+  url: new URL(pathIn(lang), Astro.site).href,
+  sameAs: site.socials.map((s) => s.url),
+};
+---
+
+<BaseLayout current="home" seo={seoOf(home.meta)}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person).replaceAll('<', '\\u003c')} />
+  <Hero />
+  <ProjectsSection />
+  <About />
+  <ExperienceSection />
+  <SkillsSection />
+  <BlogSection />
+  <Contact />
+</BaseLayout>

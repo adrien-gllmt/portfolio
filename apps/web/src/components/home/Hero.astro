@@ -1,0 +1,52 @@
+---
+import Band from '@/components/layout/Band.astro';
+import BigMark from '@/components/deco/BigMark.astro';
+import Button from '@/components/ui/Button.astro';
+import { getHome } from '@/cms/pages';
+import { getSite } from '@/cms/site';
+import { langOf } from '@/i18n/languages';
+
+const lang = langOf(Astro);
+const [site, home] = await Promise.all([getSite(lang), getHome(lang)]);
+---
+
+<Band tone="raised" class="hero">
+  <BigMark slot="deco" rings placement="landing" />
+  <h1 class="text-display">{site.author}</h1>
+  <p class="tagline text-tagline">{home.hero.tagline}</p>
+  <p class="intro">{home.hero.intro}</p>
+  <div class="actions">
+    {site.cv && <Button href={site.cv} variant="primary">{home.hero.cvLabel} <span class="pdf">(PDF)</span></Button>}
+    <Button href="#contact">{home.hero.contactLabel}</Button>
+  </div>
+</Band>
+
+<style>
+  .hero {
+    --band-pt: calc(var(--header) + var(--intro));
+  }
+  .tagline {
+    margin-top: var(--space-5);
+  }
+  .intro {
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+    color: var(--color-text-secondary);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+  .pdf {
+    font-weight: var(--weight-regular);
+  }
+  @media (--below-hero-beside) {
+    .hero {
+      /* room for BigMark's landing mark on phones: its ripples rise 0.1221 of its width, its bars 0.4177 */
+      --mark-w: min(113cqi, 42.5rem);
+      --band-pb: calc(max(0px, 0.1221 * var(--mark-w) - 4rem) + 0.4177 * var(--mark-w));
+    }
+  }
+</style>

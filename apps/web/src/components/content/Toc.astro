@@ -1,0 +1,110 @@
+---
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  items: { id: string; title: string }[];
+  lang?: string;
+}
+const { items, lang } = Astro.props;
+const s = await getUi(langOf(Astro));
+---
+
+<nav class="toc" aria-labelledby="toc-title" data-toc>
+  <p id="toc-title" class="toc-title">{s.onThisPage}</p>
+  <ol class="plain" lang={lang}>
+    {items.map((it, i) => <li><a href={`#${it.id}`} aria-current={i === 0 ? 'location' : undefined}>{it.title}</a></li>)}
+  </ol>
+</nav>
+
+<script>
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const sections = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
+    const mark = (id: string) =>
+      links.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    const update = () => {
+      const line = innerHeight / 3;
+      let current = sections[0];
+      for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
+      if (current) mark(current.id);
+    };
+    let queued = false;
+    const soon = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', soon);
+    update();
+  }
+</script>
+
+<style>
+  .toc-title {
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-semibold);
+  }
+  ol {
+    margin-top: var(--space-1);
+  }
+  li {
+    position: relative;
+    padding-left: 28px;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0;
+    bottom: 0;
+    width: var(--line-strong);
+    background: var(--color-border-strong);
+  }
+  li:first-child::before {
+    top: 23px;
+  }
+  li:last-child::before {
+    bottom: calc(100% - 23px);
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 17px;
+    width: 12px;
+    height: 12px;
+    border: var(--line-strong) solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--band-bg, var(--color-bg-page));
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+  li:has(a[aria-current])::after {
+    border-color: var(--color-accent-line);
+    background: var(--color-accent-line);
+  }
+  a {
+    display: block;
+    padding: 10px 0;
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-text-primary);
+  }
+  a[aria-current] {
+    color: var(--color-text-primary);
+    font-weight: var(--weight-semibold);
+  }
+</style>

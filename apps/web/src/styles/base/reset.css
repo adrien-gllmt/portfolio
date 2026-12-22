@@ -1,0 +1,47 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1, h2, h3, h4,
+p, figure, blockquote,
+ol, ul, dl, dd {
+  margin: 0;
+}
+ol[role='list'],
+ul[role='list'],
+ol.plain,
+ul.plain {
+  padding: 0;
+  list-style: none;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+h1, h2, h3 {
+  text-wrap: balance;
+}
+[hidden] {
+  display: none !important;
+}

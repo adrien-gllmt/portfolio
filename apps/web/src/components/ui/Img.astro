@@ -1,0 +1,38 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { pictureWidths, widestPicture } from '@portfolio/shared/pictures';
+import type { Img } from '@/cms/client';
+import { sources } from '@/lib/pictures';
+
+interface Props {
+  image: Img | ImageMetadata;
+  sizes: string;
+  alt: string;
+  lang?: string;
+  eager?: boolean;
+  class?: string;
+  id?: string;
+}
+const { image, sizes, alt, lang, eager = false, class: className, id } = Astro.props;
+const attrs = {
+  alt,
+  lang,
+  loading: eager ? 'eager' : 'lazy',
+  decoding: 'async',
+  fetchpriority: eager ? 'high' : undefined,
+  class: className,
+  id,
+} as const;
+const shownSizes = eager ? sizes : `auto, ${sizes}`;
+const fromCms = 'widths' in image;
+const files = fromCms ? await sources(image) : undefined;
+---
+
+{
+  fromCms ? (
+    <img src={files!.src} srcset={files!.srcset} sizes={files!.srcset && shownSizes} width={image.width} height={image.height} {...attrs} />
+  ) : (
+    <Image src={image} widths={[...pictureWidths, widestPicture]} sizes={shownSizes} {...attrs} />
+  )
+}

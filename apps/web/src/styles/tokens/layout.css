@@ -1,0 +1,74 @@
+:root {
+  /* space: --space-N is N × 4px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* fluid gaps */
+  --gap-sm: clamp(1rem, 0.8333rem + 0.7407cqi, 1.5rem);
+  --gap-md: clamp(1.25rem, 1rem + 1.1111cqi, 2rem);
+
+  /* layout */
+  --col: 75rem;
+  --measure: 34rem;
+  --gutter: clamp(1.25rem, 0.6667rem + 2.5926cqi, 3rem);
+  --margin: max(var(--gutter), (100cqi - var(--col)) / 2);
+  --header: clamp(4rem, 3.8333rem + 0.7407cqi, 4.5rem);
+  --section: clamp(3rem, 2.3333rem + 2.963cqi, 5rem);
+  --head-gap: clamp(1.5rem, 1.3333rem + 0.7407cqi, 2rem);
+  --intro: clamp(2rem, 1.3333rem + 2.963cqi, 4rem);
+  --group: clamp(2rem, 1.6667rem + 1.4815cqi, 3rem);
+  --target: 2.75rem;
+  --target-min: 1.5rem;
+
+  /* shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --line: 1px;
+  --line-strong: 2px;
+  --deco-line: 1.5px;
+
+  /* motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-draw: 600ms;
+  --duration-orbit: 4.5s; /* under WCAG's 5 seconds */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --nudge: 3px;
+
+  /* focus */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* stacking */
+  --z-deco: 0;
+  --z-content: 1;
+  --z-header: 30;
+  --z-scrim: 20;
+  --z-popover: 40;
+  --z-skip: 50;
+}
+
+@media (--tablet) {
+  :root {
+    --col: 46rem;
+  }
+}
+
+@media (--reduced-motion) {
+  :root {
+    --nudge: 0px;
+    --duration-slow: 0ms;
+    --duration-draw: 0ms;
+    --duration-orbit: 0ms;
+  }
+}

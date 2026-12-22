@@ -1,0 +1,143 @@
+---
+import FilterChips from './FilterChips.astro';
+import Pager from './Pager.astro';
+import Button from './Button.astro';
+import EmptyState from './EmptyState.astro';
+import Icon from './Icon.astro';
+import ListDeco from '@/components/deco/ListDeco.astro';
+import { decoSlots, PAGE_SIZE } from '@/lib/deco';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+import { inlineStyle } from '@/lib/csp';
+
+type Motif = 'orbit' | 'dots' | 'rail' | 'none';
+
+interface Props {
+  groups: { id: string; label: string; any?: string; chips: { id: string; label: string; lang?: string }[] }[];
+  total: number;
+  noun: { one: string; many: string };
+  empty: string;
+  decos?: [Motif, 'left' | 'right'][];
+  layout?: 'grid' | 'stack';
+  class?: string;
+}
+const { groups, total, noun, empty, decos = [], layout = 'grid', class: className } = Astro.props;
+const lang = langOf(Astro);
+const s = await getUi(lang);
+const slots = decoSlots(Math.min(total, PAGE_SIZE), decos.length, layout === 'stack');
+---
+
+<div
+  class:list={['filter-list', `filter-list--${layout}`, className]}
+  data-filter-list
+  data-layout={layout}
+  data-page-size={PAGE_SIZE}
+  data-one={noun.one}
+  data-many={noun.many}
+  data-of={s.countOf}
+>
+  <div class="controls" data-controls hidden>
+    <FilterChips groups={groups} />
+  </div>
+
+  <div id="results" class="results" tabindex="-1">
+    <p class="count" aria-live="polite" data-count>{total} {new Intl.PluralRules(lang).select(total) === 'one' ? noun.one : noun.many}</p>
+    <button type="button" class="clear" data-clear hidden>
+      <Icon name="x-small" drop />{s.clearFilters}
+    </button>
+  </div>
+
+  <ul class="list plain" data-items>
+    <slot />
+    {decos.map(([motif, edge], i) => <ListDeco motif={motif} edge={edge} index={i} wide={slots[i].wide} narrow={slots[i].narrow} />)}
+  </ul>
+
+  <Pager />
+
+  <noscript><style is:inline set:html={inlineStyle(Astro, '@layer reset { [data-filter-list] [data-items] > li[hidden] { display: flex !important; } }')} /></noscript>
+
+  <EmptyState heading={empty} data-empty hidden>
+    <Button data-clear-empty>{s.clearFilters}</Button>
+  </EmptyState>
+</div>
+
+<script>
+  import '@/scripts/filter-list';
+</script>
+
+<style>
+  .results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    min-height: var(--target);
+    margin-top: var(--space-4);
+    scroll-margin-top: var(--space-6);
+  }
+  .results:focus {
+    outline: none;
+  }
+  .results:focus-visible .count {
+    outline: var(--focus-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .count {
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    color: var(--color-text-secondary);
+  }
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-medium);
+  }
+  .clear:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+
+  .list {
+    --gap-y: var(--group);
+    /* a card's picture height (16 / 10), for shapes that line up with it */
+    --shot: calc((100cqi - 2 * var(--margin)) * 0.625);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-y) var(--space-6);
+    margin-top: var(--head-gap);
+  }
+  .filter-list--stack .list {
+    --gap-y: var(--space-4);
+  }
+  .list > :global(li:not(.list-deco)) {
+    display: flex;
+    flex-direction: column;
+  }
+  @media (--tablet-up) {
+    .filter-list--grid .list {
+      --shot: calc((100cqi - 2 * var(--margin) - var(--space-6)) / 2 * 0.625);
+      grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+    }
+  }
+  @media (--motion-ok) {
+    .list > :global(li:not(.list-deco)) {
+      animation: item-in var(--duration-slow) var(--ease-out) both;
+    }
+  }
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+</style>

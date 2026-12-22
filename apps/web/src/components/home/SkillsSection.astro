@@ -1,0 +1,64 @@
+---
+import Band from '@/components/layout/Band.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import SkillTree from '@/components/content/SkillTree.astro';
+import DotGrid from '@/components/deco/DotGrid.astro';
+import BigMark from '@/components/deco/BigMark.astro';
+import { getHome } from '@/cms/pages';
+import { langOf } from '@/i18n/languages';
+
+const home = await getHome(langOf(Astro));
+---
+
+<Band as="section" id="skills" labelledby="skills-title" class="skills">
+  <DotGrid slot="deco" class="skills-dots" />
+  <SectionHead id="skills-title" title={home.headings.skills} />
+  <SkillTree branches={home.skills}>
+    <BigMark slot="after-last" outline class="skills-mark" />
+    <BigMark outline turn class="skills-mark-phone" />
+  </SkillTree>
+</Band>
+
+<style>
+  .skills :global(.skills-dots) {
+    --deco-right: var(--gutter);
+    --deco-top: calc(var(--section) - 1.5rem);
+    display: none;
+  }
+  .skills :global(.skills-mark) {
+    z-index: -1;
+    --mark-w: max(30rem, 92cqi);
+    --mark-left: calc(-22cqi - (100cqi - min(100cqi, var(--col) + 2 * var(--gutter))) / 2);
+    position: absolute;
+    margin-top: var(--space-6);
+    opacity: 0.5;
+    display: none;
+  }
+  .skills :global(.skills-mark-phone) {
+    z-index: -1;
+    /* one unit of the turned mark is 0.022 of the step between two rows of branches */
+    --step: calc(100% + var(--group));
+    --mark-w: auto;
+    --mark-h: calc(var(--step) * 1.474);
+    --mark-top: calc(var(--step) * 0.373 + 22px);
+    --mark-right: calc(-1 * var(--gutter));
+    grid-column: -2 / -1;
+    grid-row: 1 / 2;
+    translate: 55% 0;
+    opacity: 0.5;
+  }
+  @media (--phone) {
+    .skills :global(.tree) {
+      position: relative;
+    }
+  }
+  @media (--tablet-up) {
+    .skills :global(.skills-dots),
+    .skills :global(.skills-mark) {
+      display: block;
+    }
+    .skills :global(.skills-mark-phone) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Band from '@/components/layout/Band.astro';
+import PageIntro from '@/components/layout/PageIntro.astro';
+import Arcs from '@/components/deco/Arcs.astro';
+import Tag from '@/components/ui/Tag.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import PostRow from '@/components/cards/PostRow.astro';
+import WriteUp from '@/components/content/WriteUp.astro';
+import { getPosts, type Post } from '@/cms/posts';
+import { getPages } from '@/cms/pages';
+import { chapters } from '@/cms/richtext';
+import { getSite, pathIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { formatDate } from '@/lib/format';
+import { articlePicture } from '@/lib/share';
+import { langOf, languageName, languages, localeParam } from '@/i18n/languages';
+
+export async function getStaticPaths() {
+  const pages = await Promise.all(
+    languages.map(async ({ code }) =>
+      (await getPosts(code)).map((post) => ({ params: { locale: localeParam(code), slug: post.slug }, props: { post } })),
+    ),
+  );
+  return pages.flat();
+}
+
+const lang = langOf(Astro);
+const [posts, pages, s, site] = await Promise.all([getPosts(lang), getPages(lang), getUi(lang), getSite(lang)]);
+const post = (Astro.props as { post?: Post }).post ?? posts.find((p) => p.slug === Astro.params.slug);
+if (!post) return new Response(null, { status: 404 });
+const story = chapters(post.content);
+const shares = (p: Post) => p.topics.some((t) => post.topics.some((u) => u.slug === t.slug));
+const others = posts.filter((p) => p.slug !== post.slug);
+const more = [...others.filter(shares), ...others.filter((p) => !shares(p))].slice(0, 3);
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const coverSrc = post.cover && (await articlePicture(post.cover));
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.seo.title ?? post.title,
+  description: post.seo.description ?? post.text,
+  inLanguage: post.language,
+  datePublished: post.date,
+  dateModified: post.updatedAt,
+  author: { '@type': 'Person', name: site.author, url: new URL(pathIn(lang, ''), Astro.site).href },
+  mainEntityOfPage: canonical,
+  ...(coverSrc ? { image: new URL(coverSrc, Astro.site).href } : {}),
+  keywords: post.topics.map((t) => t.name).join(', ') || undefined,
+};
+---
+
+<BaseLayout title={post.title} description={post.text} image={post.cover} seo={post.seo} type="article" current="blog">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(article).replaceAll('<', '\\u003c')} />
+  <PageIntro
+    title={post.title}
+    lead={post.text}
+    back={{ href: pathIn(lang, 'blog/'), label: s.allPosts }}
+    cover={post.cover && { image: post.cover }}
+    lang={post.lang}
+    titleId="post-title"
+    class="post-intro"
+  >
+    <p class="byline text-meta">
+      <span>{site.author}</span>
+      <time datetime={post.date}>{formatDate(post.date, lang)}</time>
+      <span>{post.read} {s.minRead}</span>
+      {post.lang && <span>{s.writtenIn} {languageName(post.lang, lang)}</span>}
+    </p>
+    {
+      post.topics.length > 0 && (
+        <ul class="plain topics" aria-label={s.topics}>
+          {post.topics.map((t) => <li><Tag>{t.name}</Tag></li>)}
+        </ul>
+      )
+    }
+  </PageIntro>
+
+  <WriteUp chapters={story} labelledby="post-title" lang={post.lang} />
+
+  {
+    more.length > 0 && (
+      <Band as="section" tone="raised" labelledby="more-title" class="more">
+        <Arcs slot="deco" draw="view" corner />
+        <SectionHead id="more-title" title={pages.post.morePosts} more={{ label: s.allPosts, href: pathIn(lang, 'blog/') }} />
+        <ol class="plain rows">
+          {more.map((p) => <PostRow post={p} />)}
+        </ol>
+      </Band>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .post-intro :global(h1) {
+    max-width: 48rem;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-6);
+    color: var(--color-text-tertiary);
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .rows {
+    border-top: var(--line) solid var(--color-border-subtle);
+  }
+</style>

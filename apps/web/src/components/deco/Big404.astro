@@ -1,0 +1,53 @@
+---
+import '@/styles/components/deco.css';
+import { BIG_404 } from '@/lib/big-404';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const { digits, error, centre, rings, width, top, depth } = BIG_404;
+---
+
+{
+  ['turned', 'flat'].map((layout) => {
+    const turned = layout === 'turned';
+    return (
+      <svg
+        class:list={['deco', 'big-404', layout, className]}
+        viewBox={turned ? `${top} 0 ${depth} ${width}` : `0 ${top} ${width} ${depth}`}
+        style={`aspect-ratio: ${turned ? `${depth} / ${width}` : `${width} / ${depth}`}`}
+        aria-hidden="true"
+      >
+        <g transform={turned ? `matrix(0 -1 1 0 0 ${width})` : undefined}>
+          {rings.map((r, i) => (
+            <circle class="ring ripple" cx={centre[0]} cy={centre[1]} r={r} vector-effect="non-scaling-stroke" style={`--i: ${i}`} />
+          ))}
+          {digits.map((d) => <path class="digit" d={d} />)}
+          <path class="word" d={error.d} transform={error.transform} vector-effect="non-scaling-stroke" />
+        </g>
+      </svg>
+    );
+  })
+}
+
+<style>
+  .digit {
+    fill: var(--color-bg-hover);
+    /* under the fill, in the font's units: 20 of its 1000 show around each digit */
+    stroke: var(--band-bg, var(--color-bg-page));
+    stroke-width: 40;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  .word {
+    fill: var(--band-bg, var(--color-bg-page));
+    stroke: var(--color-accent-line);
+    stroke-width: var(--deco-line);
+    stroke-linejoin: round;
+  }
+  .ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+</style>

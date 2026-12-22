@@ -1,0 +1,24 @@
+{
+  "name": "portfolio-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.22.3"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @portfolio/web --",
+    "dev:preview": "npm run dev:preview -w @portfolio/web --",
+    "build:web": "npm run build -w @portfolio/web",
+    "check": "npm run check --workspaces --if-present",
+    "dev:cms": "npm run dev -w @portfolio/cms --",
+    "build:cms": "npm run build -w @portfolio/cms",
+    "prepare": "node scripts/hooks.mjs"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
+  }
+}

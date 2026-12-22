@@ -1,0 +1,57 @@
+---
+import Orbit from '@/components/deco/Orbit.astro';
+
+interface Props {
+  section: 'about' | 'experience';
+}
+const { section } = Astro.props;
+const SMALL: [number, number, number][] = [[0, -422.5, 6], [3, 25, 4.5], [2, 150, 4.5], [1, 330, 6]];
+---
+
+<Orbit class:list={['home-orbit', 'lg', section]} />
+<Orbit class:list={['home-orbit', 'mid', section]} points={SMALL} dot={1.2} />
+<Orbit class:list={['home-orbit', 'small', section]} points={SMALL} dot={2.8} />
+
+<style>
+  .home-orbit {
+    display: none;
+  }
+  .about {
+    --from: 100%;
+  }
+  .experience {
+    --from: 0px;
+  }
+  .lg {
+    --w: 21rem;
+    --e: min(100cqi - 64.5rem, 50cqi - 24rem);
+    --offset: clamp(-8.5rem, var(--e) - 21rem, 0px);
+    --top: calc(var(--from) - 5.125rem);
+  }
+  .mid,
+  .small {
+    --centre: calc((var(--text-heading) * 1.25 + var(--head-gap) + 55px) / 2);
+    --top: calc(var(--from) + var(--centre) - var(--w) * 1.3393);
+  }
+  .mid {
+    --w: calc(0.85 * (0.19 * 100cqi + 39px));
+  }
+  .small {
+    --w: 4.5rem;
+  }
+  @media (--phone) {
+    .small {
+      display: block;
+    }
+  }
+  @media (--tablet) {
+    .mid {
+      display: block;
+    }
+  }
+  @media (--desktop-up) {
+    .lg {
+      display: block;
+    }
+  }
+</style>

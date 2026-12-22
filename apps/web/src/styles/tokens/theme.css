@@ -1,0 +1,64 @@
+:root,
+[data-theme='night'] {
+  color-scheme: dark;
+  --color-bg-page: var(--graphite-950);
+  --color-bg-sunken: var(--graphite-975);
+  --color-bg-raised: var(--graphite-900);
+  --color-bg-hover: var(--graphite-850);
+  --color-border-subtle: var(--graphite-800);
+  --color-border-strong: var(--graphite-550);
+  --color-text-primary: var(--graphite-100);
+  --color-text-secondary: var(--graphite-300);
+  --color-text-tertiary: var(--graphite-400);
+  --color-accent-fill: var(--marigold-300);
+  --color-accent-fill-hover: var(--marigold-200);
+  --color-accent-on-fill: var(--graphite-975);
+  --color-accent-text: var(--marigold-300);
+  --color-accent-line: var(--marigold-300);
+  --color-accent-subtle: var(--marigold-950);
+  --color-accent-selection: rgb(255 200 107 / 0.3);
+  --color-focus-ring: var(--marigold-300);
+  --color-info-fg: var(--steel-300);
+  --color-info-subtle: var(--steel-950);
+  --color-success-fg: var(--sage-300);
+  --color-success-subtle: var(--sage-800);
+  --color-danger-fg: var(--coral-300);
+  --color-danger-subtle: var(--coral-800);
+  --color-code-keyword: var(--marigold-300);
+  --color-code-string: var(--sage-300);
+  --color-code-number: var(--coral-300);
+  --color-code-function: var(--steel-300);
+  --color-code-comment: var(--graphite-400);
+}
+
+[data-theme='day'] {
+  color-scheme: light;
+  --color-bg-page: var(--graphite-50);
+  --color-bg-sunken: var(--graphite-100);
+  --color-bg-raised: var(--graphite-100);
+  --color-bg-hover: var(--graphite-150);
+  --color-border-subtle: var(--graphite-200);
+  --color-border-strong: var(--graphite-500);
+  --color-text-primary: var(--graphite-950);
+  --color-text-secondary: var(--graphite-700);
+  --color-text-tertiary: var(--graphite-600);
+  --color-accent-fill: var(--marigold-400);
+  --color-accent-fill-hover: var(--marigold-500);
+  --color-accent-on-fill: var(--graphite-975);
+  --color-accent-text: var(--marigold-700);
+  --color-accent-line: var(--marigold-400);
+  --color-accent-subtle: var(--marigold-50);
+  --color-accent-selection: rgb(246 173 59 / 0.4);
+  --color-focus-ring: var(--marigold-400);
+  --color-info-fg: var(--steel-700);
+  --color-info-subtle: var(--steel-200);
+  --color-success-fg: var(--sage-700);
+  --color-success-subtle: var(--sage-200);
+  --color-danger-fg: var(--coral-700);
+  --color-danger-subtle: var(--coral-200);
+  --color-code-keyword: var(--marigold-700);
+  --color-code-string: var(--sage-700);
+  --color-code-number: var(--coral-700);
+  --color-code-function: var(--steel-700);
+  --color-code-comment: var(--graphite-600);
+}

@@ -1,0 +1,191 @@
+---
+import Icon from './Icon.astro';
+import SteadyText from './SteadyText.astro';
+import { samePageIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf, languages, type Lang } from '@/i18n/languages';
+
+interface Props {
+  placement: 'head' | 'menu' | 'foot';
+  lang?: Lang;
+}
+const { placement, lang = langOf(Astro) } = Astro.props;
+const id = `langs-${placement}`;
+const current = languages.find((l) => l.code === lang)!;
+const href = (code: Lang) => samePageIn(code, Astro.url);
+const s = await getUi(lang);
+---
+
+<div class:list={['lang-menu', `lang-menu--${placement}`]} data-disclosure>
+  <button type="button" class="lang-btn" aria-expanded="false" aria-controls={id}>
+    <Icon name="globe" />
+    {
+      placement === 'head' ? (
+        <>
+          <span class="name">{current.code.toUpperCase()}</span>
+          <span class="sr-only">, {s.language}: {current.name}</span>
+        </>
+      ) : (
+        <>
+          <span class="sr-only">{s.language}: </span>
+          <span class="name">
+            <SteadyText text={current.name} alts={languages.filter((l) => l !== current).map((l) => ({ lang: l.code, text: l.name }))} align="start" />
+          </span>
+        </>
+      )
+    }
+    <Icon name={placement === 'foot' ? 'chevron-up' : 'chevron-down'} drop class="chev" />
+  </button>
+  <ul id={id} class="langs plain" hidden>
+    {
+      languages.map((l) => (
+        <li>
+          <a href={href(l.code)} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined} data-lang-choice>
+            <span class="check">{l.code === lang && <Icon name="check" drop />}</span>
+            {placement === 'head' ? (
+              <>
+                <span class="lname">{l.code.toUpperCase()}</span>
+                <span class="sr-only">, {l.name}</span>
+              </>
+            ) : (
+              <>
+                <span class="lname">{l.name}</span>
+                <span class="code" aria-hidden="true">{l.code.toUpperCase()}</span>
+              </>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import '@/scripts/disclosure';
+
+  document.addEventListener('click', (e) => {
+    const choice = (e.target as Element).closest<HTMLAnchorElement>('a[data-lang-choice]');
+    if (choice) {
+      try {
+        localStorage.setItem('lang', choice.hreflang);
+      } catch {}
+    }
+  });
+</script>
+
+<style>
+  .lang-menu {
+    position: relative;
+    display: flex;
+  }
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: var(--target);
+    height: var(--target);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-medium);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .lang-btn:hover,
+  .lang-btn[aria-expanded='true'] {
+    color: var(--color-text-primary);
+  }
+  .lang-menu--head .lang-btn:hover,
+  .lang-menu--head .lang-btn[aria-expanded='true'] {
+    background: var(--color-bg-hover);
+  }
+  .lang-menu--menu .lang-btn,
+  .lang-menu--foot .lang-btn {
+    padding: 0;
+  }
+  .lang-btn :global(.chev) {
+    transition: rotate var(--duration-base) var(--ease-out);
+  }
+  .lang-btn[aria-expanded='true'] :global(.chev) {
+    rotate: 180deg;
+  }
+
+  .langs {
+    position: absolute;
+    z-index: var(--z-popover);
+    min-width: 13.75rem;
+    padding: var(--space-1);
+    border: var(--line) solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-raised);
+    transform-origin: top;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      display var(--duration-base) allow-discrete;
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--space-1));
+    }
+  }
+  .lang-menu--head .langs {
+    top: calc(100% + var(--space-1));
+    right: 0;
+    left: 0;
+    min-width: 0;
+  }
+  .lang-menu--head .langs a {
+    padding-inline: calc(var(--space-3) - var(--space-1) - var(--line));
+  }
+  .lang-menu--head .check {
+    width: 18px;
+    justify-content: center;
+  }
+  .lang-menu--menu .langs {
+    top: calc(100% + var(--space-2));
+    left: 0;
+  }
+  .lang-menu--foot .langs {
+    bottom: calc(100% + var(--space-2));
+    left: 0;
+  }
+  .langs a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+  .langs a:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+  .langs a[aria-current] {
+    color: var(--color-text-primary);
+  }
+  .check {
+    display: inline-flex;
+    width: 14px;
+    color: var(--color-accent-text);
+  }
+  .lname {
+    flex: 1;
+  }
+  .code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-text-tertiary);
+  }
+</style>

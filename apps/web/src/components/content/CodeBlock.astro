@@ -1,0 +1,147 @@
+---
+import { highlight } from '@/lib/highlight';
+import Icon from '@/components/ui/Icon.astro';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  file: string;
+  code: string;
+  language?: string;
+}
+const { file, code, language } = Astro.props;
+const lines = await highlight(code.replace(/\s+$/, ''), language);
+const s = await getUi(langOf(Astro));
+---
+
+<figure class="code-block" data-code-block>
+  <figcaption>
+    <span>{file}</span>
+    <button type="button" class="copy" data-copy>
+      <span class="idle"><Icon name="copy" />{s.copy}<span class="sr-only"> {s.copyCode}</span></span>
+      <span class="done"><Icon name="check" drop />{s.copied}</span>
+      <span class="failed"><Icon name="field-error" />{s.copyFailed}</span>
+    </button>
+  </figcaption>
+  <pre tabindex="0" role="group" aria-label={file || language}><code>{
+    lines.map((line) => <span class="ln">{line.map((t) => (t.kind ? <span class={`k-${t.kind}`}>{t.text}</span> : t.text))}</span>)
+  }</code></pre>
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code-block]').forEach((block) => {
+    const button = block.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const status = block.querySelector<HTMLElement>('[data-copy-status]')!;
+    const code = block.querySelector('code')!;
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      const text = [...code.querySelectorAll<HTMLElement>('.ln')]
+        .map((l) => l.textContent)
+        .join('\n');
+      let state = 'done';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        state = 'failed';
+      }
+      button.dataset.state = state;
+      status.textContent = button.querySelector(`.${state}`)!.textContent;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete button.dataset.state;
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .code-block {
+    border: var(--line) solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-sunken);
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--target);
+    padding-left: var(--space-4);
+    border-bottom: var(--line) solid var(--color-border-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--color-text-tertiary);
+  }
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    height: var(--target);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: 0 calc(var(--radius-lg) - 1px) 0 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+  }
+  .copy:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+  .copy > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .done,
+  .failed,
+  .copy[data-state] .idle {
+    display: none !important;
+  }
+  .copy[data-state='done'] .done {
+    display: inline-flex !important;
+    color: var(--color-success-fg);
+  }
+  .copy[data-state='failed'] .failed {
+    display: inline-flex !important;
+    color: var(--color-danger-fg);
+  }
+  pre {
+    margin: 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    font-size: var(--text-code);
+    line-height: var(--leading-code);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .ln {
+    display: block;
+    white-space: pre;
+  }
+  /* an empty line keeps its height (the space isn't copied) */
+  .ln:empty::before {
+    content: '\a0';
+  }
+  .k-keyword {
+    color: var(--color-code-keyword);
+  }
+  .k-string,
+  .k-string-expression {
+    color: var(--color-code-string);
+  }
+  .k-constant {
+    color: var(--color-code-number);
+  }
+  .k-function {
+    color: var(--color-code-function);
+  }
+  .k-comment {
+    color: var(--color-code-comment);
+  }
+  .k-punctuation,
+  .k-parameter {
+    color: var(--color-text-secondary);
+  }
+</style>

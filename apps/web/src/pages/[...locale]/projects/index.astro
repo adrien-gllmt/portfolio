@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/layout/PageIntro.astro';
+import Band from '@/components/layout/Band.astro';
+import Arcs from '@/components/deco/Arcs.astro';
+import FilterList from '@/components/ui/FilterList.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { PAGE_SIZE } from '@/lib/deco';
+import ProjectCard from '@/components/cards/ProjectCard.astro';
+import { getProjectFilters, getProjects } from '@/cms/projects';
+import { getPages } from '@/cms/pages';
+import { seoOf } from '@/cms/seo';
+import { getUi } from '@/cms/ui';
+import { everyLanguage, langOf } from '@/i18n/languages';
+
+export const getStaticPaths = everyLanguage;
+
+const lang = langOf(Astro);
+const [projects, filters, pages, s] = await Promise.all([getProjects(lang), getProjectFilters(lang), getPages(lang), getUi(lang)]);
+---
+
+<BaseLayout title={pages.projects.title} description={pages.projects.lead} seo={seoOf(pages.projects.meta)} current="projects">
+  <PageIntro title={pages.projects.title} lead={pages.projects.lead} />
+  <Band class="list-band">
+    <Arcs slot="deco" draw="view" corner />
+    {
+      projects.length ? (
+        <FilterList
+          groups={filters}
+          total={projects.length}
+          noun={{ one: s.projectOne, many: s.projectMany }}
+          empty={s.noProjects}
+          decos={[['orbit', 'left'], ['dots', 'right'], ['none', 'left'], ['rail', 'right']]}
+        >
+          {projects.map((p, i) => (
+            <li data-tags={p.stack.map((t) => t.slug).join(' ')} hidden={i >= PAGE_SIZE}>
+              <ProjectCard project={p} level={2} />
+            </li>
+          ))}
+        </FilterList>
+      ) : (
+        <EmptyState heading={s.projectsSoon} text={s.projectsSoonText} revolve />
+      )
+    }
+  </Band>
+</BaseLayout>

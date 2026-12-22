@@ -1,0 +1,32 @@
+---
+import Band from '@/components/layout/Band.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import PostRow from '@/components/cards/PostRow.astro';
+import { getPosts } from '@/cms/posts';
+import { getHome } from '@/cms/pages';
+import { pathIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+const lang = langOf(Astro);
+const [posts, home, s] = await Promise.all([getPosts(lang), getHome(lang), getUi(lang)]);
+---
+
+{
+  posts.length > 0 && (
+    <Band as="section" tone="raised" labelledby="blog-title">
+      <SectionHead id="blog-title" title={home.headings.blog} more={{ label: s.allPosts, href: pathIn(lang, 'blog/') }} />
+      <ol class="rows plain">
+        {posts.slice(0, 3).map((p) => (
+          <PostRow post={p} />
+        ))}
+      </ol>
+    </Band>
+  )
+}
+
+<style>
+  .rows {
+    border-top: var(--line) solid var(--color-border-subtle);
+  }
+</style>

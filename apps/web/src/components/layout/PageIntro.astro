@@ -1,0 +1,140 @@
+---
+import Band from './Band.astro';
+import Container from './Container.astro';
+import BigMark from '@/components/deco/BigMark.astro';
+import ArrowLink from '@/components/ui/ArrowLink.astro';
+import Picture from '@/components/ui/Picture.astro';
+import type { Img } from '@/cms/client';
+import { getPages } from '@/cms/pages';
+import { pathIn, samePageIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf, languages } from '@/i18n/languages';
+import { inlineScript } from '@/lib/csp';
+import { shows } from '@/lib/pictures';
+import backLinkScript from '@/scripts/inline/back-link.js?raw';
+
+interface Props {
+  title: string;
+  lead: string;
+  leadIn?: string;
+  fill?: boolean;
+  back?: { href: string; label: string };
+  cover?: { image?: Img; label?: string; id?: string };
+  lang?: string;
+  titleId?: string;
+  class?: string;
+}
+const { title, lead, leadIn, fill = false, back, cover, lang, titleId, class: className } = Astro.props;
+// Rendered first: a slot filled only under a condition counts as filled even when it comes out empty
+const actions = Astro.slots.has('actions') ? (await Astro.slots.render('actions')).trim() : '';
+const siteLang = langOf(Astro);
+const backScript = back && {
+  label: (await getPages(siteLang)).notFound.backLink,
+  home: pathIn(siteLang),
+  homeLabel: (await getUi(siteLang)).navHome,
+  others: JSON.stringify(languages.filter((l) => l.code !== siteLang).map((l) => samePageIn(l.code, Astro.url))),
+};
+---
+
+<Band
+  tone="raised"
+  class:list={['page-intro', { 'page-intro--fill': fill, 'page-intro--write-up': back, 'page-intro--cover': cover }, className]}
+>
+  {Astro.slots.has('deco') ? <slot name="deco" slot="deco" /> : <BigMark slot="deco" rings={!back} placement="intro" />}
+  {back && <ArrowLink href={back.href} direction="back">{back.label}</ArrowLink>}
+  {
+    backScript && (
+      <script
+        is:inline
+        data-label={backScript.label}
+        data-home={backScript.home}
+        data-home-label={backScript.homeLabel}
+        data-others={backScript.others}
+        set:html={inlineScript(Astro, backLinkScript)}
+      />
+    )
+  }
+  <h1 id={titleId} class="text-title" lang={lang}>{title}</h1>
+  <p class="lead text-lead" lang={lang}>{leadIn && <><strong class="lead-in">{leadIn}</strong> </>}{lead}</p>
+  <slot />
+  {actions && <div class="actions" set:html={actions} />}
+</Band>
+{
+  cover && (
+    <Container class="cover-wrap">
+      <Picture class="cover" image={cover.image} alt="" label={cover.label} sizes={shows.column} eager id={cover.id} />
+    </Container>
+  )
+}
+
+<style>
+  .page-intro {
+    --band-pt: calc(var(--header) + var(--intro));
+  }
+  .page-intro:not(.page-intro--write-up) {
+    --rows: 2;
+    min-height: calc(
+      var(--header) + var(--intro) + var(--text-title) * 1.08 + 1.25rem + var(--rows) * 1.9375rem + 4.75rem +
+        var(--section)
+    );
+  }
+  .lead {
+    max-width: 36rem;
+    margin-top: var(--space-5);
+    color: var(--color-text-secondary);
+  }
+  .lead-in {
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-primary);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+  .page-intro--fill {
+    display: flex;
+    flex-direction: column;
+  }
+  .page-intro--fill > :global(.container) {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .page-intro--write-up {
+    --band-pt: calc(var(--header) + var(--intro) / 2);
+  }
+  .page-intro--write-up h1 {
+    margin-top: var(--space-4);
+  }
+  .page-intro--cover,
+  :global(.cover-wrap) {
+    --cw: min(var(--col), 100cqi - 2 * var(--gutter));
+    --cover-h: calc(var(--cw) * 9 / 16);
+  }
+  .page-intro--cover {
+    --band-pb: calc(var(--section) + var(--cover-h) / 2);
+  }
+  :global(.cover-wrap) {
+    z-index: 2;
+    margin-top: calc(var(--cover-h) / -2);
+  }
+  :global(.cover-wrap .cover) {
+    --pic-ratio: 16 / 9;
+    --pic-bg: var(--color-bg-hover);
+  }
+
+  @media (--tablet) {
+    .page-intro:not(.page-intro--write-up) {
+      min-height: max(24.875rem, calc(var(--header) + var(--intro) + var(--text-title) * 1.08 + 1.25rem + 2 * 1.9375rem + 4.75rem + var(--section)));
+    }
+  }
+  @media (--below-hero-beside) {
+    .page-intro:not(.page-intro--write-up) {
+      --rows: 3;
+    }
+  }
+</style>

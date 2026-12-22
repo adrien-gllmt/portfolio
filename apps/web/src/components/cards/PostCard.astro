@@ -1,0 +1,107 @@
+---
+import Tag from '@/components/ui/Tag.astro';
+import { formatDate } from '@/lib/format';
+import type { Post } from '@/cms/posts';
+import { getSite, pathIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  post: Post;
+}
+const { post: p } = Astro.props;
+const lang = langOf(Astro);
+const [s, site] = await Promise.all([getUi(lang), getSite(lang)]);
+---
+
+<div class="post-card card">
+  <h2 class="title text-subheading" lang={p.lang}>
+    <a href={pathIn(lang, `blog/${p.slug}/`)} class="card-link" hreflang={p.lang}><span class="draw-line">{p.title}</span></a>
+  </h2>
+  <p class="summary text-compact" lang={p.lang}>{p.text}</p>
+  <p class="byline text-meta">
+    <span class="author">{site.author}</span>
+    <time datetime={p.date}>{formatDate(p.date, lang)}</time>
+    <span>{p.read} {s.minRead}</span>
+  </p>
+  <ul class="tags plain">
+    {p.topics.map((topic) => <li><Tag>{topic.name}</Tag></li>)}
+  </ul>
+</div>
+
+<style>
+  .post-card {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'summary' 'byline' 'tags';
+    align-items: center;
+    min-width: 0;
+    padding: var(--space-5);
+    border: var(--line) solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-raised);
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  .post-card:hover {
+    border-color: var(--color-border-strong);
+  }
+  .title {
+    grid-area: title;
+  }
+  .summary {
+    grid-area: summary;
+    max-width: var(--measure);
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+  }
+  .byline {
+    grid-area: byline;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--space-1);
+    margin: var(--space-4) 0 0 -19px;
+    clip-path: inset(-6px -6px -6px 19px);
+    color: var(--color-text-tertiary);
+  }
+  .byline > :not(.sr-only) {
+    position: relative;
+    margin-left: 19px;
+    white-space: nowrap;
+  }
+  .byline > :not(.sr-only)::before {
+    content: '';
+    position: absolute;
+    left: -11px;
+    top: calc(50% - 1.5px);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .author {
+    font-family: var(--font-sans);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-secondary);
+  }
+  .tags {
+    grid-area: tags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  @media (--tablet-up) {
+    .post-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'title title' 'summary summary' 'byline tags';
+      column-gap: var(--space-6);
+      padding: var(--space-6);
+    }
+    .tags {
+      justify-content: flex-end;
+      margin-top: var(--space-4);
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { listItems, type BlockFields, type RtNode } from '@/cms/richtext';
+import { image } from '@/cms/client';
+import Inline from './Inline.astro';
+import Note from './Note.astro';
+import Figure from './Figure.astro';
+import CodeBlock from './CodeBlock.astro';
+import RingList from './RingList.astro';
+
+interface Props {
+  nodes: RtNode[];
+}
+const { nodes } = Astro.props;
+const blockOf = (n: RtNode) => n.fields as BlockFields | undefined;
+---
+
+{
+  nodes.map((n) => {
+    switch (n.type) {
+      case 'paragraph':
+        return n.children?.length ? <p><Inline nodes={n.children} /></p> : null;
+      case 'heading':
+        return n.tag === 'h3' ? (
+          <h3 class="text-subheading"><Inline nodes={n.children ?? []} /></h3>
+        ) : (
+          <h2 class="text-heading"><Inline nodes={n.children ?? []} /></h2>
+        );
+      case 'list':
+        return <RingList items={listItems(n)} ordered={n.listType === 'number'} start={typeof n.start === 'number' ? n.start : undefined} />;
+      case 'quote':
+        return <blockquote><Inline nodes={n.children ?? []} /></blockquote>;
+      case 'horizontalrule':
+        return <hr />;
+      case 'block': {
+        const b = blockOf(n);
+        if (b?.blockType === 'note')
+          return <div class="blk"><Note lead={b.lead ?? ''}>{b.text}</Note></div>;
+        if (b?.blockType === 'figure')
+          return (
+            <div class="blk wide">
+              <Figure image={image(b.image)} caption={b.caption ?? ''} />
+            </div>
+          );
+        if (b?.blockType === 'code')
+          return (
+            <div class="blk wide">
+              <CodeBlock file={b.file ?? ''} code={b.code ?? ''} language={b.language ?? undefined} />
+            </div>
+          );
+        return null;
+      }
+      default:
+        return null;
+    }
+  })
+}

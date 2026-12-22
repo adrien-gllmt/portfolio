@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+const s = await getUi(langOf(Astro));
+---
+
+<nav class="pager" aria-label={s.pages} data-pager hidden>
+  <ul class="plain">
+    <li><a class="arrow" data-page="prev" href="#results"><span class="sr-only">{s.prevPage}</span><Icon name="arrow-left" /></a></li>
+    <li><a class="arrow" data-page="next" href="#results"><span class="sr-only">{s.nextPage}</span><Icon name="arrow-right" /></a></li>
+  </ul>
+  <template data-number>
+    <li><a class="num" href="#results"><span class="sr-only">{s.page} </span><span data-n></span></a></li>
+  </template>
+</nav>
+
+<style>
+  .pager {
+    margin-top: var(--group);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .pager :global(.num),
+  .arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--target);
+    height: var(--target);
+    padding: 0 var(--space-2);
+    border: var(--line) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-raised);
+    color: var(--color-text-secondary);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+  .pager :global(.num:hover),
+  .arrow:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+  .pager :global(.num[aria-current='page']) {
+    font-weight: var(--weight-semibold);
+    border-color: var(--color-accent-line);
+    background: var(--color-accent-fill);
+    color: var(--color-accent-on-fill);
+  }
+  .arrow {
+    color: var(--color-text-primary);
+  }
+  .arrow :global(.icon) {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+  [data-page='next']:hover :global(.icon) {
+    translate: var(--nudge) 0;
+  }
+  [data-page='prev']:hover :global(.icon) {
+    translate: calc(-1 * var(--nudge)) 0;
+  }
+  .arrow[aria-disabled='true'] {
+    pointer-events: none;
+    background: transparent;
+    color: var(--color-border-strong);
+  }
+</style>

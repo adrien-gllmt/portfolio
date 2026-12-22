@@ -1,0 +1,39 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  as?: 'section' | 'div' | 'footer' | 'header' | 'aside';
+  tone?: 'page' | 'raised' | 'sunken';
+  id?: string;
+  labelledby?: string;
+  class?: string;
+  containerClass?: string;
+}
+const { as: Tag = 'div', tone = 'page', id, labelledby, class: className, containerClass } = Astro.props;
+---
+
+<Tag id={id} class:list={['band', `band--${tone}`, className]} aria-labelledby={labelledby}>
+  <slot name="deco" />
+  <Container class={containerClass}>
+    <slot />
+  </Container>
+</Tag>
+
+<style>
+  .band {
+    --band-bg: var(--color-bg-page);
+    position: relative;
+    overflow: clip;
+    background: var(--band-bg);
+  }
+  .band--raised {
+    --band-bg: var(--color-bg-raised);
+  }
+  .band--sunken {
+    --band-bg: var(--color-bg-sunken);
+  }
+  .band > :global(.container) {
+    padding-top: var(--band-pt, var(--section));
+    padding-bottom: var(--band-pb, var(--section));
+  }
+</style>

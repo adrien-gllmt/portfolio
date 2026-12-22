@@ -1,0 +1,426 @@
+---
+import Logo from '@/components/ui/Logo.astro';
+import SteadyText from '@/components/ui/SteadyText.astro';
+import Icon from '@/components/ui/Icon.astro';
+import LangMenu from '@/components/ui/LangMenu.astro';
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import Container from './Container.astro';
+import { getNav, pathIn, type PageKey } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  current?: PageKey;
+}
+const { current } = Astro.props;
+const lang = langOf(Astro);
+const [s, nav] = await Promise.all([getUi(lang), getNav(lang)]);
+const RINGS = [26, 34, 42, 49.5];
+const ACCENT = 1;
+const RING_DELAYS = [120, 0, 220, 60];
+---
+
+<a href="#main" class="skip-link">{s.skip}</a>
+
+<header class="site-header" data-site-header>
+  <div class="menu-rings" aria-hidden="true">
+    {
+      RINGS.map((r, i) => (
+        <svg viewBox="0 0 100 100" style={`--r: ${i}; --ring-delay: ${RING_DELAYS[i]}ms`}>
+          <circle class:list={{ accent: i === ACCENT }} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
+        </svg>
+      ))
+    }
+  </div>
+
+  <Container class="bar">
+    <a href={pathIn(lang)} class="home" aria-label={s.homeLabel}><Logo /></a>
+
+    <div class="desk">
+      <nav aria-label={s.navMain}>
+        <ul class="nav plain">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} class="nav-link" aria-current={item.key === current ? 'page' : undefined}>
+                  <SteadyText text={item.label} alts={item.alts} bold />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="tools">
+        <LangMenu placement="head" />
+        <ThemeToggle />
+      </div>
+    </div>
+
+    <button type="button" class="burger" data-menu-button aria-expanded="false" aria-controls="site-menu">
+      <Icon name="menu" class="bars" />
+      <Icon name="close" class="cross" />
+      <span class="sr-only">{s.menu}</span>
+    </button>
+  </Container>
+
+  <div id="site-menu" class="site-menu">
+    <Container class="menu-in">
+      <nav aria-label={s.navMain}>
+        <ul class="menu-nav plain">
+          {
+            nav.map((item, i) => (
+              <li style={`--i: ${i}`}>
+                <a href={item.href} class="menu-link" aria-current={item.key === current ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="menu-tools">
+        <LangMenu placement="menu" />
+        <ThemeToggle variant="labelled" />
+      </div>
+    </Container>
+  </div>
+</header>
+<div class="scrim" data-menu-scrim aria-hidden="true"></div>
+
+<script>
+  import '@/scripts/menu';
+</script>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: var(--z-skip);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    padding: 0 var(--space-4);
+    border: var(--line) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-raised);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+  .skip-link:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+  }
+  .site-header :global(.bar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--gap-sm);
+    min-height: var(--header);
+  }
+  .home {
+    --logo-h: clamp(1.5rem, 1.3333rem + 0.7407cqi, 2rem);
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--target);
+    min-height: var(--target);
+  }
+  .desk {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md);
+  }
+  .nav-link,
+  .menu-link {
+    display: inline-block;
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .nav-link {
+    line-height: var(--target);
+    font-size: var(--text-ui);
+  }
+  .nav-link:hover,
+  .menu-link:hover {
+    color: var(--color-text-primary);
+  }
+  /* the underline goes on the label in the bar: SteadyText's grid doesn't pass the link's down */
+  .nav-link[aria-current='page'],
+  .menu-link[aria-current='page'] {
+    color: var(--color-text-primary);
+    font-weight: var(--weight-semibold);
+  }
+  .nav-link[aria-current='page'] :global(.shown),
+  .menu-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-line);
+    text-decoration-thickness: var(--line-strong);
+    text-underline-offset: 8px;
+  }
+  .divider {
+    width: var(--line);
+    height: 1.25rem;
+    background: var(--color-border-subtle);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--target);
+    height: var(--target);
+    margin-right: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-primary);
+  }
+  .burger :global(.icon) {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      rotate var(--duration-slow) var(--ease-out);
+  }
+  .burger :global(.cross) {
+    position: absolute;
+    opacity: 0;
+    rotate: -90deg;
+  }
+  [data-open] .burger :global(.bars) {
+    opacity: 0;
+    rotate: 90deg;
+  }
+  [data-open] .burger :global(.cross) {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  .site-menu {
+    display: none;
+  }
+  .site-menu :global(.menu-in) {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-6);
+  }
+  .menu-link {
+    display: block;
+    line-height: 3.5rem;
+    font-size: var(--text-heading);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-heading);
+  }
+  .menu-link[aria-current='page'] {
+    font-weight: var(--weight-bold);
+  }
+  .menu-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    padding-top: var(--space-4);
+  }
+
+  .scrim {
+    display: none;
+  }
+  .menu-rings {
+    display: none;
+  }
+
+  @media (--phone) {
+    .desk {
+      display: none;
+    }
+    .burger {
+      display: flex;
+    }
+    .site-header:is([data-open], [data-closing])::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-bottom: var(--line) solid var(--color-border-strong);
+      background: var(--color-bg-raised);
+      pointer-events: none;
+      clip-path: circle(var(--panel-r) at var(--panel-x) var(--panel-y));
+      animation: panel-grow 300ms linear both;
+    }
+    .site-header[data-closing]::before {
+      /* its own name: a CSS animation only restarts when its name changes */
+      animation: panel-shrink 340ms cubic-bezier(0.6, 0, 0.8, 1) both;
+    }
+    .site-header:is([data-open], [data-closing]) .site-menu {
+      display: block;
+      position: relative;
+      z-index: var(--z-content);
+      animation: menu-in var(--duration-slow) var(--ease-out);
+    }
+    .site-header :global(.bar) {
+      position: relative;
+      z-index: var(--z-content);
+    }
+    .site-header:is([data-open], [data-closing]) ~ .scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-scrim);
+      background: color-mix(in srgb, var(--color-bg-page) 80%, transparent);
+      animation: fade-in var(--duration-slow) var(--ease-out);
+    }
+    .site-header:is([data-open], [data-closing]) .menu-rings {
+      --rings-inset: var(--space-4);
+      --rings-scale: 0.65;
+      --cross-x: calc(var(--gutter) + 10px);
+      --cross-y: calc(var(--header) / 2);
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .menu-rings svg {
+      position: absolute;
+      right: var(--cross-x);
+      top: var(--cross-y);
+      height: min(
+        calc(2 * (100% - var(--cross-y) - var(--rings-inset)) * var(--rings-scale)),
+        var(--rings-fit, 100%)
+      );
+      width: auto;
+      aspect-ratio: 1;
+      translate: 50% -50%;
+      max-width: none;
+      overflow: visible;
+      mask-image: conic-gradient(from 90deg, transparent var(--unsweep), #000 0 var(--sweep), transparent 0);
+      animation: sweep 1200ms linear var(--ring-delay) both;
+    }
+    .site-header[data-open] .menu-nav li {
+      animation: link-in 380ms var(--ease-out) calc(180ms + var(--i) * 60ms) both;
+    }
+    .site-header[data-closing] .menu-nav li {
+      animation: link-out 300ms var(--ease-in-out) calc(var(--i) * 50ms) both;
+    }
+    .site-header[data-open] .menu-tools {
+      animation: menu-in 240ms var(--ease-out) 440ms both;
+    }
+    .site-header[data-closing] .menu-tools {
+      animation: menu-out 140ms var(--ease-out) both;
+    }
+    .site-header[data-closing] ~ .scrim {
+      animation: fade-out var(--duration-slow) var(--ease-in-out) both;
+    }
+    .site-header[data-closing] .menu-rings svg {
+      animation: unsweep 140ms linear calc(var(--ring-delay) / 8) both;
+    }
+    .menu-rings circle {
+      fill: none;
+      stroke: var(--color-border-strong);
+      stroke-width: var(--deco-line);
+    }
+    .menu-rings circle.accent {
+      stroke: var(--color-accent-line);
+      stroke-opacity: 0.8;
+    }
+    :global(html:has([data-site-header]:is([data-open], [data-closing]))) {
+      overflow: hidden;
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes panel-grow {
+    from {
+      clip-path: circle(var(--panel-r0) at var(--panel-x) var(--panel-y));
+    }
+  }
+  @keyframes link-in {
+    from {
+      translate: -100vw 0;
+    }
+  }
+  @keyframes link-out {
+    to {
+      translate: -100vw 0;
+    }
+  }
+  @keyframes panel-shrink {
+    to {
+      clip-path: circle(var(--panel-r0) at var(--panel-x) var(--panel-y));
+    }
+  }
+  @keyframes unsweep {
+    to {
+      --unsweep: 360deg;
+    }
+  }
+  @keyframes menu-out {
+    to {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sweep {
+    from {
+      --sweep: 0deg;
+    }
+  }
+  @media (--reduced-motion) {
+    .site-header::before,
+    .menu-nav li,
+    .menu-tools {
+      animation: none !important;
+    }
+    .site-header[data-open] .site-menu {
+      animation-name: fade-in;
+    }
+    .menu-rings svg {
+      animation: none !important;
+    }
+  }
+  @media (--forced-colors) {
+    .menu-rings {
+      display: none !important;
+    }
+  }
+</style>

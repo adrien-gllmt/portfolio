@@ -1,0 +1,48 @@
+---
+import '@/styles/components/deco.css';
+
+interface Props {
+  accent?: number;
+  draw?: 'none' | 'view';
+  corner?: boolean;
+  class?: string;
+}
+const { accent = 2, draw = 'none', corner = false, class: className } = Astro.props;
+const RINGS = [14, 22, 30, 38, 46];
+---
+
+<svg class:list={['deco', 'arcs', { 'draw-view': draw === 'view', corner }, className]} viewBox="0 0 100 100" aria-hidden="true">
+  {
+    RINGS.map((r, i) => (
+      <circle class:list={['ring', { accent: i === accent }]} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
+    ))
+  }
+</svg>
+
+<style>
+  .arcs {
+    width: var(--s, 20rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .corner {
+    --s: min(30rem, (hypot(var(--margin), var(--section)) - 16px) / 0.46);
+    --deco-left: calc(var(--s) * -0.5);
+    --deco-bottom: calc(var(--s) * -0.5);
+  }
+  @media (--motion-ok) {
+    @supports (animation-timeline: view()) {
+      .draw-view {
+        mask-image: conic-gradient(from var(--sweep-from, 0deg), #000 var(--sweep), transparent 0);
+        animation: sweep linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes sweep {
+    from {
+      --sweep: 0deg;
+    }
+  }
+</style>

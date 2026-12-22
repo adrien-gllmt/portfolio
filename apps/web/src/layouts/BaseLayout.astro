@@ -1,0 +1,110 @@
+---
+import '@/styles/index.css';
+import { Font } from 'astro:assets';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
+import Scrollbar from '@/components/layout/Scrollbar.astro';
+import { CMS_PUBLIC_URL } from 'astro:env/client';
+import { NOINDEX, PREVIEW } from 'astro:env/server';
+import type { Img } from '@/cms/client';
+import type { Seo } from '@/cms/seo';
+import { getPages } from '@/cms/pages';
+import { feedPath, getSite, publicFile, samePageIn, type PageKey } from '@/cms/site';
+import { defaultLang, langOf, languages, regionOf } from '@/i18n/languages';
+import { inlineScript } from '@/lib/csp';
+import { sharePicture } from '@/lib/share';
+import { pageColours } from '@/lib/theme';
+import languageScript from '@/scripts/inline/language.js?raw';
+import livePreviewScript from '@/scripts/inline/live-preview.js?raw';
+import themeScript from '@/scripts/inline/theme.js?raw';
+import pageSwitchScript from '@/scripts/inline/page-switch.js?raw';
+import lastPageScript from '@/scripts/inline/last-page.js?raw';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: Img;
+  seo?: Seo;
+  type?: 'website' | 'article';
+  current?: PageKey;
+  notFound?: boolean;
+}
+const lang = langOf(Astro);
+const [site, { blog: { title: blogTitle } }] = await Promise.all([getSite(lang), getPages(lang)]);
+const { title, description, image, seo, type = 'website', current, notFound = false } = Astro.props;
+
+const fullTitle = seo?.title ?? (title ? `${title} | ${site.titleSuffix}` : site.title);
+const metaDescription = seo?.description ?? description ?? site.description;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.url.pathname);
+const alternates = languages.map((l) => ({ lang: l.code, href: absolute(samePageIn(l.code, Astro.url)) }));
+const samePage = Object.fromEntries(languages.map((l) => [l.code, samePageIn(l.code, Astro.url)]));
+const ogLocale = (code: (typeof languages)[number]['code']) => regionOf(code).replace('-', '_');
+
+const shareSource = [seo?.image, image, site.shareImage].find((img) => img?.share);
+const share = shareSource && (await sharePicture(shareSource));
+---
+
+<!doctype html>
+<html lang={lang} id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-sans" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-mono" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {(seo?.noindex || NOINDEX) && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.lang === defaultLang)!.href} />
+    <link rel="icon" href={publicFile('favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={publicFile('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={publicFile('apple-touch-icon.png')} />
+    <link rel="manifest" href={publicFile('manifest.webmanifest')} />
+    <meta name="theme-color" content={pageColours.night} />
+    <link rel="sitemap" href={publicFile('sitemap.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={`${blogTitle} | ${site.titleSuffix}`} href={feedPath(lang)} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="author" content={site.author} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.author} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale(lang)} />
+    {languages.filter((l) => l.code !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale(l.code)} />)}
+    {
+      share && shareSource && (
+        <>
+          <meta property="og:image" content={absolute(share.src)} />
+          <meta property="og:image:width" content={String(share.width)} />
+          <meta property="og:image:height" content={String(share.height)} />
+          {shareSource.alt && <meta property="og:image:alt" content={shareSource.alt} />}
+        </>
+      )
+    }
+    <meta name="twitter:card" content={share ? 'summary_large_image' : 'summary'} />
+    <slot name="head" />
+    {
+      !PREVIEW && !notFound && (
+        <script is:inline data-lang={lang} data-same-page={JSON.stringify(samePage)} set:html={inlineScript(Astro, languageScript)} />
+      )
+    }
+    {PREVIEW && <script is:inline data-cms={new URL(CMS_PUBLIC_URL).origin} set:html={inlineScript(Astro, livePreviewScript)} />}
+    <script is:inline data-day={pageColours.day} data-night={pageColours.night} set:html={inlineScript(Astro, themeScript)} />
+    <script is:inline set:html={inlineScript(Astro, pageSwitchScript)} />
+    {!notFound && <script is:inline set:html={inlineScript(Astro, lastPageScript)} />}
+  </head>
+  <body>
+    <SiteHeader current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <Scrollbar />
+    {/* The curtain of page changes (global.css) */}
+    <div class="page-cover" aria-hidden="true"></div>
+  </body>
+</html>

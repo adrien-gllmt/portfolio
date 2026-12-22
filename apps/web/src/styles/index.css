@@ -1,0 +1,10 @@
+@layer reset, tokens, base, utilities;
+
+@import './base/reset.css' layer(reset);
+@import './tokens/palette.css' layer(tokens);
+@import './tokens/theme.css' layer(tokens);
+@import './tokens/type.css' layer(tokens);
+@import './tokens/layout.css' layer(tokens);
+@import './base/global.css' layer(base);
+@import './base/typography.css' layer(base);
+@import './base/utilities.css' layer(utilities);

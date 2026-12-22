@@ -1,0 +1,104 @@
+---
+import Picture from '@/components/ui/Picture.astro';
+import Tag from '@/components/ui/Tag.astro';
+import type { Project } from '@/cms/projects';
+import { pathIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+import { shows } from '@/lib/pictures';
+
+interface Props {
+  project: Project;
+  level?: 2 | 3;
+  class?: string;
+}
+const { project: p, level = 3, class: className } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+const lang = langOf(Astro);
+const s = await getUi(lang);
+---
+
+<div class:list={['project-card', 'card', className]} data-project-card>
+  <Picture image={p.cover} label={s.projectScreenshot} sizes={shows.card} />
+  <div class="body">
+    <div class="head">
+      <H class="title text-subheading"><a href={pathIn(lang, `projects/${p.slug}/`)} class="card-link"><span class="draw-line">{p.title}</span></a></H>
+      {
+        p.ongoing ? (
+          <span class="when ongoing">
+            <svg class="now drop" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <circle cx="6" cy="6" r="5.25" />
+              <circle cx="6" cy="6" r="2.25" />
+            </svg>
+            {s.inProgress}
+          </span>
+        ) : (
+          p.year && <span class="when">{p.year}</span>
+        )
+      }
+    </div>
+    <p class="summary text-compact">{p.summary}</p>
+    <ul class="tags plain" aria-label={s.stack}>
+      {p.stack.map((tech) => <li><Tag>{tech.name}</Tag></li>)}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .project-card :global(.picture) {
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  .project-card:hover :global(.picture) {
+    border-color: var(--color-border-strong);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+  }
+  .when {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-text-tertiary);
+  }
+  .when.ongoing {
+    color: var(--color-text-secondary);
+  }
+  .now {
+    color: var(--color-accent-line);
+  }
+  .now circle:first-child {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .now circle:last-child {
+    fill: currentColor;
+  }
+  .summary {
+    color: var(--color-text-secondary);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import { logoPaths, LOGO_W, LOGO_H } from '@/lib/brand';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['logo', className]} viewBox={`0 0 ${LOGO_W} ${LOGO_H}`} aria-hidden="true" focusable="false">
+  {logoPaths.map((d) => <path d={d} />)}
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    height: var(--logo-h, 2rem);
+    width: auto;
+    aspect-ratio: 67 / 43;
+    fill: var(--logo-color, var(--color-accent-fill));
+  }
+  @media (--forced-colors) {
+    .logo {
+      fill: CanvasText;
+    }
+  }
+</style>

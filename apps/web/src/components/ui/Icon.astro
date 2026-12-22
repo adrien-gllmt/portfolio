@@ -1,0 +1,34 @@
+---
+import { icons, type IconName } from '@/lib/icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  drop?: boolean;
+  class?: string;
+}
+
+const { name, size, drop = false, class: className } = Astro.props;
+const icon = icons[name];
+const s = size ?? icon.size;
+const view = 'view' in icon ? icon.view : icon.size;
+---
+
+<svg
+  class:list={['icon', { drop }, className]}
+  width={s}
+  height={s}
+  viewBox={`0 0 ${view} ${view}`}
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icon.body}
+/>
+
+<style>
+  .icon {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+</style>

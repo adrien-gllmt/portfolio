@@ -1,0 +1,322 @@
+name: Deploy
+run-name: >-
+  ${{ github.event_name == 'push'
+  && format('Deploy {0} to {1}', github.ref_name, contains(github.ref_name, '-rc.') && 'staging' || 'production')
+  || inputs.content_only && format('Content rebuild on {0}', inputs.environment)
+  || format('Deploy {0} to {1}', inputs.version, inputs.environment) }}
+
+on:
+  # Pushing a version tag deploys it: a candidate to staging, a release to production
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+      version:
+        description: The version's tag, such as v1.2.0 (empty with Content only)
+        required: false
+      content_only:
+        description: Content only (rebuild the pages with the code already deployed there)
+        type: boolean
+        default: false
+      changes:
+        description: What changed (filled in by the CMS)
+        required: false
+
+permissions: {}
+
+# Without queue: max, GitHub keeps one waiting run and cancels it when another arrives, losing a rebuild
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      environment: ${{ steps.plan.outputs.environment }}
+      mode: ${{ steps.plan.outputs.mode }}
+      ref: ${{ steps.plan.outputs.ref }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      # Every branch and tag without their files: enough to see where a tag sits
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ !inputs.content_only }}
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - id: plan
+        env:
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          INPUT_VERSION: ${{ inputs.version }}
+          CONTENT_ONLY: ${{ inputs.content_only }}
+          CHANGES: ${{ inputs.changes }}
+        run: |
+          if [ "$CONTENT_ONLY" = true ]; then
+            env="$INPUT_ENVIRONMENT"; mode=site; ref=""; version=""
+          else
+            mode=full
+            if [ "$GITHUB_EVENT_NAME" = push ]; then version="$GITHUB_REF_NAME"; else version="$INPUT_VERSION"; fi
+            [ -n "$version" ] || { echo "::error::Name the version to deploy (v1.2.0), or tick Content only"; exit 1; }
+            if ! [[ $version =~ ^v([0-9]+)\.([0-9]+)\.[0-9]+(-rc\.[0-9]+)?$ ]]; then
+              echo "::error::$version isn't a version: v1.2.0, or v1.2.0-rc.1 for a candidate"; exit 1
+            fi
+            line="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+            candidate="${BASH_REMATCH[3]}"
+            if [ "$GITHUB_EVENT_NAME" = push ]; then
+              if [ -n "$candidate" ]; then env=staging; else env=production; fi
+            else
+              env="$INPUT_ENVIRONMENT"
+            fi
+            if [ "$env" = production ] && [ -n "$candidate" ]; then
+              echo "::error::Production runs releases (v1.2.0), not candidates"; exit 1
+            fi
+            ref=$(git rev-parse -q --verify "refs/tags/$version^{commit}") || { echo "::error::There's no tag $version"; exit 1; }
+            if ! git merge-base --is-ancestor "$ref" "refs/remotes/origin/release/$line" 2> /dev/null; then
+              echo "::error::$version isn't on release/$line: a version is tagged on its release branch"; exit 1
+            fi
+          fi
+          case "$env" in staging | production) ;; *) echo "::error::Unknown environment '$env'"; exit 1 ;; esac
+          { echo "environment=$env"; echo "mode=$mode"; echo "ref=$ref"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
+          if [ "$mode" = site ]; then title="Content rebuild on $env${CHANGES:+ ($CHANGES)}"; else title="Deploy $version to $env"; fi
+          echo "### $title" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    environment: ${{ needs.plan.outputs.environment }}
+    env:
+      ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+      MODE: ${{ needs.plan.outputs.mode }}
+      SERVER: ${{ vars.VPN_SERVER_ADDRESS || '10.8.0.1' }}
+    steps:
+      - name: Join the server's VPN
+        id: vpn
+        env:
+          VPN_KEY: ${{ secrets.VPN_KEY }}
+          VPN_ADDRESS: ${{ vars.VPN_ADDRESS }}
+          VPN_ENDPOINT: ${{ vars.VPN_ENDPOINT }}
+          VPN_SERVER_KEY: ${{ vars.VPN_SERVER_KEY }}
+          CMS_PUBLIC_URL: ${{ vars.CMS_PUBLIC_URL }}
+        run: |
+          for v in VPN_KEY VPN_ADDRESS VPN_ENDPOINT VPN_SERVER_KEY CMS_PUBLIC_URL; do
+            [ -n "${!v}" ] || { echo "::error::$v is missing in the $ENVIRONMENT environment (deploy/README.md)"; exit 1; }
+          done
+          sudo apt-get update -qq && sudo apt-get install -y -qq wireguard-tools > /dev/null
+          sudo install -m 600 /dev/null /etc/wireguard/wg0.conf
+          sudo tee /etc/wireguard/wg0.conf > /dev/null <<CONF
+          [Interface]
+          PrivateKey = $VPN_KEY
+          Address = $VPN_ADDRESS/32
+
+          [Peer]
+          PublicKey = $VPN_SERVER_KEY
+          Endpoint = $VPN_ENDPOINT
+          AllowedIPs = $SERVER/32
+          PersistentKeepalive = 25
+          CONF
+          sudo wg-quick up wg0
+          # The site's build reaches the CMS's public name through the VPN
+          host="${CMS_PUBLIC_URL#*://}"
+          echo "cms-host=${host%%[/:]*}:$SERVER" >> "$GITHUB_OUTPUT"
+
+      - name: Reach the server
+        env:
+          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+        run: |
+          for v in SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "::error::$v is missing in the $ENVIRONMENT environment (deploy/README.md)"; exit 1; }
+          done
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host server
+            HostName $SERVER
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          CONFIG
+          ssh server ping
+
+      # Content rebuilds use the code that environment runs, not main's latest
+      - name: Find the commit to build
+        id: ref
+        env:
+          REF: ${{ needs.plan.outputs.ref }}
+        run: |
+          if [ "$MODE" = site ]; then
+            REF=$(ssh server get IMAGE_TAG || true)
+            [ -n "$REF" ] || { echo "::error::Nothing deployed to $ENVIRONMENT yet: run a full deploy first"; exit 1; }
+          fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.ref.outputs.ref }}
+          persist-credentials: false
+
+      - name: Name the images
+        id: names
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "prefix=ghcr.io/$owner/portfolio"
+            echo "content=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # One CMS image per commit, shared by staging and production
+      - name: Is the CMS image built?
+        id: cms
+        if: env.MODE == 'full'
+        env:
+          IMAGE: ${{ steps.names.outputs.prefix }}-cms:${{ steps.names.outputs.sha }}
+        run: |
+          if docker buildx imagetools inspect "$IMAGE" > /dev/null 2>&1; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build the CMS
+        if: env.MODE == 'full' && steps.cms.outputs.built != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/cms/Dockerfile
+          push: true
+          tags: ${{ steps.names.outputs.prefix }}-cms:${{ steps.names.outputs.sha }}
+          cache-from: type=gha,scope=cms
+          cache-to: type=gha,scope=cms,mode=max
+
+      - name: Send the settings and Compose files
+        env:
+          IMAGE_PREFIX: ${{ steps.names.outputs.prefix }}
+          IMAGE_TAG: ${{ steps.names.outputs.sha }}
+          DEPLOY_ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+          REBUILD_WEBHOOK_REF: ${{ github.event.repository.default_branch }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          CMS_PUBLIC_URL: ${{ vars.CMS_PUBLIC_URL }}
+          PREVIEW_PUBLIC_URL: ${{ vars.PREVIEW_PUBLIC_URL }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS }}
+          MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME }}
+          MAIL_DAILY_LIMIT: ${{ vars.MAIL_DAILY_LIMIT }}
+          REBUILD_DELAY: ${{ vars.REBUILD_DELAY }}
+          FIRST_ADMIN_EMAIL: ${{ vars.FIRST_ADMIN_EMAIL }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          REBUILD_WEBHOOK_TOKEN: ${{ secrets.REBUILD_WEBHOOK_TOKEN }}
+          FIRST_ADMIN_PASSWORD: ${{ secrets.FIRST_ADMIN_PASSWORD }}
+        run: |
+          required="SITE_URL CMS_PUBLIC_URL POSTGRES_PASSWORD PAYLOAD_SECRET"
+          optional="PREVIEW_PUBLIC_URL PREVIEW_SECRET SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS MAIL_FROM_ADDRESS MAIL_FROM_NAME
+                    MAIL_DAILY_LIMIT REBUILD_DELAY REBUILD_WEBHOOK_TOKEN FIRST_ADMIN_EMAIL FIRST_ADMIN_PASSWORD"
+          missing=""; for v in $required; do [ -n "${!v}" ] || missing="$missing $v"; done
+          [ -z "$SMTP_HOST" ] || [ -n "$MAIL_FROM_ADDRESS" ] || missing="$missing MAIL_FROM_ADDRESS"
+          [ -z "$missing" ] || { echo "::error::Missing in the $ENVIRONMENT environment:$missing (deploy/README.md)"; exit 1; }
+          workflow="${GITHUB_WORKFLOW_REF%@*}"
+          REBUILD_WEBHOOK_URL="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/${workflow##*/}/dispatches"
+          [ -n "$REBUILD_WEBHOOK_TOKEN" ] || { REBUILD_WEBHOOK_URL=""; REBUILD_WEBHOOK_REF=""; }
+          umask 077
+          for v in IMAGE_PREFIX IMAGE_TAG DEPLOY_ENVIRONMENT REBUILD_WEBHOOK_URL REBUILD_WEBHOOK_REF $required $optional; do
+            value="${!v}"
+            # Single quotes keep values as written (no $ expansion); a value can't hold one
+            case "$value" in *"'"* | *$'\n'*) echo "::error::$v holds a quote or a line break"; exit 1 ;; esac
+            [ -z "$value" ] || printf "%s='%s'\n" "$v" "$value"
+          done > server.env
+          ssh server settings < server.env
+          rm server.env
+          tar -c compose.yaml "compose.$ENVIRONMENT.yaml" -C deploy deploy.sh | ssh server files
+
+      - name: Start the CMS
+        if: env.MODE == 'full'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          printf '%s' "$TOKEN" | ssh server run cms ghcr.io "$ACTOR"
+
+      - name: Build the site
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: site
+          push: true
+          tags: ${{ steps.names.outputs.prefix }}-web:${{ env.ENVIRONMENT }}-${{ steps.names.outputs.sha }}
+          add-hosts: ${{ steps.vpn.outputs.cms-host }}
+          build-args: |
+            CMS_URL=${{ vars.CMS_PUBLIC_URL }}
+            CMS_PUBLIC_URL=${{ vars.CMS_PUBLIC_URL }}
+            SITE_URL=${{ vars.SITE_URL }}
+            NOINDEX=${{ env.ENVIRONMENT == 'staging' }}
+            CONTENT_VERSION=${{ steps.names.outputs.content }}
+          cache-from: type=gha,scope=web-${{ env.ENVIRONMENT }}
+          cache-to: type=gha,scope=web-${{ env.ENVIRONMENT }},mode=max
+
+      # Renders on request, so content changes don't need it rebuilt
+      - name: Build the preview server
+        if: env.MODE == 'full'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: preview
+          push: true
+          tags: ${{ steps.names.outputs.prefix }}-preview:${{ env.ENVIRONMENT }}-${{ steps.names.outputs.sha }}
+          build-args: |
+            CMS_URL=http://cms:3000
+            CMS_PUBLIC_URL=${{ vars.CMS_PUBLIC_URL }}
+            SITE_URL=${{ vars.SITE_URL }}
+          cache-from: type=gha,scope=preview-${{ env.ENVIRONMENT }}
+          cache-to: type=gha,scope=preview-${{ env.ENVIRONMENT }},mode=max
+
+      - name: Roll out the site
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          printf '%s' "$TOKEN" | ssh server run site ghcr.io "$ACTOR"
+
+      - name: Summary
+        if: always()
+        env:
+          SHA: ${{ steps.names.outputs.sha }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          echo "${MODE} deploy of ${VERSION:+$VERSION, }\`${SHA:0:12}\` to **$ENVIRONMENT** ($SITE_URL): ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Leave the VPN and forget the keys
+        if: always()
+        run: |
+          sudo wg-quick down wg0 2> /dev/null || true
+          sudo rm -f /etc/wireguard/wg0.conf
+          rm -f ~/.ssh/deploy_key

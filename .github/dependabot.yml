@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # The Dockerfiles' FROM images
+  - package-ecosystem: docker
+    directories: [/apps/cms, /apps/web]
+    schedule:
+      interval: weekly
+    ignore:
+      # Even majors are Node's long-term releases: moving to one is a choice, not an update
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  # The images the Compose files run as they are
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # A new major needs its data upgraded (pg_upgrade, or a dump and restore)
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]

@@ -1,0 +1,12 @@
+name: portfolio-staging
+
+services:
+  web-blue:
+    image: &web-image ${IMAGE_PREFIX:-portfolio}-web:staging-${IMAGE_TAG:-latest}
+    build:
+      args:
+        NOINDEX: 'true'
+  web-green:
+    image: *web-image
+  preview:
+    image: ${IMAGE_PREFIX:-portfolio}-preview:staging-${IMAGE_TAG:-latest}

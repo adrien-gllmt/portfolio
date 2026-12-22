@@ -1,0 +1,187 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  id: string;
+  label: string;
+  hint?: string;
+  tip?: boolean;
+  optional?: boolean;
+  type?: 'text' | 'email' | 'url' | 'tel';
+  autocomplete?: string;
+  multiline?: boolean;
+  rows?: number;
+  maxlength?: number;
+}
+const { id, label, hint, tip = false, optional = false, type = 'text', autocomplete, multiline = false, rows = 5, maxlength } = Astro.props;
+const s = await getUi(langOf(Astro));
+const describedby = hint ? `${id}-hint` : undefined;
+---
+
+<div class="field" data-field={id}>
+  <div class="head">
+    <label for={id}>
+      {label}
+      {optional && <span class="optional">{' '}({s.optional})</span>}
+    </label>
+    {
+      hint && tip && (
+        <span class="tip" data-tip>
+          <button type="button" class="tip-btn" aria-labelledby={`${id}-hint`}>
+            <Icon name="info" />
+          </button>
+          <span id={`${id}-hint`} class="tip-text" role="tooltip">
+            {hint}
+          </span>
+        </span>
+      )
+    }
+  </div>
+  {hint && !tip && <span id={`${id}-hint`} class="hint">{hint}</span>}
+  {
+    multiline ? (
+      <textarea id={id} name={id} rows={rows} required={!optional} aria-describedby={describedby} autocomplete={autocomplete} maxlength={maxlength} />
+    ) : (
+      <input id={id} name={id} type={type} required={!optional} aria-describedby={describedby} autocomplete={autocomplete} maxlength={maxlength} />
+    )
+  }
+  <span id={`${id}-error`} class="error" hidden>
+    <Icon name="field-error" />
+    <span class="error-text"></span>
+  </span>
+</div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  label {
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-medium);
+  }
+  .optional {
+    font-weight: var(--weight-regular);
+    color: var(--color-text-tertiary);
+  }
+  .hint {
+    margin-top: calc(-1 * var(--space-1));
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-text-secondary);
+  }
+  .tip {
+    display: inline-flex;
+  }
+  .tip-btn {
+    display: inline-grid;
+    place-items: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-tertiary);
+    cursor: help;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .tip-btn:hover,
+  .tip-btn:focus-visible {
+    color: var(--color-text-primary);
+  }
+  .tip-text {
+    position: absolute;
+    bottom: calc(100% + var(--space-1));
+    left: 0;
+    z-index: var(--z-popover);
+    width: max-content;
+    max-width: min(24rem, 100%);
+    padding: var(--space-2) var(--space-3);
+    border: var(--line) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-raised);
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    translate: 0 4px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      translate var(--duration-fast) var(--ease-out),
+      visibility 0s linear var(--duration-fast);
+  }
+  .tip:is(:hover, :focus-within):not([data-hidden]) .tip-text {
+    translate: 0 0;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  input,
+  textarea {
+    width: 100%;
+    border: var(--line) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-primary);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  input {
+    height: var(--target);
+    padding: 0 var(--space-3);
+  }
+  textarea {
+    display: block;
+    min-height: 9rem;
+    padding: 9px var(--space-3);
+    resize: vertical;
+  }
+  input:hover,
+  textarea:hover {
+    border-color: var(--color-text-tertiary);
+  }
+  input:user-invalid,
+  textarea:user-invalid,
+  [aria-invalid='true'] {
+    border-color: var(--color-danger-fg);
+  }
+  .error:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-danger-fg);
+  }
+  .error :global(.icon) {
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+  // Escape hides an open tooltip until the pointer leaves it and focus moves on (WCAG 1.4.13)
+  document.querySelectorAll<HTMLElement>('[data-tip]').forEach((tip) => {
+    const show = () => tip.removeAttribute('data-hidden');
+    tip.addEventListener('pointerleave', show);
+    tip.addEventListener('focusout', show);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll<HTMLElement>('[data-tip]').forEach((tip) => {
+      if (tip.matches(':hover, :focus-within')) tip.setAttribute('data-hidden', '');
+    });
+  });
+</script>

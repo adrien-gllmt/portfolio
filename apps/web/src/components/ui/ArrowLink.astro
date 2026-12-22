@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  direction?: 'forward' | 'back';
+  class?: string;
+}
+const { href, direction = 'forward', class: className } = Astro.props;
+---
+
+<a href={href} class:list={['arrow-link', `arrow-link--${direction}`, className]}>
+  {direction === 'back' && <Icon name="arrow-left" class="arrow" />}
+  <span class="draw-line"><slot /></span>
+  {direction === 'forward' && <Icon name="arrow-right" class="arrow" />}
+</a>
+
+<style>
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    color: var(--color-text-primary);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+  .arrow-link :global(.arrow) {
+    color: var(--color-accent-line);
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+  .arrow-link--forward:hover :global(.arrow) {
+    translate: var(--nudge) 0;
+  }
+  .arrow-link--back:hover :global(.arrow) {
+    translate: calc(-1 * var(--nudge)) 0;
+  }
+</style>

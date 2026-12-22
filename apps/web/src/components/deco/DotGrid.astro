@@ -1,0 +1,85 @@
+---
+import '@/styles/components/deco.css';
+
+interface Props {
+  orientation?: 'wide' | 'tall';
+  class?: string;
+}
+const { orientation = 'wide', class: className } = Astro.props;
+const rows = orientation === 'wide' ? ['1.1.11', '11.1.1', '.11.11', '1.11.1'] : ['11.1', '.11.', '1.11', '.1.1', '1.1.', '1111'];
+const cols = rows[0].length;
+// A fixed pseudo-random number in [0, 1) for a cell, so the scatter is the same on every build
+const rand = (x: number, y: number, k: number) => {
+  const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const span = cols + rows.length - 2;
+const dots = rows.flatMap((row, y) =>
+  [...row].flatMap((c, x) => {
+    if (c !== '1') return [];
+    const angle = rand(x, y, 1) * Math.PI * 2;
+    const far = 10 + rand(x, y, 2) * 14;
+    return [
+      {
+        x: 11 + x * 22,
+        y: 11 + y * 22,
+        r: (x + y) % 3 ? 2.5 : 3.5,
+        dx: +(Math.cos(angle) * far).toFixed(1),
+        dy: +(Math.sin(angle) * far).toFixed(1),
+        t: +Math.min(1, (x + y) / span * 0.8 + rand(x, y, 3) * 0.2).toFixed(2),
+      },
+    ];
+  }),
+);
+---
+
+<svg
+  class:list={['deco', 'dot-grid', className]}
+  viewBox={`0 0 ${cols * 22} ${rows.length * 22}`}
+  aria-hidden="true"
+  style={`--ratio: ${cols * 22} / ${rows.length * 22}`}
+>
+  {dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} style={`--dx: ${d.dx}px; --dy: ${d.dy}px; --t: ${d.t}`} />)}
+</svg>
+
+<style>
+  .dot-grid {
+    width: var(--w, 8.25rem);
+    height: auto;
+    aspect-ratio: var(--ratio);
+    fill: var(--color-accent-line);
+    opacity: 0.6;
+  }
+  circle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (--motion-ok) {
+    @supports (animation-timeline: view()) {
+      circle {
+        animation: dot-in linear both;
+        animation-timeline: view();
+        animation-range: cover calc(2% + var(--t) * 18%) cover calc(16% + var(--t) * 18%);
+      }
+    }
+  }
+  @keyframes dot-in {
+    from {
+      translate: var(--dx) var(--dy);
+      scale: 0.2;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    65% {
+      translate: 0 0;
+      scale: 1.25;
+      opacity: 1;
+      animation-timing-function: ease-in-out;
+    }
+    to {
+      translate: 0 0;
+      scale: 1;
+      opacity: 1;
+    }
+  }
+</style>

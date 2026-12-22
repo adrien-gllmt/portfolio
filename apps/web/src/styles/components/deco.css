@@ -1,0 +1,39 @@
+.deco {
+  position: absolute;
+  z-index: var(--z-deco);
+  pointer-events: none;
+  max-width: none;
+  overflow: visible;
+  inset: var(--deco-top, auto) var(--deco-right, auto) var(--deco-bottom, auto) var(--deco-left, auto);
+}
+.deco .ring {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: var(--deco-line);
+}
+.deco .ring.accent {
+  stroke: var(--color-accent-line);
+  stroke-opacity: 0.8;
+}
+.deco .points {
+  fill: var(--color-accent-line);
+  stroke: var(--band-bg, var(--color-bg-page));
+  paint-order: stroke;
+}
+@media (--motion-ok) {
+  .deco .ripple {
+    animation: ripple-in 900ms var(--ease-out) both;
+    animation-delay: calc(150ms + var(--i) * 120ms);
+  }
+}
+@keyframes ripple-in {
+  from {
+    scale: 0.86;
+    opacity: 0;
+  }
+}
+@media (--forced-colors) {
+  .deco {
+    display: none;
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-preview/
+dist-nginx/
+.astro/
+.env
+.env.*
+!.env.example
+!.env.server.example
+.DS_Store
+.idea/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+apps/cms/media/
+*.sql
+*.dump

@@ -1,0 +1,28 @@
+---
+import Picture from '@/components/ui/Picture.astro';
+import type { Img } from '@/cms/client';
+import { shows } from '@/lib/pictures';
+
+interface Props {
+  image?: Img;
+  caption: string;
+}
+const { image, caption } = Astro.props;
+---
+
+<figure class="figure">
+  <Picture image={image} label={caption} sizes={shows.column} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    --pic-ratio: 16 / 10;
+  }
+  figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--text-compact);
+    line-height: var(--leading-compact);
+    color: var(--color-text-secondary);
+  }
+</style>

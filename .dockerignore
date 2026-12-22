@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/.astro
+**/dist
+**/dist-preview
+**/dist-nginx
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+apps/cms/media
+.git
+.idea

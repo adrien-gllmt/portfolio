@@ -1,0 +1,57 @@
+---
+import type { RtNode } from '@/cms/richtext';
+import { escapeMarkup } from '@/lib/escape';
+import { safeUrl } from '@/lib/url';
+import { pathIn } from '@/cms/site';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  nodes: RtNode[];
+}
+const { nodes } = Astro.props;
+const lang = langOf(Astro);
+
+// Lexical's text format bits, innermost first
+const FORMATS: [number, string][] = [
+  [16, 'code'],
+  [64, 'sup'],
+  [32, 'sub'],
+  [4, 's'],
+  [8, 'u'],
+  [2, 'em'],
+  [1, 'strong'],
+];
+const html = (n: RtNode) => {
+  const bits = typeof n.format === 'number' ? n.format : 0;
+  return FORMATS.reduce((out, [bit, tag]) => (bits & bit ? `<${tag}>${out}</${tag}>` : out), escapeMarkup(n.text ?? ''));
+};
+const SECTIONS: Record<string, string> = { projects: 'projects', posts: 'blog' };
+const link = (n: RtNode) => {
+  const f = (n.fields ?? {}) as { linkType?: string; url?: unknown; doc?: { relationTo?: string; value?: unknown } };
+  let href: string | undefined;
+  if (f.linkType === 'internal') {
+    // The CMS sends an unpublished linked document as its id only
+    const slug = (f.doc?.value as { slug?: unknown } | null | undefined)?.slug;
+    const section = SECTIONS[f.doc?.relationTo ?? ''];
+    if (typeof slug === 'string' && section) href = pathIn(lang, `${section}/${slug}/`);
+  } else href = safeUrl(f.url);
+  return href;
+};
+---
+
+{
+  nodes.map((n) => {
+    if (n.type === 'text') return <Fragment set:html={html(n)} />;
+    if (n.type === 'linebreak') return <br />;
+    if (n.type === 'link' || n.type === 'autolink') {
+      const href = link(n);
+      if (!href) return <Astro.self nodes={n.children ?? []} />;
+      return (
+        <a href={href}>
+          <Astro.self nodes={n.children ?? []} />
+        </a>
+      );
+    }
+    return n.children ? <Astro.self nodes={n.children} /> : null;
+  })
+}

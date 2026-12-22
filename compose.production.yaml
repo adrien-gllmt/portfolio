@@ -1,0 +1,9 @@
+name: portfolio-production
+
+services:
+  web-blue:
+    image: &web-image ${IMAGE_PREFIX:-portfolio}-web:production-${IMAGE_TAG:-latest}
+  web-green:
+    image: *web-image
+  preview:
+    image: ${IMAGE_PREFIX:-portfolio}-preview:production-${IMAGE_TAG:-latest}

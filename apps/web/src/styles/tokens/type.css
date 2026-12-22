@@ -1,0 +1,48 @@
+:root {
+  /* --font-sans and --font-mono come from Astro's fonts (astro.config.mjs) */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Home intro, once per site */
+  --text-display: clamp(2.75rem, 2.1667rem + 2.5926cqi, 4.5rem);
+  --leading-display: 1;
+  --tracking-display: -0.03em;
+  /* The line under the name on Home */
+  --text-tagline: clamp(1.25rem, 1.1667rem + 0.3704cqi, 1.5rem);
+  --leading-tagline: 1.4;
+  /* Page titles */
+  --text-title: clamp(2.125rem, 1.6667rem + 2.037cqi, 3.5rem);
+  --leading-title: 1.08;
+  --tracking-title: -0.02em;
+  /* Section headings */
+  --text-heading: clamp(1.625rem, 1.5rem + 0.5556cqi, 2rem);
+  --leading-heading: 1.25;
+  --tracking-heading: -0.01em;
+  /* List titles, card titles, sub-sections */
+  --text-subheading: 1.25rem;
+  --leading-subheading: 1.35;
+  --tracking-subheading: -0.005em;
+  /* First paragraph under a title */
+  --text-lead: 1.25rem;
+  --leading-lead: 1.55;
+  /* Prose */
+  --text-body: 1.125rem;
+  --leading-body: 1.65;
+  /* Card summaries, counts */
+  --text-compact: 1rem;
+  --leading-compact: 1.5;
+  /* Nav, fields, labels, buttons */
+  --text-ui: 1rem;
+  --leading-ui: 1.5;
+  /* Captions, hints, chips */
+  --text-small: 0.875rem;
+  --leading-small: 1.43;
+  /* Dates, stack, reading time (mono) */
+  --text-meta: 0.875rem;
+  --leading-meta: 1.43;
+  /* Code blocks */
+  --text-code: 0.9375rem;
+  --leading-code: 1.6;
+}

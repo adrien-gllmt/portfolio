@@ -1,0 +1,46 @@
+---
+import RichText from './RichText.astro';
+import type { Chapter } from '@/cms/richtext';
+
+interface Props {
+  chapters: Chapter[];
+  lang?: string;
+}
+const { chapters, lang } = Astro.props;
+---
+
+<div class="story" lang={lang}>
+  {
+    chapters.map((c) => (
+      <section id={c.id} class="chapter" aria-labelledby={c.title ? `${c.id}-title` : undefined}>
+        {c.title && <h2 id={`${c.id}-title`} class="text-heading">{c.title}</h2>}
+        <RichText nodes={c.nodes} />
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .story {
+    min-width: 0;
+  }
+  .chapter {
+    scroll-margin-top: var(--space-6);
+  }
+  .chapter + .chapter {
+    margin-top: var(--section);
+  }
+  .chapter > :global(*) + :global(*) {
+    margin-top: var(--space-5);
+  }
+  .chapter > h2 + :global(*) {
+    margin-top: var(--space-4);
+  }
+  .chapter > :global(.blk),
+  .chapter > :global(.blk) + :global(*) {
+    margin-top: var(--space-8);
+  }
+  .chapter > :global(:not(.wide)) {
+    max-width: var(--measure);
+  }
+</style>

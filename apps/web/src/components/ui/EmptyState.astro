@@ -1,0 +1,101 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  heading: string;
+  text?: string;
+  revolve?: boolean;
+}
+const { heading, text, revolve = false, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['empty-state', className]} {...rest}>
+  <svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true" data-revolve={revolve ? 'off' : undefined}>
+    {[14, 22, 30, 38, 46].map((r, i) => <circle class:list={['ring', { accent: i === 2 }]} cx="50" cy="50" r={r} />)}
+    <circle class="point" cx="82.5" cy="17.5" r="4.5" />
+    {revolve && <circle class="point inner" cx="34.44" cy="65.56" r="3.5" />}
+  </svg>
+  <div class="message">
+    <p class="text-subheading">{heading}</p>
+    {text && <p class="text text-compact">{text}</p>}
+  </div>
+  <slot />
+</div>
+
+<script>
+  const panels = document.querySelectorAll<SVGSVGElement>('svg[data-revolve="off"]');
+  if (panels.length) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          (entry.target as SVGSVGElement).dataset.revolve = 'on';
+          seen.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    panels.forEach((svg) => seen.observe(svg));
+  }
+</script>
+
+<style>
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-12) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-raised);
+    text-align: center;
+  }
+  svg {
+    overflow: visible;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: var(--deco-line);
+  }
+  .ring.accent {
+    stroke: var(--color-accent-line);
+    stroke-opacity: 0.8;
+  }
+  .point {
+    fill: var(--color-accent-line);
+    stroke: var(--color-bg-raised);
+    stroke-width: 5;
+    paint-order: stroke;
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+  }
+  @media (--motion-ok) {
+    [data-revolve='on'] .point {
+      animation: revolve var(--duration-orbit) var(--ease-in-out) 300ms both;
+    }
+    [data-revolve='on'] .inner {
+      animation-name: revolve-twice;
+    }
+  }
+  @keyframes revolve {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes revolve-twice {
+    to {
+      transform: rotate(2turn);
+    }
+  }
+  .message {
+    max-width: 30rem;
+  }
+  .text {
+    margin-top: var(--space-2);
+    color: var(--color-text-secondary);
+  }
+  .empty-state :global(.btn) {
+    --band-bg: transparent;
+  }
+</style>

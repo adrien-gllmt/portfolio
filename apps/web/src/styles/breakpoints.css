@@ -1,0 +1,18 @@
+/* Media queries can't read custom properties: the ranges are named with @custom-media (postcss-custom-media) */
+
+@custom-media --phone (width < 37.5rem);
+@custom-media --tablet-up (width >= 37.5rem);
+@custom-media --tablet (37.5rem <= width < 64rem);
+@custom-media --below-desktop (width < 64rem);
+@custom-media --desktop-up (width >= 64rem);
+
+@custom-media --below-hero-beside (width < 43.75rem);
+@custom-media --hero-beside (width >= 43.75rem);
+@custom-media --below-not-found-beside (width < 56.25rem);
+@custom-media --not-found-beside (width >= 56.25rem);
+@custom-media --portrait (orientation: portrait);
+
+@custom-media --reduced-motion (prefers-reduced-motion: reduce);
+@custom-media --motion-ok (prefers-reduced-motion: no-preference);
+@custom-media --forced-colors (forced-colors: active);
+@custom-media --fine-pointer (hover: hover) and (pointer: fine);

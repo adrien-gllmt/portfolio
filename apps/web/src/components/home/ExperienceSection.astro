@@ -1,0 +1,35 @@
+---
+import Band from '@/components/layout/Band.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import Timeline from '@/components/content/Timeline.astro';
+import DotGrid from '@/components/deco/DotGrid.astro';
+import HomeOrbit from './HomeOrbit.astro';
+import { getExperience } from '@/cms/experience';
+import { getHome } from '@/cms/pages';
+import { langOf } from '@/i18n/languages';
+
+const lang = langOf(Astro);
+const [experience, home] = await Promise.all([getExperience(lang), getHome(lang)]);
+---
+
+<Band as="section" id="experience" tone="raised" labelledby="experience-title" class="experience">
+  <Fragment slot="deco">
+    <DotGrid class="xp-dots" />
+    <HomeOrbit section="experience" />
+  </Fragment>
+  <SectionHead id="experience-title" title={home.headings.experience} />
+  <Timeline items={experience} />
+</Band>
+
+<style>
+  .experience :global(.xp-dots) {
+    --deco-left: var(--gutter);
+    --deco-bottom: var(--section);
+    display: none;
+  }
+  @media (--desktop-up) {
+    .experience :global(.xp-dots) {
+      display: block;
+    }
+  }
+</style>

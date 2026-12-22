@@ -1,0 +1,40 @@
+---
+import Band from '@/components/layout/Band.astro';
+import Story from './Story.astro';
+import Toc from './Toc.astro';
+import type { Chapter } from '@/cms/richtext';
+
+interface Props {
+  chapters: Chapter[];
+  labelledby: string;
+  lang?: string;
+}
+const { chapters, labelledby, lang } = Astro.props;
+const toc = chapters.filter((c) => c.title).map(({ id, title }) => ({ id, title }));
+---
+
+<Band>
+  <article class="doc" aria-labelledby={labelledby}>
+    {toc.length > 0 && <Toc items={toc} lang={lang} />}
+    <Story chapters={chapters} lang={lang} />
+  </article>
+</Band>
+
+<style>
+  .doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--group);
+  }
+  @media (--desktop-up) {
+    .doc {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      column-gap: var(--section);
+    }
+    .doc :global(.toc) {
+      position: sticky;
+      top: var(--space-8);
+      align-self: start;
+    }
+  }
+</style>

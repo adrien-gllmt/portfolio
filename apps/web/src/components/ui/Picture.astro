@@ -1,0 +1,62 @@
+---
+import type { Img as Picture } from '@/cms/client';
+import Img from '@/components/ui/Img.astro';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  image?: Picture;
+  alt?: string;
+  label?: string;
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+  id?: string;
+}
+const {
+  image,
+  alt: altOverride,
+  label = '',
+  sizes,
+  eager = false,
+  class: className,
+  id,
+} = Astro.props;
+const alt = altOverride ?? image?.alt ?? '';
+const altLang = altOverride === undefined && alt && image?.altLang !== langOf(Astro) ? image?.altLang : undefined;
+---
+
+<div class:list={['picture', className]} id={id}>
+  {
+    image ? (
+      <Img class="img" image={image} sizes={sizes} alt={alt} lang={altLang} eager={eager} />
+    ) : (
+      <span class="placeholder">{label}</span>
+    )
+  }
+</div>
+
+<style>
+  .picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: var(--pic-ratio, 16 / 10);
+    overflow: hidden;
+    border: var(--line) solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--pic-bg, var(--color-bg-raised));
+  }
+  .img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .placeholder {
+    padding: var(--space-4);
+    text-align: center;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    color: var(--color-text-tertiary);
+  }
+</style>

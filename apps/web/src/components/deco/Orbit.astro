@@ -1,0 +1,76 @@
+---
+import '@/styles/components/deco.css';
+
+type Point = [ring: number, dy: number, r: number];
+
+interface Props {
+  edge?: 'left' | 'right';
+  points?: Point[];
+  dot?: number;
+  class?: string;
+}
+
+const W = 336;
+const H = 900;
+const CY = 450;
+const RINGS = [450, 392, 340, 282, 230, 182];
+const ACCENT = 2;
+
+const {
+  edge = 'right',
+  points = [[0, -380, 6], [3, -60, 4.5], [2, 150, 4.5], [1, 330, 6]],
+  dot = 1,
+  class: className,
+} = Astro.props;
+
+const cx = edge === 'right' ? W + 130 : -130;
+const dir = edge === 'right' ? -1 : 1;
+const at = ([ring, dy]: Point) => +(cx + dir * Math.sqrt(RINGS[ring] ** 2 - dy ** 2)).toFixed(1);
+---
+
+<svg
+  class:list={['deco', 'orbit', `orbit--${edge}`, className]}
+  viewBox={`0 0 ${W} ${H}`}
+  aria-hidden="true"
+  style={`--cx: ${cx}px; --dir: ${dir}`}
+>
+  {RINGS.map((r, i) => <circle class:list={['ring', { accent: i === ACCENT }]} cx={cx} cy={CY} r={r} vector-effect="non-scaling-stroke" />)}
+  <g class="points" style={`stroke-width: ${6 * dot}`}>
+    {points.map((p) => <circle cx={at(p)} cy={CY + p[1]} r={+(p[2] * dot).toFixed(2)} />)}
+  </g>
+</svg>
+
+<style>
+  .orbit {
+    width: var(--w, 21rem);
+    height: auto;
+    aspect-ratio: 336 / 900;
+    top: var(--top, 0);
+  }
+  .orbit--right {
+    right: var(--offset, 0);
+  }
+  .orbit--left {
+    left: var(--offset, 0);
+  }
+  .points {
+    transform-box: view-box;
+    transform-origin: var(--cx) 450px;
+  }
+  @media (--motion-ok) {
+    @supports (animation-timeline: view()) {
+      .points {
+        animation: orbit-turn linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes orbit-turn {
+    from {
+      rotate: calc(var(--dir) * 9deg);
+    }
+    to {
+      rotate: calc(var(--dir) * -9deg);
+    }
+  }
+</style>

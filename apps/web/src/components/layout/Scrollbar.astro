@@ -1,0 +1,107 @@
+---
+---
+
+<div class="scrollbar" data-scrollbar data-off aria-hidden="true">
+  <button type="button" tabindex="-1" data-step="-1">
+    <svg width="8" height="5" viewBox="0 0 8 5"><path d="M1 4L4 1L7 4" /></svg>
+  </button>
+  <div class="rail" data-rail>
+    <div class="thumb" data-thumb></div>
+  </div>
+  <button type="button" tabindex="-1" data-step="1">
+    <svg width="8" height="5" viewBox="0 0 8 5"><path d="M1 1L4 4L7 1" /></svg>
+  </button>
+</div>
+
+<script>
+  import '@/scripts/scrollbar';
+</script>
+
+<style>
+  :global(html.own-scrollbar) {
+    scrollbar-width: none;
+  }
+  :global(html.own-scrollbar::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .scrollbar {
+    --sb-width: 12px;
+    --sb-hit: 24px;
+    --sb-thumb: 4px;
+    --sb-thumb-active: 6px;
+    position: fixed;
+    z-index: var(--z-popover);
+    inset: 0 0 0 auto;
+    width: var(--sb-hit);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    touch-action: none;
+  }
+  .scrollbar[data-off] {
+    display: none;
+  }
+  button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--sb-hit);
+    height: var(--sb-hit);
+    margin: 0;
+    padding: 0 0 0 calc(var(--sb-hit) - var(--sb-width));
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    cursor: default;
+  }
+  button:hover {
+    color: var(--color-accent-line);
+  }
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rail {
+    position: relative;
+    flex: 1;
+    width: 100%;
+  }
+  .thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    cursor: default;
+  }
+  .thumb::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 calc(100% - var(--sb-width) / 2);
+    width: var(--sb-thumb);
+    translate: -50% 0;
+    border-radius: 3px;
+    background: var(--color-border-strong);
+    transition:
+      width var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .scrollbar:hover .thumb::before,
+  .thumb[data-drag]::before {
+    width: var(--sb-thumb-active);
+  }
+  .thumb:hover::before,
+  .thumb[data-drag]::before {
+    background: var(--color-accent-line);
+  }
+  @media (--reduced-motion) {
+    .thumb::before {
+      transition: none;
+    }
+  }
+</style>

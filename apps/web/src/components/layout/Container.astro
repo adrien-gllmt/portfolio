@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['container', className]}><slot /></div>
+
+<style>
+  .container {
+    position: relative;
+    z-index: var(--z-content);
+    width: 100%;
+    max-width: calc(var(--col) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+</style>

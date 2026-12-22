@@ -1,0 +1,221 @@
+---
+import Img from '@/components/ui/Img.astro';
+import Tag from '@/components/ui/Tag.astro';
+import type { Experience } from '@/cms/experience';
+import { shows } from '@/lib/pictures';
+
+interface Props {
+  items: Experience[];
+}
+const { items } = Astro.props;
+---
+
+<ol class="timeline plain">
+  {
+    items.map((x) => (
+      <li class:list={{ current: x.current }}>
+        <p class="when">
+          <span class="years text-subheading">{x.when}</span>
+          <span class="months text-meta">{x.months}</span>
+        </p>
+        <div class="rail" aria-hidden="true">
+          <span class="node" />
+        </div>
+        <div class="entry">
+          <h3 class="text-subheading">{x.title}</h3>
+          <div class="where text-compact">
+            {x.logo ? <Img image={x.logo} sizes={shows.logo} alt="" class="logo" /> : <span class="logo initial" aria-hidden="true">{x.where.replace(/^\[/, '').charAt(0)}</span>}
+            <p>{x.where}</p>
+          </div>
+          <p class="text">{x.text}</p>
+          {x.items.length > 0 && (
+            <ul class="items plain">
+              {x.items.map((it) => (
+                <li>
+                  <span class="mark" aria-hidden="true">
+                    <svg class="bullet" width="10" height="10" viewBox="0 0 10 10">
+                      <circle cx="5" cy="5" r="3.5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <span>{it.text}</span>
+                    {it.tags.length > 0 && (
+                      <span class="tags">
+                        {it.tags.map((tag) => (
+                          <Tag>{tag}</Tag>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    --step: var(--group);
+  }
+  .timeline > li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-areas: 'rail when' 'rail entry';
+    column-gap: var(--space-3);
+    padding-bottom: var(--step);
+  }
+  .timeline > li:last-child {
+    padding-bottom: 0;
+  }
+  .when {
+    grid-area: when;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--space-2);
+  }
+  .years {
+    white-space: nowrap;
+  }
+  .months {
+    color: var(--color-text-tertiary);
+  }
+  .rail {
+    grid-area: rail;
+    position: relative;
+  }
+  .rail::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 0;
+    bottom: calc(-1 * var(--step));
+    width: var(--line-strong);
+    background: var(--color-border-strong);
+  }
+  li:first-child .rail::before {
+    top: 13.5px;
+  }
+  li:last-child .rail::before {
+    bottom: 0;
+  }
+  li:last-child .rail::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1px);
+    top: 100%;
+    height: var(--tail, var(--section));
+    border-left: var(--line-strong) dotted var(--color-border-strong);
+  }
+  .node {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 24px;
+    height: 24px;
+    margin: 1.5px auto 0;
+    border: 5px solid var(--band-bg, var(--color-bg-page));
+    border-radius: 50%;
+    background: var(--color-accent-line);
+  }
+  .current .node {
+    outline: var(--line-strong) solid var(--color-accent-line);
+    outline-offset: 1px;
+  }
+  @media (--motion-ok) {
+    @supports (animation-timeline: view()) {
+      .node {
+        animation: node-in linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 35%;
+      }
+    }
+  }
+  @keyframes node-in {
+    from {
+      scale: 0.4;
+      background: var(--color-border-strong);
+    }
+  }
+  .entry {
+    grid-area: entry;
+    min-width: 0;
+  }
+  .where {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+    color: var(--color-text-secondary);
+  }
+  .logo {
+    --logo: 20px; /* shows.logo, lib/pictures.ts */
+    flex: none;
+    width: var(--logo);
+    height: var(--logo);
+    margin-top: 2px;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+  }
+  .initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--line) solid var(--color-border-strong);
+    background: var(--color-bg-hover);
+    font-size: calc(var(--logo) * 0.55);
+    line-height: 1;
+    font-weight: var(--weight-bold);
+  }
+  .text {
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+  }
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+  .items li {
+    display: flex;
+    gap: var(--space-3);
+  }
+  .items li > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+  }
+  .mark {
+    flex: none;
+  }
+  .bullet {
+    display: inline;
+    vertical-align: calc(0.5cap - 5px); /* centred on the capitals' middle */
+    fill: none;
+    stroke: var(--color-accent-line);
+    stroke-width: 2;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  @media (--desktop-up) {
+    .timeline > li {
+      grid-template-columns: 10rem 2.5rem minmax(0, 1fr);
+      grid-template-areas: 'when rail entry';
+      column-gap: clamp(0.75rem, 0.5rem + 1.1111cqi, 1.5rem);
+    }
+    .when {
+      align-items: flex-end;
+      text-align: right;
+      margin-bottom: 0;
+    }
+  }
+</style>

@@ -1,0 +1,130 @@
+# Not run alone: docker compose -f compose.yaml -f compose.<environment>.yaml ...
+
+# Shared by every service
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+services:
+  postgres:
+    <<: *hardened
+    # A full version: a new one restarts the database, so it is chosen, never pulled. The same in compose.dev.yaml
+    image: postgres:18.7-alpine
+    # Its entrypoint starts as root to hand the data folder to the postgres user
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    tmpfs: [/tmp, /var/run/postgresql]
+    mem_limit: 512m
+    pids_limit: 200
+    networks: [db]
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: payload
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U payload -d payload']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  cms:
+    <<: *hardened
+    image: ${IMAGE_PREFIX:-portfolio}-cms:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: apps/cms/Dockerfile
+    tmpfs: [/tmp, '/app/apps/cms/.next/cache:uid=1000,gid=1000']
+    mem_limit: 1g
+    pids_limit: 256
+    networks: [db, default]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://payload:${POSTGRES_PASSWORD}@postgres:5432/payload
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET}
+      SERVER_URL: ${CMS_PUBLIC_URL:?set CMS_PUBLIC_URL}
+      SITE_URL: ${SITE_URL:?set SITE_URL}
+      PREVIEW_URL: ${PREVIEW_PUBLIC_URL:-}
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Portfolio}
+      MAIL_DAILY_LIMIT: ${MAIL_DAILY_LIMIT:-15}
+      REBUILD_WEBHOOK_URL: ${REBUILD_WEBHOOK_URL:-}
+      REBUILD_WEBHOOK_REF: ${REBUILD_WEBHOOK_REF:-}
+      REBUILD_WEBHOOK_TOKEN: ${REBUILD_WEBHOOK_TOKEN:-}
+      REBUILD_DELAY: ${REBUILD_DELAY:-60}
+      DEPLOY_ENVIRONMENT: ${DEPLOY_ENVIRONMENT:-}
+      FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-}
+      FIRST_ADMIN_PASSWORD: ${FIRST_ADMIN_PASSWORD:-}
+    volumes:
+      - media:/data/media
+    ports:
+      - '127.0.0.1:${CMS_PORT:?set CMS_PORT}:3000'
+
+  # Blue/green: a deploy replaces blue, waits until it answers, then green, so the site never goes down
+  web-blue:
+    <<: *hardened
+    # nginx keeps its temporary files in /tmp
+    tmpfs: [/tmp]
+    mem_limit: 64m
+    pids_limit: 64
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: site
+      # Built here, the build reaches the CMS through this computer's port; CI sets SITE_BUILD_CMS_URL
+      network: host
+      args: &site-args
+        CMS_URL: ${SITE_BUILD_CMS_URL:-http://127.0.0.1:${CMS_PORT}}
+        CMS_PUBLIC_URL: ${CMS_PUBLIC_URL}
+        SITE_URL: ${SITE_URL}
+        NOINDEX: ${NOINDEX:-false}
+        CONTENT_VERSION: ${CONTENT_VERSION:-}
+    ports:
+      - '127.0.0.1:${WEB_PORT:?set WEB_PORT}:8080'
+
+  web-green:
+    <<: *hardened
+    tmpfs: [/tmp]
+    mem_limit: 64m
+    pids_limit: 64
+    ports:
+      - '127.0.0.1:${WEB_PORT_GREEN:?set WEB_PORT_GREEN}:8080'
+
+  preview:
+    <<: *hardened
+    # Node as PID 1 ignores the stop signal: each stop would wait 10 s for Docker to kill it
+    init: true
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    pids_limit: 128
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: preview
+      args:
+        <<: *site-args
+        CMS_URL: http://cms:3000
+    depends_on:
+      - cms
+    environment:
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
+    ports:
+      - '127.0.0.1:${PREVIEW_PORT:?set PREVIEW_PORT}:4322'
+
+networks:
+  default:
+  db:
+    internal: true
+
+volumes:
+  postgres-data:
+  media:

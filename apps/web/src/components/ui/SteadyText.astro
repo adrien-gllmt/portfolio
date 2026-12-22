@@ -1,0 +1,42 @@
+---
+interface Props {
+  text: string;
+  alts: { lang?: string; text: string }[];
+  align?: 'start' | 'center';
+  bold?: boolean;
+}
+const { text, alts, align = 'center', bold = false } = Astro.props;
+const ghosts = [...new Map([{ text }, ...alts].map((a) => [a.text, a])).values()];
+---
+
+<span class:list={['steady', `steady--${align}`, { 'steady--bold': bold }]}>
+  <span class="shown">{text}</span>
+  {
+    ghosts.map((g) => (
+      <span class="ghost" aria-hidden="true" lang={g.lang}>
+        {g.text}
+      </span>
+    ))
+  }
+</span>
+
+<style>
+  .steady {
+    display: inline-grid;
+  }
+  .steady--center {
+    justify-items: center;
+  }
+  .steady--start {
+    justify-items: start;
+  }
+  .steady > * {
+    grid-area: 1 / 1;
+  }
+  .ghost {
+    visibility: hidden;
+  }
+  .steady--bold > .ghost {
+    font-weight: var(--weight-semibold);
+  }
+</style>

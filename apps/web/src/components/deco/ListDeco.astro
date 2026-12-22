@@ -1,0 +1,116 @@
+---
+import Orbit from './Orbit.astro';
+import DotGrid from './DotGrid.astro';
+import Rail from './Rail.astro';
+
+interface Props {
+  motif: 'orbit' | 'dots' | 'rail' | 'none';
+  edge: 'left' | 'right';
+  index: number;
+  wide: number | null;
+  narrow: number | null;
+}
+const { motif, edge, index, wide, narrow } = Astro.props;
+const LG = 0.45;
+const points = {
+  right: {
+    lg: [[0, -400, 6], [3, -60, 4.5], [5, 8, 4.5], [1, 350, 6]],
+    compact: [[0, -422.5, 6], [4, -100, 4.5], [5, 8, 4.5], [1, 360, 6]],
+  },
+  left: {
+    lg: [[0, -400, 6], [2, 260, 4.5], [5, 8, 4.5], [1, 350, 6]],
+    compact: [[0, -422.5, 6], [2, 300, 4.5], [5, 8, 4.5], [1, 360, 6]],
+  },
+} as Record<string, Record<string, [number, number, number][]>>;
+---
+
+<li
+  class:list={['list-deco', `list-deco--${motif}`, `edge-${edge}`]}
+  aria-hidden="true"
+  data-deco-slot={index}
+  data-wide={wide ?? ''}
+  data-narrow={narrow ?? ''}
+  style={`--row-wide: ${wide ?? 1}; --row-narrow: ${narrow ?? 1}`}
+>
+  {
+    motif === 'orbit' && (
+      <>
+        <Orbit edge={edge} points={points[edge].lg} dot={+(1 / LG).toFixed(3)} class="orbit-lg" />
+        <Orbit edge={edge} points={points[edge].compact} dot={1.5} class="orbit-compact" />
+      </>
+    )
+  }
+  {motif === 'dots' && <DotGrid orientation="tall" class="dots" />}
+  {motif === 'rail' && <Rail class="rail" />}
+</li>
+
+<style>
+  .list-deco {
+    --m: var(--margin);
+    position: absolute;
+    z-index: -1;
+    left: calc((100% - 100cqi) / 2);
+    top: calc(100% + var(--gap-y) / 2);
+    width: 100cqi;
+    height: 0;
+    pointer-events: none;
+    display: none;
+  }
+  .list-deco[data-narrow]:not([data-narrow='']) {
+    display: block;
+    grid-row: var(--row-narrow) / span 1;
+  }
+  @media (--tablet-up) {
+    .list-deco {
+      display: none !important;
+    }
+    .list-deco[data-wide]:not([data-wide='']) {
+      display: block !important;
+      grid-row: var(--row-wide) / span 1;
+    }
+  }
+
+  .list-deco--orbit {
+    top: calc(var(--shot) / 2);
+  }
+  .list-deco :global(.orbit-lg) {
+    --w: calc(336px * 0.45);
+    --top: calc(var(--w) * -1.3393);
+    --offset: min(var(--m), 58.5px);
+    display: none;
+  }
+  .list-deco :global(.orbit-compact) {
+    --w: min(12.6rem, 0.78 * var(--shot) / 2 + 0.3 * (var(--m) - 4px));
+    --top: calc(var(--w) * -1.3393);
+  }
+  @media (--desktop-up) {
+    .list-deco :global(.orbit-lg) {
+      display: block;
+    }
+    .list-deco :global(.orbit-compact) {
+      display: none;
+    }
+  }
+
+  .list-deco :global(.dots) {
+    --w: clamp(3.3rem, 6.1cqi, 5.5rem);
+    --deco-top: calc(-2.75rem - var(--w) * 0.75);
+  }
+  .edge-right :global(.dots) {
+    --deco-right: max(4px, (var(--m) - var(--w)) / 2);
+  }
+  .edge-left :global(.dots) {
+    --deco-left: max(4px, (var(--m) - var(--w)) / 2);
+  }
+
+  .list-deco :global(.rail) {
+    --rh: clamp(18rem, 50cqi, 45rem);
+    --deco-top: calc(var(--rh) * -0.5);
+  }
+  .edge-right :global(.rail) {
+    --deco-right: calc(var(--m) / 2 - 12px);
+  }
+  .edge-left :global(.rail) {
+    --deco-left: calc(var(--m) / 2 - 12px);
+  }
+</style>

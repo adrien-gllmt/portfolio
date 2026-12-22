@@ -1,0 +1,8 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  // dist-preview is build output too
+  "exclude": ["dist", "dist-preview"],
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}

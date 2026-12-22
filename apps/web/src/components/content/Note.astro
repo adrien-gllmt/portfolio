@@ -1,0 +1,36 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  lead: string;
+}
+const { lead } = Astro.props;
+---
+
+<aside class="note">
+  <Icon name="info" class="ic" />
+  <p><strong>{lead}</strong> <slot /></p>
+</aside>
+
+<style>
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-info-subtle);
+  }
+  .note :global(.ic) {
+    margin-top: 3px;
+    color: var(--color-info-fg);
+  }
+  p {
+    font-size: var(--text-compact);
+    line-height: var(--leading-compact);
+  }
+  strong {
+    font-weight: var(--weight-semibold);
+    color: var(--color-info-fg);
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import '@/styles/components/deco.css';
+import { logoPaths, gArcPath, G_CENTER, G_RINGS } from '@/lib/brand';
+
+interface Props {
+  rings?: boolean;
+  accent?: boolean;
+  outline?: boolean;
+  turn?: boolean;
+  placement?: 'landing' | 'intro';
+  class?: string;
+}
+const { rings = false, accent = true, outline = false, turn = false, placement, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['deco', 'big-mark', { outline, turn }, className]}
+  viewBox={turn ? '0 0 43 67' : '0 0 67 43'}
+  data-placement={placement}
+  aria-hidden="true"
+>
+  <g transform={turn ? 'matrix(0 1 -1 0 43 0)' : undefined}>
+    {
+      rings &&
+        G_RINGS.map((r, i) => (
+          <circle class="ring ripple" cx={G_CENTER[0]} cy={G_CENTER[1]} r={r} vector-effect="non-scaling-stroke" style={`--i: ${i}`} />
+        ))
+    }
+    {logoPaths.map((d) => <path class="shape" d={d} vector-effect="non-scaling-stroke" />)}
+    {accent && !outline && <path class="arc" d={gArcPath} vector-effect="non-scaling-stroke" />}
+  </g>
+</svg>
+
+<style>
+  .big-mark {
+    width: var(--mark-w, 40rem);
+    height: var(--mark-h, auto);
+    aspect-ratio: 67 / 43;
+    inset: var(--mark-top, auto) var(--mark-right, auto) var(--mark-bottom, auto) var(--mark-left, auto);
+  }
+  .big-mark.turn {
+    aspect-ratio: 43 / 67;
+  }
+
+  .big-mark[data-placement] {
+    --bar-sink: -0.2241;
+    --mark-l: calc(var(--margin) + 21.3125rem);
+    --mark-w: max(75.625rem, 100cqi - var(--mark-l));
+    --mark-right: calc(100cqi - var(--mark-l) - var(--mark-w));
+    --mark-bottom: calc(var(--mark-w) * var(--bar-sink) - 1px);
+  }
+  @media (--tablet) {
+    .big-mark[data-placement] {
+      --mark-w: 42.5rem;
+    }
+    .big-mark[data-placement='landing'] {
+      --mark-right: calc(100cqi - var(--margin) - 24.5rem - 42.5rem);
+    }
+    .big-mark[data-placement='intro'] {
+      --mark-right: calc(100cqi - (var(--margin) + 24.5rem + 10px) - 42.5rem);
+    }
+  }
+  @media (--below-hero-beside) {
+    .big-mark[data-placement='landing'] {
+      --mark-w: min(113cqi, 42.5rem);
+      --mark-right: calc(var(--mark-w) * -0.03);
+    }
+    .big-mark[data-placement='intro'] {
+      --mark-w: calc(46cqi + 56px);
+      --mark-right: calc(var(--mark-w) * -0.19);
+    }
+  }
+  .shape {
+    fill: var(--mark-fill, var(--color-bg-hover));
+  }
+  .outline .shape {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: 1;
+  }
+  .arc {
+    fill: none;
+    stroke: var(--color-accent-line);
+    stroke-width: var(--deco-line);
+    stroke-opacity: 0.8;
+  }
+  .ripple {
+    transform-box: view-box;
+    transform-origin: 51.63px 23.42px;
+  }
+</style>

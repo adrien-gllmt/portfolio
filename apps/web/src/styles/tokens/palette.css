@@ -1,0 +1,43 @@
+/* Primitives: components use the role tokens of theme.css */
+:root {
+  --graphite-50: #f9f6f2;
+  --graphite-100: #f1eee9;
+  --graphite-150: #e6e2dc;
+  --graphite-200: #d9d5cf;
+  --graphite-300: #bfbcb6;
+  --graphite-400: #9c9996;
+  --graphite-500: #78797c;
+  --graphite-550: #6d6e73;
+  --graphite-600: #636469;
+  --graphite-700: #3d3e42;
+  --graphite-800: #2b2c31;
+  --graphite-850: #222328;
+  --graphite-900: #1b1c22;
+  --graphite-950: #14151b;
+  --graphite-975: #0e0f13;
+
+  --marigold-50: #fef4df;
+  --marigold-200: #ffdc9e;
+  --marigold-300: #ffc86b;
+  --marigold-400: #f6ad3b;
+  --marigold-500: #e49324;
+  --marigold-700: #985611;
+  --marigold-950: #2e1e0b;
+
+  --sage-200: #e3f3e5;
+  --sage-300: #a0dcac;
+  --sage-700: #296d40;
+  --sage-800: #20432b;
+  --sage-950: #142218;
+
+  --coral-200: #fee8e5;
+  --coral-300: #fda296;
+  --coral-700: #ae2e2a;
+  --coral-800: #5c2924;
+  --coral-950: #321613;
+
+  --steel-200: #e4effb;
+  --steel-300: #a0c8f4;
+  --steel-700: #2f629d;
+  --steel-950: #141f2c;
+}

@@ -1,0 +1,44 @@
+---
+import Band from '@/components/layout/Band.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import ProjectCard from '@/components/cards/ProjectCard.astro';
+import { getProjects } from '@/cms/projects';
+import { getHome } from '@/cms/pages';
+import { pathIn } from '@/cms/site';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+const lang = langOf(Astro);
+const [projects, home, s] = await Promise.all([getProjects(lang), getHome(lang), getUi(lang)]);
+---
+
+<Band as="section" labelledby="projects-title">
+  <SectionHead id="projects-title" title={home.headings.projects} more={projects.length ? { label: s.allProjects, href: pathIn(lang, 'projects/') } : undefined} />
+  {
+    projects.length ? (
+      <ul class="cards plain">
+        {projects.slice(0, 2).map((p) => (
+          <li>
+            <ProjectCard project={p} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <EmptyState heading={s.projectsSoon} text={s.projectsSoonText} revolve />
+    )
+  }
+</Band>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8) var(--space-6);
+  }
+  @media (--tablet-up) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

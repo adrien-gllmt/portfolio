@@ -1,0 +1,28 @@
+---
+import ArrowLink from './ArrowLink.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  level?: 2 | 3;
+  more?: { label: string; href: string };
+}
+const { id, title, level = 2, more } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+---
+
+<div class="section-head">
+  <H id={id} class="text-heading">{title}</H>
+  {more && <ArrowLink href={more.href}>{more.label}</ArrowLink>}
+</div>
+
+<style>
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-6);
+    margin-bottom: var(--head-gap);
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+
+interface Props {
+  variant?: 'icon' | 'labelled';
+}
+const { variant = 'icon' } = Astro.props;
+const s = await getUi(langOf(Astro));
+---
+
+<button
+  type="button"
+  class:list={['theme-toggle', `theme-toggle--${variant}`]}
+  data-theme-toggle
+  data-to-day={s.themeToDay}
+  data-to-night={s.themeToNight}
+  aria-label={variant === 'icon' ? s.themeToDay : undefined}
+>
+  <Icon name="theme" class="theme-icon" />
+  {variant === 'labelled' && <span data-theme-label>{s.themeToDay}</span>}
+</button>
+
+<script>
+  import '@/scripts/theme';
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: var(--target);
+    height: var(--target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+    font-weight: var(--weight-medium);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .theme-toggle:hover {
+    color: var(--color-text-primary);
+  }
+  .theme-toggle--icon:hover {
+    background: var(--color-bg-hover);
+  }
+  .theme-toggle :global(.theme-icon) {
+    transition: rotate var(--duration-slow) var(--ease-out);
+  }
+  :global([data-theme='day']) .theme-toggle :global(.theme-icon) {
+    rotate: 180deg;
+  }
+</style>

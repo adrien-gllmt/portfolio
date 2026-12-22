@@ -1,0 +1,31 @@
+# Local development: Postgres, and Mailpit catching the CMS's emails (http://localhost:8025)
+name: portfolio-dev
+
+services:
+  postgres:
+    # The version the server runs
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: payload
+      POSTGRES_DB: payload
+    ports:
+      - '127.0.0.1:5442:5432' # this computer only; 5442 to stay clear of a Postgres installed locally
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U payload -d payload']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP: apps/cms/.env SMTP_HOST=localhost, SMTP_PORT=1025
+      - '127.0.0.1:8025:8025' # the inbox, in the browser
+
+volumes:
+  postgres-data:
