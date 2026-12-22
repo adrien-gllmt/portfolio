@@ -1,8 +1,9 @@
 // Astro hashes the scripts it bundles, not inline ones: these add their own hashes to the page's policy.
 // Preview mode has no policy, and calling Astro's CSP API there logs a warning on every page.
+
+import { PREVIEW } from 'astro:env/server';
 import { createHash } from 'node:crypto';
 import type { AstroGlobal } from 'astro';
-import { PREVIEW } from 'astro:env/server';
 
 const digest = (text: string) => `sha256-${createHash('sha256').update(text).digest('base64')}` as const;
 

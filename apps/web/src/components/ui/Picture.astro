@@ -12,27 +12,17 @@ interface Props {
   class?: string;
   id?: string;
 }
-const {
-  image,
-  alt: altOverride,
-  label = '',
-  sizes,
-  eager = false,
-  class: className,
-  id,
-} = Astro.props;
+const { image, alt: altOverride, label = '', sizes, eager = false, class: className, id } = Astro.props;
 const alt = altOverride ?? image?.alt ?? '';
 const altLang = altOverride === undefined && alt && image?.altLang !== langOf(Astro) ? image?.altLang : undefined;
 ---
 
 <div class:list={['picture', className]} id={id}>
-  {
-    image ? (
-      <Img class="img" image={image} sizes={sizes} alt={alt} lang={altLang} eager={eager} />
-    ) : (
-      <span class="placeholder">{label}</span>
-    )
-  }
+  {image ? (
+    <Img class="img" image={image} sizes={sizes} alt={alt} lang={altLang} eager={eager} />
+  ) : (
+    <span class="placeholder">{label}</span>
+  )}
 </div>
 
 <style>

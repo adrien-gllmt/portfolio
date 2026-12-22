@@ -10,14 +10,16 @@ const { chapters, lang } = Astro.props;
 ---
 
 <div class="story" lang={lang}>
-  {
-    chapters.map((c) => (
-      <section id={c.id} class="chapter" aria-labelledby={c.title ? `${c.id}-title` : undefined}>
-        {c.title && <h2 id={`${c.id}-title`} class="text-heading">{c.title}</h2>}
-        <RichText nodes={c.nodes} />
-      </section>
-    ))
-  }
+  {chapters.map((c) => (
+    <section id={c.id} class="chapter" aria-labelledby={c.title ? `${c.id}-title` : undefined}>
+      {c.title && (
+        <h2 id={`${c.id}-title`} class="text-heading">
+          {c.title}
+        </h2>
+      )}
+      <RichText nodes={c.nodes} />
+    </section>
+  ))}
 </div>
 
 <style>

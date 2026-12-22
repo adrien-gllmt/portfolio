@@ -1,6 +1,6 @@
-import { defineMiddleware } from 'astro:middleware';
 import { CMS_PUBLIC_URL } from 'astro:env/client';
 import { PREVIEW, PREVIEW_SECRET } from 'astro:env/server';
+import { defineMiddleware } from 'astro:middleware';
 import { SESSION_S, sessionToken, verify } from '@portfolio/shared/preview-token';
 
 const COOKIE = 'preview';

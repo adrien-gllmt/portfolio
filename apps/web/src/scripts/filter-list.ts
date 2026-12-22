@@ -62,7 +62,9 @@ document.querySelectorAll<HTMLElement>('[data-filter-list]').forEach((root) => {
     selects.forEach((sel) => (sel.value = [...sel.options].find((o) => o.value && picked.has(o.value))?.value ?? ''));
 
     const noun = plural.select(items.length) === 'one' ? root.dataset.one : root.dataset.many;
-    count.textContent = picked.size ? `${matching.length} ${root.dataset.of} ${items.length} ${noun}` : `${items.length} ${noun}`;
+    count.textContent = picked.size
+      ? `${matching.length} ${root.dataset.of} ${items.length} ${noun}`
+      : `${items.length} ${noun}`;
     clear.hidden = picked.size === 0;
     empty.hidden = matching.length > 0;
 

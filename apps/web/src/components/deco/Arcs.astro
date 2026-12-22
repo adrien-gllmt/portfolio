@@ -11,12 +11,14 @@ const { accent = 2, draw = 'none', corner = false, class: className } = Astro.pr
 const RINGS = [14, 22, 30, 38, 46];
 ---
 
-<svg class:list={['deco', 'arcs', { 'draw-view': draw === 'view', corner }, className]} viewBox="0 0 100 100" aria-hidden="true">
-  {
-    RINGS.map((r, i) => (
-      <circle class:list={['ring', { accent: i === accent }]} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
-    ))
-  }
+<svg
+  class:list={['deco', 'arcs', { 'draw-view': draw === 'view', corner }, className]}
+  viewBox="0 0 100 100"
+  aria-hidden="true"
+>
+  {RINGS.map((r, i) => (
+    <circle class:list={['ring', { accent: i === accent }]} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
+  ))}
 </svg>
 
 <style>

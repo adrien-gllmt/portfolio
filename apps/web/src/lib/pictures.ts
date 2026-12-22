@@ -36,7 +36,12 @@ const fluid = (columns: number) =>
 const reaches = (width: number) => `(width >= ${Math.ceil(((width + 2 * base) / (1 - 2 * slope)) * 100) / 100}rem)`;
 
 export const shows = {
-  column: [`${reaches(col)} ${col}rem`, `${media('desktop-up')} ${fluid(1)}`, `${reaches(tabletCol)} ${tabletCol}rem`, fluid(1)].join(', '),
+  column: [
+    `${reaches(col)} ${col}rem`,
+    `${media('desktop-up')} ${fluid(1)}`,
+    `${reaches(tabletCol)} ${tabletCol}rem`,
+    fluid(1),
+  ].join(', '),
   card: [
     `${reaches(col)} ${round((col - gap) / 2)}rem`,
     `${media('desktop-up')} ${fluid(2)}`,

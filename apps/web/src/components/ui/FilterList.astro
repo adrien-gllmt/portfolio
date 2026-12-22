@@ -41,20 +41,33 @@ const slots = decoSlots(Math.min(total, PAGE_SIZE), decos.length, layout === 'st
   </div>
 
   <div id="results" class="results" tabindex="-1">
-    <p class="count" aria-live="polite" data-count>{total} {new Intl.PluralRules(lang).select(total) === 'one' ? noun.one : noun.many}</p>
+    <p class="count" aria-live="polite" data-count>
+      {total} {new Intl.PluralRules(lang).select(total) === 'one' ? noun.one : noun.many}
+    </p>
     <button type="button" class="clear" data-clear hidden>
-      <Icon name="x-small" drop />{s.clearFilters}
+      <Icon name="x-small" drop />
+      {s.clearFilters}
     </button>
   </div>
 
   <ul class="list plain" data-items>
     <slot />
-    {decos.map(([motif, edge], i) => <ListDeco motif={motif} edge={edge} index={i} wide={slots[i].wide} narrow={slots[i].narrow} />)}
+    {decos.map(([motif, edge], i) => (
+      <ListDeco motif={motif} edge={edge} index={i} wide={slots[i].wide} narrow={slots[i].narrow} />
+    ))}
   </ul>
 
   <Pager />
 
-  <noscript><style is:inline set:html={inlineStyle(Astro, '@layer reset { [data-filter-list] [data-items] > li[hidden] { display: flex !important; } }')} /></noscript>
+  <noscript>
+    <style
+      is:inline
+      set:html={inlineStyle(
+        Astro,
+        '@layer reset { [data-filter-list] [data-items] > li[hidden] { display: flex !important; } }',
+      )}
+    />
+  </noscript>
 
   <EmptyState heading={empty} data-empty hidden>
     <Button data-clear-empty>{s.clearFilters}</Button>
@@ -139,5 +152,4 @@ const slots = decoSlots(Math.min(total, PAGE_SIZE), decos.length, layout === 'st
       translate: 0 6px;
     }
   }
-
 </style>

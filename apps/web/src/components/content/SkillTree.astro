@@ -19,29 +19,27 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
 ---
 
 <div class="tree">
-  {
-    branches.map((b, n) => (
-      <div class="branch">
-        <h3 class="text-subheading">
-          <span class="root" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" set:html={glyph(b.shape, 24, false)} />
-          </span>
-          {b.name}
-        </h3>
-        {n === branches.length - 1 && <slot name="after-last" />}
-        <ul class="plain">
-          {b.items.map((item, i) => (
-            <li style={`--i: ${i}`}>
-              <span class="node" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 14 14" set:html={glyph(b.shape, 14, true)} />
-              </span>
-              <span class="chip">{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))
-  }
+  {branches.map((b, n) => (
+    <div class="branch">
+      <h3 class="text-subheading">
+        <span class="root" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" set:html={glyph(b.shape, 24, false)} />
+        </span>
+        {b.name}
+      </h3>
+      {n === branches.length - 1 && <slot name="after-last" />}
+      <ul class="plain">
+        {b.items.map((item, i) => (
+          <li style={`--i: ${i}`}>
+            <span class="node" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" set:html={glyph(b.shape, 14, true)} />
+            </span>
+            <span class="chip">{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
   <slot />
 </div>
 

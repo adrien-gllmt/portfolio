@@ -1,4 +1,10 @@
-import { contactError, contactFields, contactValue, type ContactError, type ContactField } from '@portfolio/shared/contact';
+import {
+  type ContactError,
+  type ContactField,
+  contactError,
+  contactFields,
+  contactValue,
+} from '@portfolio/shared/contact';
 
 type Strings = { sending: string } & Record<ContactField, Partial<Record<ContactError, string>>>;
 
@@ -26,7 +32,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-contact
     const input = control(f);
     const box = form.querySelector<HTMLElement>(`#${f}-error`)!;
     const ids = new Set((input.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean));
-    const text = code ? strings[f][code] ?? '' : '';
+    const text = code ? (strings[f][code] ?? '') : '';
     box.querySelector('.error-text')!.textContent = text;
     box.hidden = !code;
     if (code) {

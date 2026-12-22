@@ -18,9 +18,13 @@ const lang = langOf(Astro);
     </span>
     <span class="text">
       <span class="title text-subheading" lang={p.lang}>
-        <a href={pathIn(lang, `blog/${p.slug}/`)} class="card-link" hreflang={p.lang}><span class="draw-line">{p.title}</span></a>
+        <a href={pathIn(lang, `blog/${p.slug}/`)} class="card-link" hreflang={p.lang}>
+          <span class="draw-line">{p.title}</span>
+        </a>
       </span>
-      <span class="summary text-compact" lang={p.lang}>{p.text}</span>
+      <span class="summary text-compact" lang={p.lang}>
+        {p.text}
+      </span>
     </span>
   </div>
 </li>

@@ -30,7 +30,12 @@ interface Props {
   notFound?: boolean;
 }
 const lang = langOf(Astro);
-const [site, { blog: { title: blogTitle } }] = await Promise.all([getSite(lang), getPages(lang)]);
+const [
+  site,
+  {
+    blog: { title: blogTitle },
+  },
+] = await Promise.all([getSite(lang), getPages(lang)]);
 const { title, description, image, seo, type = 'website', current, notFound = false } = Astro.props;
 
 const fullTitle = seo?.title ?? (title ? `${title} | ${site.titleSuffix}` : site.title);
@@ -56,7 +61,9 @@ const share = shareSource && (await sharePicture(shareSource));
     <meta name="description" content={metaDescription} />
     {(seo?.noindex || NOINDEX) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {alternates.map((a) => (
+      <link rel="alternate" hreflang={a.lang} href={a.href} />
+    ))}
     <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.lang === defaultLang)!.href} />
     <link rel="icon" href={publicFile('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={publicFile('favicon.svg')} type="image/svg+xml" />
@@ -64,7 +71,12 @@ const share = shareSource && (await sharePicture(shareSource));
     <link rel="manifest" href={publicFile('manifest.webmanifest')} />
     <meta name="theme-color" content={pageColours.night} />
     <link rel="sitemap" href={publicFile('sitemap.xml')} />
-    <link rel="alternate" type="application/rss+xml" title={`${blogTitle} | ${site.titleSuffix}`} href={feedPath(lang)} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${blogTitle} | ${site.titleSuffix}`}
+      href={feedPath(lang)}
+    />
     <meta name="color-scheme" content="dark light" />
     <meta name="author" content={site.author} />
 
@@ -74,26 +86,38 @@ const share = shareSource && (await sharePicture(shareSource));
     <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={ogLocale(lang)} />
-    {languages.filter((l) => l.code !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale(l.code)} />)}
-    {
-      share && shareSource && (
-        <>
-          <meta property="og:image" content={absolute(share.src)} />
-          <meta property="og:image:width" content={String(share.width)} />
-          <meta property="og:image:height" content={String(share.height)} />
-          {shareSource.alt && <meta property="og:image:alt" content={shareSource.alt} />}
-        </>
-      )
-    }
+    {languages
+      .filter((l) => l.code !== lang)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={ogLocale(l.code)} />
+      ))}
+    {share && shareSource && (
+      <>
+        <meta property="og:image" content={absolute(share.src)} />
+        <meta property="og:image:width" content={String(share.width)} />
+        <meta property="og:image:height" content={String(share.height)} />
+        {shareSource.alt && <meta property="og:image:alt" content={shareSource.alt} />}
+      </>
+    )}
     <meta name="twitter:card" content={share ? 'summary_large_image' : 'summary'} />
     <slot name="head" />
-    {
-      !PREVIEW && !notFound && (
-        <script is:inline data-lang={lang} data-same-page={JSON.stringify(samePage)} set:html={inlineScript(Astro, languageScript)} />
-      )
-    }
-    {PREVIEW && <script is:inline data-cms={new URL(CMS_PUBLIC_URL).origin} set:html={inlineScript(Astro, livePreviewScript)} />}
-    <script is:inline data-day={pageColours.day} data-night={pageColours.night} set:html={inlineScript(Astro, themeScript)} />
+    {!PREVIEW && !notFound && (
+      <script
+        is:inline
+        data-lang={lang}
+        data-same-page={JSON.stringify(samePage)}
+        set:html={inlineScript(Astro, languageScript)}
+      />
+    )}
+    {PREVIEW && (
+      <script is:inline data-cms={new URL(CMS_PUBLIC_URL).origin} set:html={inlineScript(Astro, livePreviewScript)} />
+    )}
+    <script
+      is:inline
+      data-day={pageColours.day}
+      data-night={pageColours.night}
+      set:html={inlineScript(Astro, themeScript)}
+    />
     <script is:inline set:html={inlineScript(Astro, pageSwitchScript)} />
     {!notFound && <script is:inline set:html={inlineScript(Astro, lastPageScript)} />}
   </head>

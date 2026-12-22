@@ -19,7 +19,10 @@ import { langOf, languages, localeParam } from '@/i18n/languages';
 export async function getStaticPaths() {
   const pages = await Promise.all(
     languages.map(async ({ code }) =>
-      (await getProjects(code)).map((project) => ({ params: { locale: localeParam(code), slug: project.slug }, props: { project } })),
+      (await getProjects(code)).map((project) => ({
+        params: { locale: localeParam(code), slug: project.slug },
+        props: { project },
+      })),
     ),
   );
   return pages.flat();
@@ -50,42 +53,52 @@ const more = projects.filter((p) => p.slug !== project.slug).slice(0, 2);
     titleId="project-title"
   >
     <div class="meta">
-      {project.ongoing ? <span class="text-meta">{s.inProgress}</span> : project.year && <span class="text-meta">{project.year}</span>}
+      {project.ongoing ? (
+        <span class="text-meta">{s.inProgress}</span>
+      ) : (
+        project.year && <span class="text-meta">{project.year}</span>
+      )}
       <ul class="plain stack" aria-label={s.stack}>
-        {project.stack.map((tech) => <li><Tag>{tech.name}</Tag></li>)}
+        {project.stack.map((tech) => (
+          <li>
+            <Tag>{tech.name}</Tag>
+          </li>
+        ))}
       </ul>
     </div>
-    {
-      project.url && (
-        <Button slot="actions" href={project.url} variant="primary">
-          {s.visitSite}
-          <Icon name="external" />
-        </Button>
-      )
-    }
-    {
-      project.source && (
-        <Button slot="actions" href={project.source}>
-          <Icon name="github" />
-          {s.sourceCode}
-        </Button>
-      )
-    }
+    {project.url && (
+      <Button slot="actions" href={project.url} variant="primary">
+        {s.visitSite}
+        <Icon name="external" />
+      </Button>
+    )}
+    {project.source && (
+      <Button slot="actions" href={project.source}>
+        <Icon name="github" />
+        {s.sourceCode}
+      </Button>
+    )}
   </PageIntro>
 
   <WriteUp chapters={story} labelledby="project-title" />
 
-  {
-    more.length > 0 && (
-      <Band as="section" tone="raised" labelledby="more-title" class="more">
-        <Arcs slot="deco" draw="view" corner />
-        <SectionHead id="more-title" title={pages.project.moreProjects} more={{ label: s.allProjects, href: pathIn(lang, 'projects/') }} />
-        <ul class="plain cards">
-          {more.map((p) => <li><ProjectCard project={p} class="on-raised" /></li>)}
-        </ul>
-      </Band>
-    )
-  }
+  {more.length > 0 && (
+    <Band as="section" tone="raised" labelledby="more-title" class="more">
+      <Arcs slot="deco" draw="view" corner />
+      <SectionHead
+        id="more-title"
+        title={pages.project.moreProjects}
+        more={{ label: s.allProjects, href: pathIn(lang, 'projects/') }}
+      />
+      <ul class="plain cards">
+        {more.map((p) => (
+          <li>
+            <ProjectCard project={p} class="on-raised" />
+          </li>
+        ))}
+      </ul>
+    </Band>
+  )}
 </BaseLayout>
 
 <style>

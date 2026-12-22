@@ -2,11 +2,10 @@ import type { APIRoute } from 'astro';
 import { getPages } from '@/cms/pages';
 import { getPosts } from '@/cms/posts';
 import { feedPath, getSite, pathIn } from '@/cms/site';
-import { escapeMarkup } from '@/lib/escape';
 import { everyLanguage, langOf, regionOf } from '@/i18n/languages';
+import { escapeMarkup } from '@/lib/escape';
 
 export const getStaticPaths = everyLanguage;
-
 
 export const GET: APIRoute = async (context) => {
   const lang = langOf(context);

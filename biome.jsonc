@@ -1,0 +1,63 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  // What .gitignore leaves out, Biome leaves out too
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/*.svg",
+      // Written by npm, Payload and apps/web/scripts
+      "!package-lock.json",
+      "!apps/cms/src/app/(payload)",
+      "!apps/cms/src/migrations",
+      "!apps/cms/src/payload-types.ts",
+      "!apps/web/src/lib/big-404-outlines.ts"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120, "lineEnding": "lf" },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "css": { "formatter": { "quoteStyle": "single" } },
+  "yaml": { "formatter": { "quoteStyle": "single" } },
+  // Lints the markup and styles of .astro files, not only their script
+  "html": { "experimentalFullSupportEnabled": true },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        // Decorative drawings sit in wrappers that are aria-hidden, which this rule doesn't see
+        "noSvgWithoutTitle": "off",
+        // fieldset is the only element for role="group", and it brings a legend and a layout of its own
+        "useSemanticElements": "off"
+      },
+      "complexity": { "noImportantStyles": "off" },
+      "style": { "noDescendingSpecificity": "off", "noNonNullAssertion": "off" },
+      "suspicious": {
+        // The patterns that have them look for them
+        "noControlCharactersInRegex": "off",
+        "useIterableCallbackReturn": { "level": "error", "options": { "checkForEach": false } }
+      }
+    }
+  },
+  "overrides": [
+    // Payload's own style
+    { "includes": ["apps/cms/**"], "javascript": { "formatter": { "semicolons": "asNeeded" } } },
+    {
+      "includes": ["**/*.astro"],
+      // Prettier formats these: Biome's support for them is experimental and loses the indentation in places
+      "formatter": { "enabled": false },
+      // The order of a component's imports is the order of its styles
+      "assist": { "actions": { "source": { "organizeImports": "off" } } }
+    },
+    // A long line of code scrolls sideways, from the keyboard too
+    {
+      "includes": ["apps/web/src/components/content/CodeBlock.astro"],
+      "linter": { "rules": { "a11y": { "noNoninteractiveTabindex": "off" } } }
+    },
+    // Emails are rendered once: nothing moves, so a position is a good key
+    {
+      "includes": ["apps/cms/src/emails/**"],
+      "linter": { "rules": { "suspicious": { "noArrayIndexKey": "off" } } }
+    }
+  ]
+}

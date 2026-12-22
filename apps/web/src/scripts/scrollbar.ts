@@ -42,7 +42,11 @@ if (bar) {
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
   new ResizeObserver(queue).observe(document.body);
-  new MutationObserver(queue).observe(root, { attributes: true, subtree: true, attributeFilter: ['data-open', 'data-closing'] });
+  new MutationObserver(queue).observe(root, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['data-open', 'data-closing'],
+  });
 
   thumb.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;

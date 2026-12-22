@@ -3,13 +3,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-import {
-  headersWithCors,
-  type CollectionConfig,
-  type CollectionSlug,
-  type PayloadRequest,
-  type Where,
-} from 'payload'
+import { type CollectionConfig, type CollectionSlug, headersWithCors, type PayloadRequest, type Where } from 'payload'
 
 type UploadHandler = NonNullable<Extract<CollectionConfig['upload'], object>['handlers']>[number]
 

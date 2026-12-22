@@ -20,13 +20,20 @@ const { rings = false, accent = true, outline = false, turn = false, placement, 
   aria-hidden="true"
 >
   <g transform={turn ? 'matrix(0 1 -1 0 43 0)' : undefined}>
-    {
-      rings &&
-        G_RINGS.map((r, i) => (
-          <circle class="ring ripple" cx={G_CENTER[0]} cy={G_CENTER[1]} r={r} vector-effect="non-scaling-stroke" style={`--i: ${i}`} />
-        ))
-    }
-    {logoPaths.map((d) => <path class="shape" d={d} vector-effect="non-scaling-stroke" />)}
+    {rings &&
+      G_RINGS.map((r, i) => (
+        <circle
+          class="ring ripple"
+          cx={G_CENTER[0]}
+          cy={G_CENTER[1]}
+          r={r}
+          vector-effect="non-scaling-stroke"
+          style={`--i: ${i}`}
+        />
+      ))}
+    {logoPaths.map((d) => (
+      <path class="shape" d={d} vector-effect="non-scaling-stroke" />
+    ))}
     {accent && !outline && <path class="arc" d={gArcPath} vector-effect="non-scaling-stroke" />}
   </g>
 </svg>

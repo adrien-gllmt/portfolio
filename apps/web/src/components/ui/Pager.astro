@@ -7,11 +7,26 @@ const s = await getUi(langOf(Astro));
 
 <nav class="pager" aria-label={s.pages} data-pager hidden>
   <ul class="plain">
-    <li><a class="arrow" data-page="prev" href="#results"><span class="sr-only">{s.prevPage}</span><Icon name="arrow-left" /></a></li>
-    <li><a class="arrow" data-page="next" href="#results"><span class="sr-only">{s.nextPage}</span><Icon name="arrow-right" /></a></li>
+    <li>
+      <a class="arrow" data-page="prev" href="#results">
+        <span class="sr-only">{s.prevPage}</span>
+        <Icon name="arrow-left" />
+      </a>
+    </li>
+    <li>
+      <a class="arrow" data-page="next" href="#results">
+        <span class="sr-only">{s.nextPage}</span>
+        <Icon name="arrow-right" />
+      </a>
+    </li>
   </ul>
   <template data-number>
-    <li><a class="num" href="#results"><span class="sr-only">{s.page} </span><span data-n></span></a></li>
+    <li>
+      <a class="num" href="#results">
+        <span class="sr-only">{s.page} </span>
+        <span data-n></span>
+      </a>
+    </li>
   </template>
 </nav>
 

@@ -19,7 +19,8 @@ export const Pages: GlobalConfig = {
   label: 'Pages',
   admin: {
     group: 'Site',
-    description: 'Live Preview shows the Projects page for all of these texts: the others show on their own pages once saved.',
+    description:
+      'Live Preview shows the Projects page for all of these texts: the others show on their own pages once saved.',
   },
   access: { read: anyone, update: signedIn },
   fields: [

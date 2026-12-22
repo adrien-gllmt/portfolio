@@ -1,7 +1,7 @@
-import type { LivePreviewConfig } from 'payload'
 import { defaultLanguage } from '@portfolio/shared/languages'
 import { documentPath, localePath } from '@portfolio/shared/paths'
 import { linkToken } from '@portfolio/shared/preview-token'
+import type { LivePreviewConfig } from 'payload'
 
 const pathOf = (slug: string | undefined, data: Record<string, unknown>, lang: string) => {
   switch (slug) {

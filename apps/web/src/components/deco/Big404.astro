@@ -9,27 +9,34 @@ const { class: className } = Astro.props;
 const { digits, error, centre, rings, width, top, depth } = BIG_404;
 ---
 
-{
-  ['turned', 'flat'].map((layout) => {
-    const turned = layout === 'turned';
-    return (
-      <svg
-        class:list={['deco', 'big-404', layout, className]}
-        viewBox={turned ? `${top} 0 ${depth} ${width}` : `0 ${top} ${width} ${depth}`}
-        style={`aspect-ratio: ${turned ? `${depth} / ${width}` : `${width} / ${depth}`}`}
-        aria-hidden="true"
-      >
-        <g transform={turned ? `matrix(0 -1 1 0 0 ${width})` : undefined}>
-          {rings.map((r, i) => (
-            <circle class="ring ripple" cx={centre[0]} cy={centre[1]} r={r} vector-effect="non-scaling-stroke" style={`--i: ${i}`} />
-          ))}
-          {digits.map((d) => <path class="digit" d={d} />)}
-          <path class="word" d={error.d} transform={error.transform} vector-effect="non-scaling-stroke" />
-        </g>
-      </svg>
-    );
-  })
-}
+{['turned', 'flat'].map((layout) => {
+  const turned = layout === 'turned';
+  return (
+    <svg
+      class:list={['deco', 'big-404', layout, className]}
+      viewBox={turned ? `${top} 0 ${depth} ${width}` : `0 ${top} ${width} ${depth}`}
+      style={`aspect-ratio: ${turned ? `${depth} / ${width}` : `${width} / ${depth}`}`}
+      aria-hidden="true"
+    >
+      <g transform={turned ? `matrix(0 -1 1 0 0 ${width})` : undefined}>
+        {rings.map((r, i) => (
+          <circle
+            class="ring ripple"
+            cx={centre[0]}
+            cy={centre[1]}
+            r={r}
+            vector-effect="non-scaling-stroke"
+            style={`--i: ${i}`}
+          />
+        ))}
+        {digits.map((d) => (
+          <path class="digit" d={d} />
+        ))}
+        <path class="word" d={error.d} transform={error.transform} vector-effect="non-scaling-stroke" />
+      </g>
+    </svg>
+  );
+})}
 
 <style>
   .digit {

@@ -1,5 +1,5 @@
 import type { Meta } from '@portfolio/cms/types';
-import { image, type Img } from './client';
+import { type Img, image } from './client';
 
 export interface Seo {
   title?: string;

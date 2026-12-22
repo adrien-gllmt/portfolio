@@ -19,34 +19,43 @@ import { everyLanguage, langOf } from '@/i18n/languages';
 export const getStaticPaths = everyLanguage;
 
 const lang = langOf(Astro);
-const [posts, filters, pages, s] = await Promise.all([getPosts(lang), getPostFilters(lang), getPages(lang), getUi(lang)]);
+const [posts, filters, pages, s] = await Promise.all([
+  getPosts(lang),
+  getPostFilters(lang),
+  getPages(lang),
+  getUi(lang),
+]);
 ---
 
 <BaseLayout title={pages.blog.title} description={pages.blog.lead} seo={seoOf(pages.blog.meta)} current="blog">
   <PageIntro title={pages.blog.title} lead={pages.blog.lead}>
-    <Button slot="actions" href={feedPath(lang)}><Icon name="rss" />{s.rssFeed}</Button>
+    <Button slot="actions" href={feedPath(lang)}>
+      <Icon name="rss" />
+      {s.rssFeed}
+    </Button>
   </PageIntro>
   <Band class="list-band">
     <Arcs slot="deco" draw="view" corner />
-    {
-      posts.length ? (
-        <FilterList
-          groups={filters}
-          total={posts.length}
-          noun={{ one: s.postOne, many: s.postMany }}
-          empty={s.noPosts}
-          decos={[['orbit', 'left'], ['dots', 'right']]}
-          layout="stack"
-        >
-          {posts.map((p, i) => (
-            <li data-tags={[...p.topics.map((t) => t.slug), p.language].join(' ')} hidden={i >= PAGE_SIZE}>
-              <PostCard post={p} />
-            </li>
-          ))}
-        </FilterList>
-      ) : (
-        <EmptyState heading={s.postsSoon} text={s.postsSoonText} revolve />
-      )
-    }
+    {posts.length ? (
+      <FilterList
+        groups={filters}
+        total={posts.length}
+        noun={{ one: s.postOne, many: s.postMany }}
+        empty={s.noPosts}
+        decos={[
+          ['orbit', 'left'],
+          ['dots', 'right'],
+        ]}
+        layout="stack"
+      >
+        {posts.map((p, i) => (
+          <li data-tags={[...p.topics.map((t) => t.slug), p.language].join(' ')} hidden={i >= PAGE_SIZE}>
+            <PostCard post={p} />
+          </li>
+        ))}
+      </FilterList>
+    ) : (
+      <EmptyState heading={s.postsSoon} text={s.postsSoonText} revolve />
+    )}
   </Band>
 </BaseLayout>

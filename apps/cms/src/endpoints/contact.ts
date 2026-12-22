@@ -1,8 +1,14 @@
+import {
+  type ContactError,
+  type ContactField,
+  contactError,
+  contactFields,
+  contactValue,
+} from '@portfolio/shared/contact'
+import { defaultLanguage, type LanguageCode, languages } from '@portfolio/shared/languages'
 import { render } from '@react-email/render'
+import { type Endpoint, headersWithCors, type Payload, type PayloadRequest, ValidationError } from 'payload'
 import { createElement } from 'react'
-import { headersWithCors, ValidationError, type Endpoint, type Payload, type PayloadRequest } from 'payload'
-import { contactError, contactFields, contactValue, type ContactError, type ContactField } from '@portfolio/shared/contact'
-import { defaultLanguage, languages, type LanguageCode } from '@portfolio/shared/languages'
 
 import { Confirmation } from '../emails/Confirmation'
 import { Notification } from '../emails/Notification'
@@ -52,7 +58,10 @@ export function network(address: string): string {
   const [head, tail] = ip.split('::')
   const left = head ? head.split(':') : []
   const right = tail ? tail.split(':') : []
-  const groups = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+  const groups =
+    tail === undefined
+      ? left
+      : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
   return `${groups
     .slice(0, 4)
     .map((g) => g.replace(/^0+(?=.)/, ''))
@@ -91,7 +100,9 @@ function validate(d: Sent) {
 const fill = (template: string | null | undefined, name: string) => (template ?? '').replaceAll('{name}', name)
 
 const sender = (name: string | null | undefined) =>
-  name?.trim() && process.env.MAIL_FROM_ADDRESS ? { name: name.trim(), address: process.env.MAIL_FROM_ADDRESS } : undefined
+  name?.trim() && process.env.MAIL_FROM_ADDRESS
+    ? { name: name.trim(), address: process.env.MAIL_FROM_ADDRESS }
+    : undefined
 
 const homePath = (lang: LanguageCode) => (lang === defaultLanguage ? '/' : `/${lang}/`)
 
@@ -148,7 +159,10 @@ async function deliver(payload: Payload, id: Message['id'], d: Sent, lang: Langu
     try {
       const element = createElement(Confirmation, {
         lang,
-        paragraphs: fill(conf.body, d.name).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+        paragraphs: fill(conf.body, d.name)
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean),
         copyLabel: conf.copyLabel ?? undefined,
         subject: d.subject ? { label: homeHere.contact?.subjectLabel ?? 'Subject', value: d.subject } : undefined,
         signature: conf.signature ?? undefined,
@@ -192,7 +206,8 @@ export const contactEndpoint: Endpoint = {
 
     // Spam gets a success answer, so bots learn nothing
     const elapsed = Number(raw.elapsed)
-    if (raw.website || (fromScript && (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS))) return answer(200, { ok: true })
+    if (raw.website || (fromScript && (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS)))
+      return answer(200, { ok: true })
 
     const d = Object.fromEntries(contactFields.map((f) => [f, contactValue(f, raw[f] ?? '')])) as Sent
     const errors = validate(d)
@@ -201,9 +216,13 @@ export const contactEndpoint: Endpoint = {
     // Counted once valid, so correcting a mistake doesn't use up an attempt
     if (tooMany(network(clientAddress(req)))) return answer(429, { ok: false, error: 'tooMany' })
 
-    let message
+    let message: { id: number }
     try {
-      message = await payload.create({ collection: 'messages', overrideAccess: true, data: { ...d, language: lang, status: 'new' } })
+      message = await payload.create({
+        collection: 'messages',
+        overrideAccess: true,
+        data: { ...d, language: lang, status: 'new' },
+      })
     } catch (e) {
       // Payload's own check of the address, should it ever refuse one the shared rule took
       if (e instanceof ValidationError && e.data.errors.some((err) => err.path === 'email'))

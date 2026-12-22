@@ -16,7 +16,17 @@ const font = "'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-sys
 
 export const text = { fontFamily: font, fontSize: '16px', lineHeight: '24px', color: colors.text, margin: '0 0 16px' }
 
-export function Layout({ lang, preview, footer, children }: { lang: string; preview: string; footer: string; children: ReactNode }) {
+export function Layout({
+  lang,
+  preview,
+  footer,
+  children,
+}: {
+  lang: string
+  preview: string
+  footer: string
+  children: ReactNode
+}) {
   return (
     <Html lang={lang}>
       <Head />
@@ -27,7 +37,9 @@ export function Layout({ lang, preview, footer, children }: { lang: string; prev
           <Section style={{ padding: '24px 32px 8px' }}>{children}</Section>
           <Hr style={{ borderColor: colors.line, margin: '0 32px' }} />
           <Section style={{ padding: '16px 32px 24px' }}>
-            <Text style={{ ...text, fontSize: '14px', lineHeight: '20px', color: colors.faint, margin: 0 }}>{footer}</Text>
+            <Text style={{ ...text, fontSize: '14px', lineHeight: '20px', color: colors.faint, margin: 0 }}>
+              {footer}
+            </Text>
           </Section>
         </Container>
       </Body>

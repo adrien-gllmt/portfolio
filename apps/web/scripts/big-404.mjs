@@ -3,19 +3,44 @@ import { createRequire } from 'node:module';
 import zlib from 'node:zlib';
 
 const require = createRequire(import.meta.url);
-const FONT = require.resolve('@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff');
+const FONT = require.resolve(
+  '@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff',
+);
 const OUT = new URL('../src/lib/big-404-outlines.ts', import.meta.url);
 
 const TRACK = -40; // between the digits, in font units (1000 to the em): tighter at this size
 const TOP = 680;
 // The whole counter, in font units (y up): the font's bottom-left and top-right quarters and their mirrors
 const COUNTER = [
-  [330, 94, 1], [373, 94, 0], [435, 143, 0], [468, 250, 0], [468, 335, 1], [468, 382, 0], [454, 467, 0], [422, 535, 0],
-  [369, 575, 0], [330, 575, 1], [291, 575, 0], [238, 535, 0], [206, 467, 0], [192, 382, 0], [192, 335, 1], [192, 250, 0],
-  [225, 143, 0], [287, 94, 0],
+  [330, 94, 1],
+  [373, 94, 0],
+  [435, 143, 0],
+  [468, 250, 0],
+  [468, 335, 1],
+  [468, 382, 0],
+  [454, 467, 0],
+  [422, 535, 0],
+  [369, 575, 0],
+  [330, 575, 1],
+  [291, 575, 0],
+  [238, 535, 0],
+  [206, 467, 0],
+  [192, 382, 0],
+  [192, 335, 1],
+  [192, 250, 0],
+  [225, 143, 0],
+  [287, 94, 0],
 ];
 // The font's own points that COUNTER repeats: if one is gone, the zero has changed
-const KEPT = [[192, 250, 0], [225, 143, 0], [287, 94, 0], [468, 382, 0], [454, 467, 0], [422, 535, 0], [369, 575, 0]];
+const KEPT = [
+  [192, 250, 0],
+  [225, 143, 0],
+  [287, 94, 0],
+  [468, 382, 0],
+  [454, 467, 0],
+  [422, 535, 0],
+  [369, 575, 0],
+];
 
 function readTables(buf) {
   if (buf.toString('latin1', 0, 4) !== 'wOFF') throw new Error(`${FONT} is not a WOFF 1.0 file`);
@@ -78,7 +103,8 @@ function contoursOf(font, gid) {
       const words = flags & 1;
       const [dx, dy] = words ? [g.readInt16BE(p), g.readInt16BE(p + 2)] : [g.readInt8(p), g.readInt8(p + 1)];
       p += words ? 4 : 2;
-      if (!(flags & 2) || flags & (0x08 | 0x40 | 0x80)) throw new Error(`glyph ${gid}: a scaled or point-matched component`);
+      if (!(flags & 2) || flags & (0x08 | 0x40 | 0x80))
+        throw new Error(`glyph ${gid}: a scaled or point-matched component`);
       for (const c of contoursOf(font, sub)) out.push(c.map(([x, y, on]) => [x + dx, y + dy, on]));
     } while (flags & 0x20);
     return out;
@@ -153,7 +179,9 @@ const numGlyphs = t.maxp.readUInt16BE(4);
 const longLoca = t.head.readInt16BE(50) === 1;
 const font = {
   glyf: t.glyf,
-  loca: Array.from({ length: numGlyphs + 1 }, (_, i) => (longLoca ? t.loca.readUInt32BE(4 * i) : 2 * t.loca.readUInt16BE(2 * i))),
+  loca: Array.from({ length: numGlyphs + 1 }, (_, i) =>
+    longLoca ? t.loca.readUInt32BE(4 * i) : 2 * t.loca.readUInt16BE(2 * i),
+  ),
 };
 if (t.head.readUInt16BE(18) !== 1000) throw new Error('the font is no longer 1000 units to the em');
 const metrics = t.hhea.readUInt16BE(34);
@@ -165,7 +193,12 @@ const glyph = (ch) => {
 
 const four = glyph('4');
 const zero = glyph('0');
-const kept = new Set(zero.contours.slice(1).flat().map((q) => q.join()));
+const kept = new Set(
+  zero.contours
+    .slice(1)
+    .flat()
+    .map((q) => q.join()),
+);
 if (!KEPT.every((q) => kept.has(q.join()))) throw new Error('the font’s zero has changed: draw its counter again');
 
 const x4 = -four.box[0];
@@ -213,4 +246,6 @@ fs.writeFileSync(
 export const OUTLINES = ${JSON.stringify(outlines, null, 2)} as const;
 `,
 );
-console.log(`wrote src/lib/big-404-outlines.ts: 404 ${outlines.w} × ${outlines.h}, error ${outlines.error.w} × ${outlines.error.h}`);
+console.log(
+  `wrote src/lib/big-404-outlines.ts: 404 ${outlines.w} × ${outlines.h}, error ${outlines.error.w} × ${outlines.error.h}`,
+);

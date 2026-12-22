@@ -22,40 +22,44 @@ const socials = [
   <BigMark slot="deco" accent={false} class="foot-mark" />
 
   <div class="top">
-    <a href={pathIn(lang)} class="home" aria-label={s.homeLabel}><Logo /></a>
+    <a href={pathIn(lang)} class="home" aria-label={s.homeLabel}>
+      <Logo />
+    </a>
     <nav aria-label={s.navFooter} class="links">
       <ul class="plain pages">
-        {
-          nav.map((item) => (
-            <li>
-              <a href={item.href} class="foot-link">
-                <SteadyText text={item.label} alts={item.alts} />
-              </a>
-            </li>
-          ))
-        }
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} class="foot-link">
+              <SteadyText text={item.label} alts={item.alts} />
+            </a>
+          </li>
+        ))}
       </ul>
       <span class="divider" aria-hidden="true"></span>
       <ul class="plain socials">
-        {
-          socials.map((x) => (
-            <li>
-              <a href={x.href} class="social" aria-label={x.label}>
-                <Icon name={x.icon} />
-              </a>
-            </li>
-          ))
-        }
+        {socials.map((x) => (
+          <li>
+            <a href={x.href} class="social" aria-label={x.label}>
+              <Icon name={x.icon} />
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
   </div>
 
   <div class="bottom">
-    <p class="text-meta copy">© {new Date().getFullYear()} {site.author}</p>
+    <p class="text-meta copy">
+      © {new Date().getFullYear()} {site.author}
+    </p>
     <div class="end">
       <LangMenu placement="foot" />
       <a href="#top" class="foot-link">
-        <SteadyText text={s.backToTop} alts={other.map(([code, t]) => ({ lang: code, text: t.backToTop }))} align="start" />
+        <SteadyText
+          text={s.backToTop}
+          alts={other.map(([code, t]) => ({ lang: code, text: t.backToTop }))}
+          align="start"
+        />
         <Icon name="up" class="up" />
       </a>
     </div>

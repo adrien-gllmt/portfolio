@@ -15,7 +15,18 @@ interface Props {
   rows?: number;
   maxlength?: number;
 }
-const { id, label, hint, tip = false, optional = false, type = 'text', autocomplete, multiline = false, rows = 5, maxlength } = Astro.props;
+const {
+  id,
+  label,
+  hint,
+  tip = false,
+  optional = false,
+  type = 'text',
+  autocomplete,
+  multiline = false,
+  rows = 5,
+  maxlength,
+} = Astro.props;
 const s = await getUi(langOf(Astro));
 const describedby = hint ? `${id}-hint` : undefined;
 ---
@@ -24,29 +35,45 @@ const describedby = hint ? `${id}-hint` : undefined;
   <div class="head">
     <label for={id}>
       {label}
-      {optional && <span class="optional">{' '}({s.optional})</span>}
+      {optional && <span class="optional"> ({s.optional})</span>}
     </label>
-    {
-      hint && tip && (
-        <span class="tip" data-tip>
-          <button type="button" class="tip-btn" aria-labelledby={`${id}-hint`}>
-            <Icon name="info" />
-          </button>
-          <span id={`${id}-hint`} class="tip-text" role="tooltip">
-            {hint}
-          </span>
+    {hint && tip && (
+      <span class="tip" data-tip>
+        <button type="button" class="tip-btn" aria-labelledby={`${id}-hint`}>
+          <Icon name="info" />
+        </button>
+        <span id={`${id}-hint`} class="tip-text" role="tooltip">
+          {hint}
         </span>
-      )
-    }
+      </span>
+    )}
   </div>
-  {hint && !tip && <span id={`${id}-hint`} class="hint">{hint}</span>}
-  {
-    multiline ? (
-      <textarea id={id} name={id} rows={rows} required={!optional} aria-describedby={describedby} autocomplete={autocomplete} maxlength={maxlength} />
-    ) : (
-      <input id={id} name={id} type={type} required={!optional} aria-describedby={describedby} autocomplete={autocomplete} maxlength={maxlength} />
-    )
-  }
+  {hint && !tip && (
+    <span id={`${id}-hint`} class="hint">
+      {hint}
+    </span>
+  )}
+  {multiline ? (
+    <textarea
+      id={id}
+      name={id}
+      rows={rows}
+      required={!optional}
+      aria-describedby={describedby}
+      autocomplete={autocomplete}
+      maxlength={maxlength}
+    />
+  ) : (
+    <input
+      id={id}
+      name={id}
+      type={type}
+      required={!optional}
+      aria-describedby={describedby}
+      autocomplete={autocomplete}
+      maxlength={maxlength}
+    />
+  )}
   <span id={`${id}-error`} class="error" hidden>
     <Icon name="field-error" />
     <span class="error-text"></span>

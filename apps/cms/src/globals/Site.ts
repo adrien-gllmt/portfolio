@@ -9,19 +9,30 @@ export const Site: GlobalConfig = {
   admin: { group: 'Site' },
   access: { read: anyone, update: signedIn },
   fields: [
-    { name: 'author', type: 'text', required: true, admin: { description: 'Your name: Home’s heading and the logo’s label.' } },
+    {
+      name: 'author',
+      type: 'text',
+      required: true,
+      admin: { description: 'Your name: Home’s heading and the logo’s label.' },
+    },
     {
       name: 'titleSuffix',
       type: 'text',
       label: 'Name in page titles',
-      admin: { description: 'Follows every other page’s title in browser tabs and search results: “Projets | Adrien GUILLEMOT”. Empty, your name is used.' },
+      admin: {
+        description:
+          'Follows every other page’s title in browser tabs and search results: “Projets | Adrien GUILLEMOT”. Empty, your name is used.',
+      },
     },
     {
       name: 'contactInbox',
       label: 'Contact messages go to',
       type: 'email',
       access: { read: ({ req }) => Boolean(req.user) },
-      admin: { description: 'Where the contact form’s messages are emailed. Empty, they are only kept in Inbox → Messages. Not public.' },
+      admin: {
+        description:
+          'Where the contact form’s messages are emailed. Empty, they are only kept in Inbox → Messages. Not public.',
+      },
     },
     {
       name: 'title',
@@ -41,7 +52,10 @@ export const Site: GlobalConfig = {
       name: 'shareImage',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'The default picture for link previews, when a page has none of its own: cropped to 1200 × 630 around its focal point. Not an SVG, which link previews can’t show.' },
+      admin: {
+        description:
+          'The default picture for link previews, when a page has none of its own: cropped to 1200 × 630 around its focal point. Not an SVG, which link previews can’t show.',
+      },
     },
     {
       name: 'cv',
@@ -49,7 +63,9 @@ export const Site: GlobalConfig = {
       relationTo: 'media',
       localized: true,
       filterOptions: { mimeType: { equals: 'application/pdf' } },
-      admin: { description: 'The CV as a PDF, one per language. A language without its own uses the default language’s.' },
+      admin: {
+        description: 'The CV as a PDF, one per language. A language without its own uses the default language’s.',
+      },
     },
     {
       name: 'socials',

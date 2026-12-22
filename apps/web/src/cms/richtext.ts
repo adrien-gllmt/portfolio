@@ -32,7 +32,19 @@ export interface Chapter {
 }
 
 // Ids the pages around a write-up already use (BaseLayout, SiteHeader, LangMenu, Toc, project and post pages)
-const TAKEN = ['top', 'main', 'site-menu', 'langs-head', 'langs-menu', 'langs-foot', 'toc-title', 'project-cover', 'project-title', 'post-title', 'more-title'];
+const TAKEN = [
+  'top',
+  'main',
+  'site-menu',
+  'langs-head',
+  'langs-menu',
+  'langs-foot',
+  'toc-title',
+  'project-cover',
+  'project-title',
+  'post-title',
+  'more-title',
+];
 
 export function chapters(doc: unknown): Chapter[] {
   const out: Chapter[] = [];

@@ -11,13 +11,11 @@ const ghosts = [...new Map([{ text }, ...alts].map((a) => [a.text, a])).values()
 
 <span class:list={['steady', `steady--${align}`, { 'steady--bold': bold }]}>
   <span class="shown">{text}</span>
-  {
-    ghosts.map((g) => (
-      <span class="ghost" aria-hidden="true" lang={g.lang}>
-        {g.text}
-      </span>
-    ))
-  }
+  {ghosts.map((g) => (
+    <span class="ghost" aria-hidden="true" lang={g.lang}>
+      {g.text}
+    </span>
+  ))}
 </span>
 
 <style>

@@ -82,4 +82,3 @@ addEventListener('resize', () => header?.hasAttribute('data-open') && measure())
 matchMedia(media('tablet-up')).addEventListener('change', (e) => {
   if (e.matches && header?.hasAttribute('data-open')) setOpen(false, false);
 });
-

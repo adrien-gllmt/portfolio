@@ -1,9 +1,9 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Site } from '@portfolio/cms/types';
+import { type Lang, languages } from '@/i18n/languages';
+import { safeUrl } from '@/lib/url';
 import { fileUrl, global, image } from './client';
 import { getUi } from './ui';
-import { languages, type Lang } from '@/i18n/languages';
-import { safeUrl } from '@/lib/url';
 
 export type PageKey = 'home' | 'projects' | 'blog';
 

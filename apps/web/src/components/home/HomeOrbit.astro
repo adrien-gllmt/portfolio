@@ -5,7 +5,12 @@ interface Props {
   section: 'about' | 'experience';
 }
 const { section } = Astro.props;
-const SMALL: [number, number, number][] = [[0, -422.5, 6], [3, 25, 4.5], [2, 150, 4.5], [1, 330, 6]];
+const SMALL: [number, number, number][] = [
+  [0, -422.5, 6],
+  [3, 25, 4.5],
+  [2, 150, 4.5],
+  [1, 330, 6],
+];
 ---
 
 <Orbit class:list={['home-orbit', 'lg', section]} />

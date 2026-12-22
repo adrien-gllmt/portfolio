@@ -4,9 +4,17 @@
   box-sizing: border-box;
 }
 body,
-h1, h2, h3, h4,
-p, figure, blockquote,
-ol, ul, dl, dd {
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+ol,
+ul,
+dl,
+dd {
   margin: 0;
 }
 ol[role='list'],
@@ -39,7 +47,9 @@ p,
 li {
   text-wrap: pretty;
 }
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   text-wrap: balance;
 }
 [hidden] {

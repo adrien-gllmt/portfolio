@@ -16,7 +16,11 @@ const [site, home] = await Promise.all([getSite(lang), getHome(lang)]);
   <p class="tagline text-tagline">{home.hero.tagline}</p>
   <p class="intro">{home.hero.intro}</p>
   <div class="actions">
-    {site.cv && <Button href={site.cv} variant="primary">{home.hero.cvLabel} <span class="pdf">(PDF)</span></Button>}
+    {site.cv && (
+      <Button href={site.cv} variant="primary">
+        {home.hero.cvLabel} <span class="pdf">(PDF)</span>
+      </Button>
+    )}
     <Button href="#contact">{home.hero.contactLabel}</Button>
   </div>
 </Band>

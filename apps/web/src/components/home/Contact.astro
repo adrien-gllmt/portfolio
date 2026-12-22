@@ -24,7 +24,8 @@ const notices = [
   { id: 'failed', tone: 'failed', icon: 'alert', ...lead(c.failed) },
   { id: 'too-many', tone: 'failed', icon: 'alert', ...lead(s.tooManyMessages) },
 ] as const;
-const withMax = (text: string, max: number) => text.replaceAll('{max}', new Intl.NumberFormat(regionOf(lang)).format(max));
+const withMax = (text: string, max: number) =>
+  text.replaceAll('{max}', new Intl.NumberFormat(regionOf(lang)).format(max));
 const strings = {
   sending: s.sending,
   name: { required: s.nameRequired, tooLong: withMax(s.nameTooLong, contactLimits.name) },
@@ -52,31 +53,43 @@ const strings = {
     >
       <input type="hidden" name="lang" value={lang} />
       <div class="trap" aria-hidden="true">
-        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        <label>
+          Website <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </label>
       </div>
       <Field id="name" label={c.nameLabel} autocomplete="name" maxlength={contactLimits.name} />
-      <Field id="email" label={c.emailLabel} type="email" autocomplete="email" hint={c.emailHint ?? undefined} tip maxlength={contactLimits.email} />
+      <Field
+        id="email"
+        label={c.emailLabel}
+        type="email"
+        autocomplete="email"
+        hint={c.emailHint ?? undefined}
+        tip
+        maxlength={contactLimits.email}
+      />
       <Field id="subject" label={c.subjectLabel} optional maxlength={contactLimits.subject} />
       <Field id="message" label={c.messageLabel} multiline />
-      <div><Button type="submit" variant="primary">{c.submitLabel}</Button></div>
-      {
-        notices.map((n) => (
-          <aside id={`contact-${n.id}`} class:list={['notice', `notice--${n.tone}`]} data-notice={n.id} popover="manual">
-            <span class="notice-icon">
-              <Icon name={n.icon} />
-            </span>
-            <p>
-              <strong>{n.lead}</strong> {n.rest}
-            </p>
-            <button type="button" class="notice-close" data-close-notice aria-label={s.closeNotice}>
-              <Icon name="close" size={18} />
-            </button>
-            <span class="notice-time" aria-hidden="true">
-              <span />
-            </span>
-          </aside>
-        ))
-      }
+      <div>
+        <Button type="submit" variant="primary">
+          {c.submitLabel}
+        </Button>
+      </div>
+      {notices.map((n) => (
+        <aside id={`contact-${n.id}`} class:list={['notice', `notice--${n.tone}`]} data-notice={n.id} popover="manual">
+          <span class="notice-icon">
+            <Icon name={n.icon} />
+          </span>
+          <p>
+            <strong>{n.lead}</strong> {n.rest}
+          </p>
+          <button type="button" class="notice-close" data-close-notice aria-label={s.closeNotice}>
+            <Icon name="close" size={18} />
+          </button>
+          <span class="notice-time" aria-hidden="true">
+            <span />
+          </span>
+        </aside>
+      ))}
       <p class="sr-only" aria-live="polite" data-live></p>
     </form>
   </div>

@@ -12,17 +12,15 @@ const classes = ['btn', `btn--${variant}`, className];
 const type = ((rest as { type?: string }).type ?? 'button') as 'button' | 'submit' | 'reset';
 ---
 
-{
-  href ? (
-    <a class:list={classes} href={href} {...(rest as HTMLAttributes<'a'>)}>
-      <slot />
-    </a>
-  ) : (
-    <button class:list={classes} {...(rest as HTMLAttributes<'button'>)} type={type}>
-      <slot />
-    </button>
-  )
-}
+{href ? (
+  <a class:list={classes} href={href} {...(rest as HTMLAttributes<'a'>)}>
+    <slot />
+  </a>
+) : (
+  <button class:list={classes} {...(rest as HTMLAttributes<'button'>)} type={type}>
+    <slot />
+  </button>
+)}
 
 <style>
   .btn {

@@ -94,7 +94,9 @@ const fields: Field[] = Object.entries(strings).map(([group, entries]) => ({
     localized: true,
     admin: {
       placeholder: en,
-      description: en.includes('{max}') ? '{max} becomes the field’s limit, written the language’s way (5 000, 5,000).' : undefined,
+      description: en.includes('{max}')
+        ? '{max} becomes the field’s limit, written the language’s way (5 000, 5,000).'
+        : undefined,
     },
   })),
 }))

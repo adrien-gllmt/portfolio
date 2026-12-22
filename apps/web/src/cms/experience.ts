@@ -1,7 +1,7 @@
 import type { Experience as CmsExperience, Technology } from '@portfolio/cms/types';
-import { all, expanded, image, type Img } from './client';
+import { type Lang, regionOf } from '@/i18n/languages';
+import { all, expanded, type Img, image } from './client';
 import { getUi } from './ui';
-import { regionOf, type Lang } from '@/i18n/languages';
 
 export interface Experience {
   current: boolean;

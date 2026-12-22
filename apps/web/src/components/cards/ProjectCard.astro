@@ -22,24 +22,30 @@ const s = await getUi(lang);
   <Picture image={p.cover} label={s.projectScreenshot} sizes={shows.card} />
   <div class="body">
     <div class="head">
-      <H class="title text-subheading"><a href={pathIn(lang, `projects/${p.slug}/`)} class="card-link"><span class="draw-line">{p.title}</span></a></H>
-      {
-        p.ongoing ? (
-          <span class="when ongoing">
-            <svg class="now drop" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <circle cx="6" cy="6" r="5.25" />
-              <circle cx="6" cy="6" r="2.25" />
-            </svg>
-            {s.inProgress}
-          </span>
-        ) : (
-          p.year && <span class="when">{p.year}</span>
-        )
-      }
+      <H class="title text-subheading">
+        <a href={pathIn(lang, `projects/${p.slug}/`)} class="card-link">
+          <span class="draw-line">{p.title}</span>
+        </a>
+      </H>
+      {p.ongoing ? (
+        <span class="when ongoing">
+          <svg class="now drop" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <circle cx="6" cy="6" r="5.25" />
+            <circle cx="6" cy="6" r="2.25" />
+          </svg>
+          {s.inProgress}
+        </span>
+      ) : (
+        p.year && <span class="when">{p.year}</span>
+      )}
     </div>
     <p class="summary text-compact">{p.summary}</p>
     <ul class="tags plain" aria-label={s.stack}>
-      {p.stack.map((tech) => <li><Tag>{tech.name}</Tag></li>)}
+      {p.stack.map((tech) => (
+        <li>
+          <Tag>{tech.name}</Tag>
+        </li>
+      ))}
     </ul>
   </div>
 </div>

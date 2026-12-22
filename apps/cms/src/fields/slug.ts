@@ -1,5 +1,5 @@
-import type { FieldHook, TextField } from 'payload'
 import { slugify } from '@portfolio/shared/slug'
+import type { FieldHook, TextField } from 'payload'
 
 export const slugField = (from = 'title'): TextField => {
   const format: FieldHook = ({ value, data, originalDoc }) => {
@@ -16,7 +16,8 @@ export const slugField = (from = 'title'): TextField => {
     index: true,
     admin: {
       position: 'sidebar',
-      description: 'The address in the URL, the same in every language: best in English. Filled from the title if left empty.',
+      description:
+        'The address in the URL, the same in every language: best in English. Filled from the title if left empty.',
     },
     hooks: { beforeValidate: [format] },
   }

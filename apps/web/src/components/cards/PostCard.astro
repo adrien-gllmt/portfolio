@@ -16,16 +16,26 @@ const [s, site] = await Promise.all([getUi(lang), getSite(lang)]);
 
 <div class="post-card card">
   <h2 class="title text-subheading" lang={p.lang}>
-    <a href={pathIn(lang, `blog/${p.slug}/`)} class="card-link" hreflang={p.lang}><span class="draw-line">{p.title}</span></a>
+    <a href={pathIn(lang, `blog/${p.slug}/`)} class="card-link" hreflang={p.lang}>
+      <span class="draw-line">{p.title}</span>
+    </a>
   </h2>
-  <p class="summary text-compact" lang={p.lang}>{p.text}</p>
+  <p class="summary text-compact" lang={p.lang}>
+    {p.text}
+  </p>
   <p class="byline text-meta">
     <span class="author">{site.author}</span>
     <time datetime={p.date}>{formatDate(p.date, lang)}</time>
-    <span>{p.read} {s.minRead}</span>
+    <span>
+      {p.read} {s.minRead}
+    </span>
   </p>
   <ul class="tags plain">
-    {p.topics.map((topic) => <li><Tag>{topic.name}</Tag></li>)}
+    {p.topics.map((topic) => (
+      <li>
+        <Tag>{topic.name}</Tag>
+      </li>
+    ))}
   </ul>
 </div>
 

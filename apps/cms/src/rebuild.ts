@@ -30,7 +30,11 @@ async function send(payload: Payload, url: string) {
       },
       body: JSON.stringify({
         ref: process.env.REBUILD_WEBHOOK_REF || 'main',
-        inputs: { environment: process.env.DEPLOY_ENVIRONMENT ?? '', content_only: 'true', changes: changes.join(', ') },
+        inputs: {
+          environment: process.env.DEPLOY_ENVIRONMENT ?? '',
+          content_only: 'true',
+          changes: changes.join(', '),
+        },
       }),
       signal: AbortSignal.timeout(15_000),
     })

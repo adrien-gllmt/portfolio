@@ -6,7 +6,8 @@ interface Props {
   class?: string;
 }
 const { orientation = 'wide', class: className } = Astro.props;
-const rows = orientation === 'wide' ? ['1.1.11', '11.1.1', '.11.11', '1.11.1'] : ['11.1', '.11.', '1.11', '.1.1', '1.1.', '1111'];
+const rows =
+  orientation === 'wide' ? ['1.1.11', '11.1.1', '.11.11', '1.11.1'] : ['11.1', '.11.', '1.11', '.1.1', '1.1.', '1111'];
 const cols = rows[0].length;
 // A fixed pseudo-random number in [0, 1) for a cell, so the scatter is the same on every build
 const rand = (x: number, y: number, k: number) => {
@@ -26,7 +27,7 @@ const dots = rows.flatMap((row, y) =>
         r: (x + y) % 3 ? 2.5 : 3.5,
         dx: +(Math.cos(angle) * far).toFixed(1),
         dy: +(Math.sin(angle) * far).toFixed(1),
-        t: +Math.min(1, (x + y) / span * 0.8 + rand(x, y, 3) * 0.2).toFixed(2),
+        t: +Math.min(1, ((x + y) / span) * 0.8 + rand(x, y, 3) * 0.2).toFixed(2),
       },
     ];
   }),
@@ -39,7 +40,9 @@ const dots = rows.flatMap((row, y) =>
   aria-hidden="true"
   style={`--ratio: ${cols * 22} / ${rows.length * 22}`}
 >
-  {dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} style={`--dx: ${d.dx}px; --dy: ${d.dy}px; --t: ${d.t}`} />)}
+  {dots.map((d) => (
+    <circle cx={d.x} cy={d.y} r={d.r} style={`--dx: ${d.dx}px; --dy: ${d.dy}px; --t: ${d.t}`} />
+  ))}
 </svg>
 
 <style>
