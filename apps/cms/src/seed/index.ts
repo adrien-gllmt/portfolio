@@ -235,26 +235,16 @@ for (const locale of LOCALES) {
         blog: { title: pg.blog.title[locale], lead: pg.blog.lead[locale] },
         project: { moreProjects: pg.project.moreProjects[locale] },
         post: { morePosts: pg.post.morePosts[locale] },
-      },
-    })
-    log(`pages in ${locale}`)
-  }
-  if (!pages.notFound?.title) {
-    const nf = content.pages.notFound
-    await payload.updateGlobal({
-      slug: 'pages',
-      locale,
-      data: {
         notFound: {
-          title: nf.title[locale],
-          errorCode: nf.errorCode[locale],
-          lead: nf.lead[locale],
-          homeLink: nf.homeLink[locale],
-          backLink: nf.backLink[locale],
+          title: pg.notFound.title[locale],
+          errorCode: pg.notFound.errorCode[locale],
+          lead: pg.notFound.lead[locale],
+          homeLink: pg.notFound.homeLink[locale],
+          backLink: pg.notFound.backLink[locale],
         },
       },
     })
-    log(`page not found in ${locale}`)
+    log(`pages in ${locale}`)
   }
 
   const emails = await payload.findGlobal({ slug: 'emails', locale, ...own })
