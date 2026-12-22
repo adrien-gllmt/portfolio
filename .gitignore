@@ -13,5 +13,8 @@ dist-nginx/
 next-env.d.ts
 *.tsbuildinfo
 apps/cms/media/
+e2e/.server/
+e2e/results/
+e2e/report/
 *.sql
 *.dump

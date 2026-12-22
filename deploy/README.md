@@ -23,7 +23,9 @@ Each environment has its own database, uploads and settings: nothing done in one
 
 Pushing a version tag starts the deploy workflow (`.github/workflows/deploy.yml`) on GitHub: a
 candidate (`v1.2.0-rc.1`) goes to staging, a release (`v1.2.0`) to production. It turns down a tag
-that isn't a version or isn't on its release branch (`v1.2.x` on `release/1.2`), then:
+that isn't a version or isn't on its release branch (`v1.2.x` on `release/1.2`), and waits for the
+commit's checks ([handbook, On GitHub](../HANDBOOK.md#on-github)): unless they pass, nothing is
+deployed. Then:
 
 1. **It joins the server's VPN** as the environment's own member, then speaks to the environment's
    deploy gate over SSH.
@@ -39,6 +41,8 @@ that isn't a version or isn't on its release branch (`v1.2.x` on `release/1.2`),
 5. **It builds the site** from the CMS's content, read through the VPN, and **rolls it out**
    (`deploy.sh <environment> site`): the site runs twice (`web-blue`, `web-green`) and the copies
    are replaced one at a time, so it never goes down. Then the preview server.
+6. **It asks the site and the CMS for an answer**, at their real addresses: production's pages over
+   the internet, the rest through the VPN.
 
 Runs wait their turn, oldest first: one deploy at a time on the server, and no rebuild is dropped.
 
@@ -110,9 +114,9 @@ tags already say what's in staging and in production.
 
 Every merge below goes through a pull request.
 
-1. **`main` is ready**: what the release holds is merged, `npm run check` passes, and dev looks
-   right.
-2. **Cut the release branch and tag its first candidate.** Pushing the tag deploys it to staging:
+1. **`main` is ready**: what the release holds is merged, its checks passed, and dev looks right.
+2. **Cut the release branch and tag its first candidate.** Pushing the tag deploys it to staging,
+   right away, as the commit already passed its checks on `main`:
 
    ```sh
    git switch main && git pull --ff-only
@@ -123,7 +127,7 @@ Every merge below goes through a pull request.
 
 3. **Check staging**, as [After a deploy](#after-a-deploy) lists.
 4. **Something to fix?** Cut a `fix/` branch from the release branch, squash it back in, then tag
-   the next candidate:
+   the next candidate. Its deploy waits for the checks the merge started:
 
    ```sh
    git switch release/1.2 && git pull --ff-only
@@ -146,7 +150,7 @@ Every merge below goes through a pull request.
    the CMS image staging ran for that commit; the site and the preview server are built again, for
    production's addresses.
 6. **Check production**, then bring the release back into `main`: a pull request from
-   `release/1.2` into `main`, merged as a merge commit.
+   `release/1.2` into `main` (`chore: bring 1.2 back into main`), merged as a merge commit.
 
 **What production finds** goes on a `hotfix/` branch from the release branch, squashed back in, then
 out under the next version. After that, the release branch goes back into `main` again (step 6):
@@ -162,7 +166,7 @@ git push origin v1.2.1
 
 ### After a deploy
 
-- The workflow's summary says it succeeded.
+- The workflow's summary says it succeeded: the images started, and both addresses answer.
 - The site: Home, a project, the blog, a missing address (its 404 page), in both languages. On
   staging and dev, each page's source holds `noindex`.
 - Through the VPN: the CMS's admin (sign in, open a document and its Live Preview), and
@@ -199,19 +203,13 @@ Variables:
 | `SITE_URL` | `https://adrien-guillemot.fr` | `https://staging.portfolio.adrien-guillemot.fr` | required |
 | `CMS_PUBLIC_URL` | `https://cms.adrien-guillemot.fr` | `https://staging.cms.adrien-guillemot.fr` | required |
 | `PREVIEW_PUBLIC_URL` | `https://cms.adrien-guillemot.fr/preview/` | `https://staging.cms.adrien-guillemot.fr/preview/` | for Live Preview, with `PREVIEW_SECRET`: where the admin's pane opens the preview |
-| `VPN_ADDRESS` | `10.8.0.11` | `10.8.0.12` | required: the environment's member in the infra repository's `vpn.peers` |
-| `SSH_USER` | `portfolio-production` | `portfolio-staging` | required: the environment's account |
-| `VPN_ENDPOINT` | | | required: where the runner reaches the VPN, printed by the infra playbook |
-| `VPN_SERVER_KEY` | | | required: the VPN's public key, printed by the infra playbook |
-| `SSH_KNOWN_HOSTS` | | | required: the server's SSH key line, printed by the infra playbook, so nothing else can pass for the server |
-| `VPN_SERVER_ADDRESS` | | | the server inside the VPN; optional (`10.8.0.1`) |
 | `SMTP_HOST`, `SMTP_PORT` | | | e.g. `smtp.migadu.com`, `465`; without a host, mail is only logged |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | | | the address is required with `SMTP_HOST` |
 | `MAIL_DAILY_LIMIT` | | | e.g. `15`, per environment: together under the mail host's daily limit |
 | `REBUILD_DELAY` | | | seconds after the last publish, `60` if empty |
-| `FIRST_ADMIN_EMAIL` | | | the first account ([The first deploy](#3-the-first-deploy)) |
 
-Secrets:
+Secrets. A variable shows in the workflow's logs, which anyone can read in a public repository, so
+the way into the server and the admin's address are in here too:
 
 | Name | |
 | --- | --- |
@@ -220,9 +218,15 @@ Secrets:
 | `PREVIEW_SECRET` | 32 characters or more, for Live Preview |
 | `SMTP_USER`, `SMTP_PASS` | the sending mailbox |
 | `REBUILD_WEBHOOK_TOKEN` | lets the CMS ask for rebuilds: a fine-grained token on this repository only, with **Actions: read and write** only (Metadata: read comes with it). Empty: no rebuilds on publish |
-| `FIRST_ADMIN_PASSWORD` | the first account ([The first deploy](#3-the-first-deploy)) |
-| `VPN_KEY` | the private half of the environment's VPN key |
-| `SSH_KEY` | the private half of the environment's deploy key |
+| `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_PASSWORD` | the first account ([The first deploy](#3-the-first-deploy)) |
+| `VPN_KEY` | required: the private half of the environment's VPN key |
+| `VPN_ADDRESS` | required: the environment's member in the infra repository's `vpn.peers`, `10.8.0.11` for production, `10.8.0.12` for staging |
+| `VPN_ENDPOINT` | required: where the runner reaches the VPN, printed by the infra playbook |
+| `VPN_SERVER_KEY` | required: the VPN's public key, printed by the infra playbook |
+| `VPN_SERVER_ADDRESS` | the server inside the VPN; optional (`10.8.0.1`) |
+| `SSH_KEY` | required: the private half of the environment's deploy key |
+| `SSH_USER` | required: the environment's account, `portfolio-production` or `portfolio-staging` |
+| `SSH_KNOWN_HOSTS` | required: the server's SSH key line, printed by the infra playbook, so nothing else can pass for the server |
 
 A **required reviewer** on `production` makes each production deploy wait for approval; it
 holds the content rebuilds the CMS asks for too.
@@ -235,11 +239,19 @@ own. Note when it expires: rebuilds on publish stop with it.
 The images are private packages on GHCR; the workflow signs the server in for each deploy and
 out again.
 
-**Settings → General → Pull Requests**: allow merge commits and squash merging. `feature/`, `fix/`
-and `hotfix/` branches are squashed; a merge commit is only for a release branch going back into
-`main`. **Settings → Rules**: `main` and `release/*` take changes through pull requests only
-(creating a release branch is the one push), never a force push; `v*` tags are restricted to the
-repository's admins for creating, moving and deleting, since pushing one deploys it.
+**Settings → General → Pull Requests**: allow merge commits and squash merging, with **Pull request
+title and description** as the squashed commit's default message. `feature/`, `fix/` and `hotfix/`
+branches are squashed; a merge commit is only for a release branch going back into `main`.
+
+**Settings → Rules → Rulesets**, one for the branches and one for the tags:
+
+- **`main` and `release/*`** take changes through pull requests only, never a force push, and need
+  three checks to pass: **Code**, **Whole stack**, and **Title and description**. The list offers
+  them once they've run. Creating a release branch is the one push, so tick **Do not require status
+  checks on creation**.
+- **`v*` tags** are restricted to the repository's admins for creating, moving and deleting, since
+  pushing one deploys it.
+
 **Settings → Environments**: in each, limit **Deployment branches and tags** to `main`, where
 content rebuilds and Run workflow start, and to tags `v*`.
 
@@ -287,16 +299,22 @@ updates need nothing more: `.github/dependabot.yml` sets them up ([Updates](#upd
 ## Updates
 
 Once a week, Dependabot opens pull requests for new versions of the actions, the npm packages and
-the Docker images (`.github/dependabot.yml`), and the type checks run on each
-(`.github/workflows/checks.yml`). They are work like any other: merged into `main`, they reach dev,
-then the next release. The actions are pinned to commits: update them through Dependabot's pull
-requests rather than by hand.
+the Docker images (`.github/dependabot.yml`), and all the checks run on each, browser tests
+included. They are work like any other: merged into `main`, they reach dev, then the next release.
+The actions are pinned to commits: update them through Dependabot's pull requests rather than by
+hand. A few major versions are skipped, as something else decides when they can move: the file says
+what, for each.
+
+Known vulnerabilities in the packages are looked up every Monday
+(`.github/workflows/vulnerabilities.yml`): a serious one fails the run, and GitHub sends an email.
+In a public repository, GitHub stops the weekly runs after 60 days without a commit, and says so by
+email too.
 
 ## Rolling back
 
 Deploy the version before by hand: Actions → Deploy → Run workflow, environment `production`,
-version `v1.1.0`. Its CMS image is still in the registry, so only the site and its preview are built
-again.
+version `v1.1.0`. It doesn't wait for any check, and its CMS image is still in the registry, so only
+the site and its preview are built again.
 
 The CMS's migrations only go forward. If the version being left applied one (a new file in
 `apps/cms/src/migrations`), the older CMS may fail on the newer database, so put the database back

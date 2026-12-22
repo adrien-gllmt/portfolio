@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:preview": "astro dev --port 4322 --mode preview --ignore-lock",
-    "build": "astro check && astro build",
+    "build": "astro build",
     "build:preview": "astro build --mode preview",
     "start:preview": "node dist-preview/server/entry.mjs",
     "preview": "astro preview",
