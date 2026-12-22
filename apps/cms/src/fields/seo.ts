@@ -1,4 +1,3 @@
-import type { GroupField } from 'payload'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -6,8 +5,15 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
+import type { GroupField } from 'payload'
 
-export const seoFields = ({ inside, translated = true }: { inside?: string; translated?: boolean } = {}): GroupField => {
+export const seoFields = ({
+  inside,
+  translated = true,
+}: {
+  inside?: string
+  translated?: boolean
+} = {}): GroupField => {
   const at = inside ? `${inside}.meta` : 'meta'
   const overrides = { localized: translated }
   return {
@@ -28,7 +34,9 @@ export const seoFields = ({ inside, translated = true }: { inside?: string; tran
         name: 'noindex',
         type: 'checkbox',
         label: 'Hide from search engines',
-        admin: { description: 'The page stays on the site, but asks search engines not to list it and leaves the sitemap.' },
+        admin: {
+          description: 'The page stays on the site, but asks search engines not to list it and leaves the sitemap.',
+        },
       },
     ],
   }

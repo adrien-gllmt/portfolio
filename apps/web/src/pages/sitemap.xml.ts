@@ -4,15 +4,14 @@ import { getPosts } from '@/cms/posts';
 import { getProjects } from '@/cms/projects';
 import { seoOf } from '@/cms/seo';
 import { pathIn } from '@/cms/site';
-import { escapeMarkup } from '@/lib/escape';
 import { defaultLang, languages } from '@/i18n/languages';
+import { escapeMarkup } from '@/lib/escape';
 
 interface Entry {
   path: string;
   noindex: boolean;
   updatedAt?: string;
 }
-
 
 export const GET: APIRoute = async ({ site }) => {
   const [home, pages, projects, posts] = await Promise.all([
@@ -29,7 +28,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...posts.map((p) => ({ path: `blog/${p.slug}/`, noindex: p.seo.noindex, updatedAt: p.updatedAt })),
   ];
 
-  const url = (lang: (typeof languages)[number]['code'], path: string) => escapeMarkup(new URL(pathIn(lang, path), site).href);
+  const url = (lang: (typeof languages)[number]['code'], path: string) =>
+    escapeMarkup(new URL(pathIn(lang, path), site).href);
   const urls = entries
     .filter((e) => !e.noindex)
     .flatMap((e) =>
@@ -38,7 +38,9 @@ export const GET: APIRoute = async ({ site }) => {
           '  <url>',
           `    <loc>${url(code, e.path)}</loc>`,
           ...(e.updatedAt ? [`    <lastmod>${e.updatedAt}</lastmod>`] : []),
-          ...languages.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${url(l.code, e.path)}"/>`),
+          ...languages.map(
+            (l) => `    <xhtml:link rel="alternate" hreflang="${l.code}" href="${url(l.code, e.path)}"/>`,
+          ),
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${url(defaultLang, e.path)}"/>`,
           '  </url>',
         ].join('\n'),

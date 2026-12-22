@@ -29,7 +29,8 @@
     after(t, () => root.classList.remove(className));
   };
   // Only a known place earlier in history counts: an unknown one (index -1) is not going back
-  const back = (nav) => nav?.navigationType === 'traverse' && !!nav.from && nav.entry.index >= 0 && nav.entry.index < nav.from.index;
+  const back = (nav) =>
+    nav?.navigationType === 'traverse' && !!nav.from && nav.entry.index >= 0 && nav.entry.index < nav.from.index;
   const cardFor = (path) => {
     for (const card of document.querySelectorAll('[data-project-card]')) {
       const link = card.querySelector('a[href]');

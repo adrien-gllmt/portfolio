@@ -14,26 +14,27 @@ const inline = (item: RtNode[]) => item.filter((n) => n.type !== 'list');
 const startOf = (n: RtNode) => (typeof n.start === 'number' ? n.start : undefined);
 ---
 
-<Tag class:list={['ring-list', ordered ? 'numbered' : 'plain']} start={ordered && start !== undefined && start !== 1 ? start : undefined}>
-  {
-    items.map((item) => (
-      <li>
-        {!ordered && (
-          <span class="mark" aria-hidden="true">
-            <svg width="10" height="10" viewBox="0 0 10 10">
-              <circle cx="5" cy="5" r="3.5" />
-            </svg>
-          </span>
-        )}
-        <div class="body">
-          {typeof item === 'string' ? item : <Inline nodes={inline(item)} />}
-          {lists(item).map((l) => (
-            <Astro.self items={listItems(l)} ordered={l.listType === 'number'} start={startOf(l)} />
-          ))}
-        </div>
-      </li>
-    ))
-  }
+<Tag
+  class:list={['ring-list', ordered ? 'numbered' : 'plain']}
+  start={ordered && start !== undefined && start !== 1 ? start : undefined}
+>
+  {items.map((item) => (
+    <li>
+      {!ordered && (
+        <span class="mark" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10">
+            <circle cx="5" cy="5" r="3.5" />
+          </svg>
+        </span>
+      )}
+      <div class="body">
+        {typeof item === 'string' ? item : <Inline nodes={inline(item)} />}
+        {lists(item).map((l) => (
+          <Astro.self items={listItems(l)} ordered={l.listType === 'number'} start={startOf(l)} />
+        ))}
+      </div>
+    </li>
+  ))}
 </Tag>
 
 <style>

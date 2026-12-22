@@ -25,13 +25,33 @@ export const Home: GlobalConfig = {
           name: 'hero',
           label: 'Introduction',
           fields: [
-            { name: 'tagline', type: 'text', required: true, localized: true, admin: { placeholder: 'Front-end & full-stack developer' } },
+            {
+              name: 'tagline',
+              type: 'text',
+              required: true,
+              localized: true,
+              admin: { placeholder: 'Front-end & full-stack developer' },
+            },
             { name: 'intro', type: 'textarea', required: true, localized: true },
             {
               type: 'row',
               fields: [
-                { name: 'cvLabel', type: 'text', required: true, localized: true, label: 'CV button', admin: { placeholder: 'My CV' } },
-                { name: 'contactLabel', type: 'text', required: true, localized: true, label: 'Contact button', admin: { placeholder: 'Contact me' } },
+                {
+                  name: 'cvLabel',
+                  type: 'text',
+                  required: true,
+                  localized: true,
+                  label: 'CV button',
+                  admin: { placeholder: 'My CV' },
+                },
+                {
+                  name: 'contactLabel',
+                  type: 'text',
+                  required: true,
+                  localized: true,
+                  label: 'Contact button',
+                  admin: { placeholder: 'Contact me' },
+                },
               ],
             },
           ],
@@ -54,8 +74,19 @@ export const Home: GlobalConfig = {
           name: 'about',
           label: 'About',
           fields: [
-            { name: 'text', type: 'richText', required: true, localized: true, admin: { description: 'Shown from the tablet up, in two columns.' } },
-            { name: 'short', type: 'richText', localized: true, admin: { description: 'A shorter version for phones. Without it, phones show the full text.' } },
+            {
+              name: 'text',
+              type: 'richText',
+              required: true,
+              localized: true,
+              admin: { description: 'Shown from the tablet up, in two columns.' },
+            },
+            {
+              name: 'short',
+              type: 'richText',
+              localized: true,
+              admin: { description: 'A shorter version for phones. Without it, phones show the full text.' },
+            },
           ],
         },
         {
@@ -78,7 +109,10 @@ export const Home: GlobalConfig = {
                       name: 'shape',
                       type: 'select',
                       required: true,
-                      options: ['circle', 'square', 'triangle', 'diamond'].map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v })),
+                      options: ['circle', 'square', 'triangle', 'diamond'].map((v) => ({
+                        label: v[0].toUpperCase() + v.slice(1),
+                        value: v,
+                      })),
                     },
                   ],
                 },
@@ -90,7 +124,8 @@ export const Home: GlobalConfig = {
                   required: true,
                   admin: {
                     isSortable: true,
-                    description: 'Shown in this order. Drag to reorder, × to remove, + to add a technology that isn’t listed yet.',
+                    description:
+                      'Shown in this order. Drag to reorder, × to remove, + to add a technology that isn’t listed yet.',
                   },
                 },
               ],
@@ -101,8 +136,19 @@ export const Home: GlobalConfig = {
           name: 'contact',
           label: 'Contact',
           fields: [
-            { name: 'question', type: 'text', required: true, localized: true, admin: { placeholder: 'A project in mind? A job offer? Or just a question?' } },
-            { name: 'sub', type: 'text', localized: true, admin: { placeholder: 'Tell me about it. A few lines are enough.' } },
+            {
+              name: 'question',
+              type: 'text',
+              required: true,
+              localized: true,
+              admin: { placeholder: 'A project in mind? A job offer? Or just a question?' },
+            },
+            {
+              name: 'sub',
+              type: 'text',
+              localized: true,
+              admin: { placeholder: 'Tell me about it. A few lines are enough.' },
+            },
             {
               type: 'row',
               fields: [
@@ -120,7 +166,10 @@ export const Home: GlobalConfig = {
                   required: true,
                   localized: true,
                   label: 'Subject label',
-                  admin: { placeholder: 'Subject', description: 'An optional field; it becomes the subject of the email to you.' },
+                  admin: {
+                    placeholder: 'Subject',
+                    description: 'An optional field; it becomes the subject of the email to you.',
+                  },
                 },
                 { name: 'messageLabel', type: 'text', required: true, localized: true, label: 'Message label' },
                 { name: 'submitLabel', type: 'text', required: true, localized: true, label: 'Send button' },
@@ -129,8 +178,22 @@ export const Home: GlobalConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'sent', type: 'text', required: true, localized: true, label: 'Sent message', admin: { placeholder: 'Thanks! I’ll reply soon.' } },
-                { name: 'failed', type: 'text', required: true, localized: true, label: 'Error message', admin: { placeholder: 'It didn’t send. Try again in a moment.' } },
+                {
+                  name: 'sent',
+                  type: 'text',
+                  required: true,
+                  localized: true,
+                  label: 'Sent message',
+                  admin: { placeholder: 'Thanks! I’ll reply soon.' },
+                },
+                {
+                  name: 'failed',
+                  type: 'text',
+                  required: true,
+                  localized: true,
+                  label: 'Error message',
+                  admin: { placeholder: 'It didn’t send. Try again in a moment.' },
+                },
               ],
             },
           ],

@@ -1,4 +1,4 @@
-import { defaultLanguage, languages, type LanguageCode } from '@portfolio/shared/languages';
+import { defaultLanguage, type LanguageCode, languages } from '@portfolio/shared/languages';
 
 export { languages };
 export type Lang = LanguageCode;
@@ -9,7 +9,8 @@ export const langOf = (astro: { currentLocale?: string }): Lang =>
 
 export const regionOf = (lang: Lang) => languages.find((l) => l.code === lang)!.region;
 
-export const languageName = (code: Lang, inLang: Lang) => new Intl.DisplayNames([inLang], { type: 'language' }).of(code) ?? code;
+export const languageName = (code: Lang, inLang: Lang) =>
+  new Intl.DisplayNames([inLang], { type: 'language' }).of(code) ?? code;
 
 export const localeParam = (lang: Lang) => (lang === defaultLang ? undefined : lang);
 

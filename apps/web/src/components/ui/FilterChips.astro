@@ -8,44 +8,42 @@ const { groups } = Astro.props;
 ---
 
 <div class="filters">
-  {
-    groups.map((g) =>
-      g.any ? (
-        <div class="group" data-group={g.id}>
-          <label for={`filter-${g.id}`} class="label">
-            {g.label}
-          </label>
-          <span class="pick">
-            <select id={`filter-${g.id}`} data-select>
-              <option value="">{g.any}</option>
-              {g.chips.map((c) => (
-                <option value={c.id} lang={c.lang}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-            <Icon name="chevron-down" class="chevron" />
-          </span>
-        </div>
-      ) : (
-        <div role="group" aria-labelledby={`filter-${g.id}`} class="group" data-group={g.id}>
-          <span id={`filter-${g.id}`} class="label">
-            {g.label}
-          </span>
-          <div class="chips">
+  {groups.map((g) =>
+    g.any ? (
+      <div class="group" data-group={g.id}>
+        <label for={`filter-${g.id}`} class="label">
+          {g.label}
+        </label>
+        <span class="pick">
+          <select id={`filter-${g.id}`} data-select>
+            <option value="">{g.any}</option>
             {g.chips.map((c) => (
-              <button type="button" class="chip" data-chip={c.id} aria-pressed="false">
-                <span class="box">
-                  <Icon name="check" drop class="tick" />
-                  <span lang={c.lang}>{c.label}</span>
-                </span>
-              </button>
+              <option value={c.id} lang={c.lang}>
+                {c.label}
+              </option>
             ))}
-          </div>
+          </select>
+          <Icon name="chevron-down" class="chevron" />
+        </span>
+      </div>
+    ) : (
+      <div role="group" aria-labelledby={`filter-${g.id}`} class="group" data-group={g.id}>
+        <span id={`filter-${g.id}`} class="label">
+          {g.label}
+        </span>
+        <div class="chips">
+          {g.chips.map((c) => (
+            <button type="button" class="chip" data-chip={c.id} aria-pressed="false">
+              <span class="box">
+                <Icon name="check" drop class="tick" />
+                <span lang={c.lang}>{c.label}</span>
+              </span>
+            </button>
+          ))}
         </div>
-      ),
-    )
-  }
+      </div>
+    ),
+  )}
 </div>
 
 <style>

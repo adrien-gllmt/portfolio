@@ -21,7 +21,11 @@ export function Confirmation({ lang, paragraphs, copyLabel, subject, message, si
         </Text>
       ))}
       {signature && <Text style={{ ...text, fontWeight: 600 }}>{signature}</Text>}
-      {copyLabel && <Text style={{ ...text, fontSize: '14px', lineHeight: '20px', color: colors.muted, margin: '24px 0 8px' }}>{copyLabel}</Text>}
+      {copyLabel && (
+        <Text style={{ ...text, fontSize: '14px', lineHeight: '20px', color: colors.muted, margin: '24px 0 8px' }}>
+          {copyLabel}
+        </Text>
+      )}
       {subject && (
         <Text style={{ ...text, margin: '0 0 8px' }}>
           <Label lang={lang}>{subject.label}</Label>

@@ -1,9 +1,9 @@
-import { CMS_URL, PREVIEW, PREVIEW_SECRET } from 'astro:env/server';
 import { CMS_PUBLIC_URL } from 'astro:env/client';
-import type { ImageOutputFormat } from 'astro';
+import { CMS_URL, PREVIEW, PREVIEW_SECRET } from 'astro:env/server';
 import type { Media } from '@portfolio/cms/types';
 import { pictureWidths } from '@portfolio/shared/pictures';
-import { languages, type Lang } from '@/i18n/languages';
+import type { ImageOutputFormat } from 'astro';
+import { type Lang, languages } from '@/i18n/languages';
 
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 const shortLifetime = 2000;
@@ -24,7 +24,9 @@ export function get<T>(path: string, params: Record<string, string | number | bo
       })
         .catch((e) => {
           const why = e.name === 'TimeoutError' ? 'no answer within 30 s' : (e.cause?.code ?? e.message);
-          throw new Error(`The CMS doesn't answer at ${CMS_URL} (${why}). Start it with \`npm run dev:cms\`, or set CMS_URL.`);
+          throw new Error(
+            `The CMS doesn't answer at ${CMS_URL} (${why}). Start it with \`npm run dev:cms\`, or set CMS_URL.`,
+          );
         })
         .then(async (res) => {
           if (!res.ok) throw new Error(`The CMS answered ${res.status} for ${url.pathname}${url.search}`);
@@ -95,7 +97,15 @@ export function image(m: Media | number | null | undefined): Img | undefined {
   if (widths.length === 0 && !original) return undefined;
   const alt = m.decorative ? '' : (m.alt ?? '');
   const altLang = languages.find((l) => l.code === m.altLanguage)?.code;
-  return { widths, original, share: file(m.sizes?.share), width: m.width, height: m.height, alt, altLang: alt ? altLang : undefined };
+  return {
+    widths,
+    original,
+    share: file(m.sizes?.share),
+    width: m.width,
+    height: m.height,
+    alt,
+    altLang: alt ? altLang : undefined,
+  };
 }
 
 export function fileUrl(m: Media | number | null | undefined): string | undefined {

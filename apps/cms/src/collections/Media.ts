@@ -1,6 +1,6 @@
-import type { CollectionBeforeReadHook, CollectionConfig, ImageSize } from 'payload'
 import { defaultLanguage } from '@portfolio/shared/languages'
 import { pictureWidths, widestPicture } from '@portfolio/shared/pictures'
+import type { CollectionBeforeReadHook, CollectionConfig, ImageSize } from 'payload'
 
 import { anyone, signedIn } from '../access'
 import { notFoundUnlessRecorded } from '../uploads/notFoundUnlessRecorded'
@@ -49,7 +49,10 @@ export const Media: CollectionConfig = {
       type: 'checkbox',
       label: 'Decorative',
       defaultValue: false,
-      admin: { description: 'Adds nothing a reader would miss (an ornament, a texture): screen readers skip it, in every language.' },
+      admin: {
+        description:
+          'Adds nothing a reader would miss (an ornament, a texture): screen readers skip it, in every language.',
+      },
     },
     {
       name: 'alt',

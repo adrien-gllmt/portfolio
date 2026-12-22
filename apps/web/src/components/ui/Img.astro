@@ -16,7 +16,6 @@ interface Props {
 }
 const { image, sizes, alt, lang, eager = false, class: className, id } = Astro.props;
 const attrs = {
-  alt,
   lang,
   loading: eager ? 'eager' : 'lazy',
   decoding: 'async',
@@ -29,10 +28,16 @@ const fromCms = 'widths' in image;
 const files = fromCms ? await sources(image) : undefined;
 ---
 
-{
-  fromCms ? (
-    <img src={files!.src} srcset={files!.srcset} sizes={files!.srcset && shownSizes} width={image.width} height={image.height} {...attrs} />
-  ) : (
-    <Image src={image} widths={[...pictureWidths, widestPicture]} sizes={shownSizes} {...attrs} />
-  )
-}
+{fromCms ? (
+  <img
+    src={files!.src}
+    srcset={files!.srcset}
+    sizes={files!.srcset && shownSizes}
+    width={image.width}
+    height={image.height}
+    alt={alt}
+    {...attrs}
+  />
+) : (
+  <Image src={image} widths={[...pictureWidths, widestPicture]} sizes={shownSizes} alt={alt} {...attrs} />
+)}

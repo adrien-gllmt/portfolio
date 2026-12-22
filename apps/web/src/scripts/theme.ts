@@ -73,22 +73,26 @@ function spread(theme: Theme, from: Element) {
   const follow = (e: PointerEvent) => cursorAt(e.clientX, e.clientY);
   addEventListener('pointermove', follow, { passive: true });
 
-  t.ready.then(() => {
-    const of = (pseudo: string) => document.getAnimations().find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === pseudo);
-    const blob = of('::view-transition-new(root)');
-    // The old picture's long, still animation holds the transition open until the circle settles (global.css)
-    const hold = of('::view-transition-old(root)');
-    if (!blob || !hold) {
-      if (state.back) apply(previous, true);
-      return t.skipTransition();
-    }
-    state.blob = blob;
-    if (state.back) blob.reverse();
-    blob.addEventListener('finish', () => {
-      if (state.back) apply(previous, true);
-      hold.finish();
-    });
-  }, () => {});
+  t.ready.then(
+    () => {
+      const of = (pseudo: string) =>
+        document.getAnimations().find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === pseudo);
+      const blob = of('::view-transition-new(root)');
+      // The old picture's long, still animation holds the transition open until the circle settles (global.css)
+      const hold = of('::view-transition-old(root)');
+      if (!blob || !hold) {
+        if (state.back) apply(previous, true);
+        return t.skipTransition();
+      }
+      state.blob = blob;
+      if (state.back) blob.reverse();
+      blob.addEventListener('finish', () => {
+        if (state.back) apply(previous, true);
+        hold.finish();
+      });
+    },
+    () => {},
+  );
   const guard = setTimeout(() => {
     if (state.back) apply(previous, true);
     t.skipTransition();

@@ -20,34 +20,34 @@ const ACCENT = 1;
 const RING_DELAYS = [120, 0, 220, 60];
 ---
 
-<a href="#main" class="skip-link">{s.skip}</a>
+<a href="#main" class="skip-link">
+  {s.skip}
+</a>
 
 <header class="site-header" data-site-header>
   <div class="menu-rings" aria-hidden="true">
-    {
-      RINGS.map((r, i) => (
-        <svg viewBox="0 0 100 100" style={`--r: ${i}; --ring-delay: ${RING_DELAYS[i]}ms`}>
-          <circle class:list={{ accent: i === ACCENT }} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
-        </svg>
-      ))
-    }
+    {RINGS.map((r, i) => (
+      <svg viewBox="0 0 100 100" style={`--r: ${i}; --ring-delay: ${RING_DELAYS[i]}ms`}>
+        <circle class:list={{ accent: i === ACCENT }} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
+      </svg>
+    ))}
   </div>
 
   <Container class="bar">
-    <a href={pathIn(lang)} class="home" aria-label={s.homeLabel}><Logo /></a>
+    <a href={pathIn(lang)} class="home" aria-label={s.homeLabel}>
+      <Logo />
+    </a>
 
     <div class="desk">
       <nav aria-label={s.navMain}>
         <ul class="nav plain">
-          {
-            nav.map((item) => (
-              <li>
-                <a href={item.href} class="nav-link" aria-current={item.key === current ? 'page' : undefined}>
-                  <SteadyText text={item.label} alts={item.alts} bold />
-                </a>
-              </li>
-            ))
-          }
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} class="nav-link" aria-current={item.key === current ? 'page' : undefined}>
+                <SteadyText text={item.label} alts={item.alts} bold />
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
       <span class="divider" aria-hidden="true"></span>
@@ -68,15 +68,13 @@ const RING_DELAYS = [120, 0, 220, 60];
     <Container class="menu-in">
       <nav aria-label={s.navMain}>
         <ul class="menu-nav plain">
-          {
-            nav.map((item, i) => (
-              <li style={`--i: ${i}`}>
-                <a href={item.href} class="menu-link" aria-current={item.key === current ? 'page' : undefined}>
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
+          {nav.map((item, i) => (
+            <li style={`--i: ${i}`}>
+              <a href={item.href} class="menu-link" aria-current={item.key === current ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
       <div class="menu-tools">
@@ -309,10 +307,7 @@ const RING_DELAYS = [120, 0, 220, 60];
       position: absolute;
       right: var(--cross-x);
       top: var(--cross-y);
-      height: min(
-        calc(2 * (100% - var(--cross-y) - var(--rings-inset)) * var(--rings-scale)),
-        var(--rings-fit, 100%)
-      );
+      height: min(calc(2 * (100% - var(--cross-y) - var(--rings-inset)) * var(--rings-scale)), var(--rings-fit, 100%));
       width: auto;
       aspect-ratio: 1;
       translate: 50% -50%;

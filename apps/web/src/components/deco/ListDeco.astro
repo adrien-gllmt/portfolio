@@ -14,12 +14,32 @@ const { motif, edge, index, wide, narrow } = Astro.props;
 const LG = 0.45;
 const points = {
   right: {
-    lg: [[0, -400, 6], [3, -60, 4.5], [5, 8, 4.5], [1, 350, 6]],
-    compact: [[0, -422.5, 6], [4, -100, 4.5], [5, 8, 4.5], [1, 360, 6]],
+    lg: [
+      [0, -400, 6],
+      [3, -60, 4.5],
+      [5, 8, 4.5],
+      [1, 350, 6],
+    ],
+    compact: [
+      [0, -422.5, 6],
+      [4, -100, 4.5],
+      [5, 8, 4.5],
+      [1, 360, 6],
+    ],
   },
   left: {
-    lg: [[0, -400, 6], [2, 260, 4.5], [5, 8, 4.5], [1, 350, 6]],
-    compact: [[0, -422.5, 6], [2, 300, 4.5], [5, 8, 4.5], [1, 360, 6]],
+    lg: [
+      [0, -400, 6],
+      [2, 260, 4.5],
+      [5, 8, 4.5],
+      [1, 350, 6],
+    ],
+    compact: [
+      [0, -422.5, 6],
+      [2, 300, 4.5],
+      [5, 8, 4.5],
+      [1, 360, 6],
+    ],
   },
 } as Record<string, Record<string, [number, number, number][]>>;
 ---
@@ -32,14 +52,12 @@ const points = {
   data-narrow={narrow ?? ''}
   style={`--row-wide: ${wide ?? 1}; --row-narrow: ${narrow ?? 1}`}
 >
-  {
-    motif === 'orbit' && (
-      <>
-        <Orbit edge={edge} points={points[edge].lg} dot={+(1 / LG).toFixed(3)} class="orbit-lg" />
-        <Orbit edge={edge} points={points[edge].compact} dot={1.5} class="orbit-compact" />
-      </>
-    )
-  }
+  {motif === 'orbit' && (
+    <>
+      <Orbit edge={edge} points={points[edge].lg} dot={+(1 / LG).toFixed(3)} class="orbit-lg" />
+      <Orbit edge={edge} points={points[edge].compact} dot={1.5} class="orbit-compact" />
+    </>
+  )}
   {motif === 'dots' && <DotGrid orientation="tall" class="dots" />}
   {motif === 'rail' && <Rail class="rail" />}
 </li>

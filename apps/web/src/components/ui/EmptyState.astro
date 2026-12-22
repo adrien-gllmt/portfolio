@@ -11,7 +11,9 @@ const { heading, text, revolve = false, class: className, ...rest } = Astro.prop
 
 <div class:list={['empty-state', className]} {...rest}>
   <svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true" data-revolve={revolve ? 'off' : undefined}>
-    {[14, 22, 30, 38, 46].map((r, i) => <circle class:list={['ring', { accent: i === 2 }]} cx="50" cy="50" r={r} />)}
+    {[14, 22, 30, 38, 46].map((r, i) => (
+      <circle class:list={['ring', { accent: i === 2 }]} cx="50" cy="50" r={r} />
+    ))}
     <circle class="point" cx="82.5" cy="17.5" r="4.5" />
     {revolve && <circle class="point inner" cx="34.44" cy="65.56" r="3.5" />}
   </svg>

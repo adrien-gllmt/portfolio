@@ -1,4 +1,12 @@
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { languages } from '@portfolio/shared/languages'
+import {
+  documentPath,
+  type PageCollection,
+  pageCollections,
+  type RedirectCode,
+  redirectCodes,
+} from '@portfolio/shared/paths'
 import type {
   CollectionAfterChangeHook,
   CollectionBeforeChangeHook,
@@ -10,8 +18,6 @@ import type {
   TextFieldSingleValidation,
 } from 'payload'
 import { text } from 'payload/shared'
-import { languages } from '@portfolio/shared/languages'
-import { documentPath, pageCollections, redirectCodes, type PageCollection, type RedirectCode } from '@portfolio/shared/paths'
 
 import { anyone, signedIn } from './access'
 import { webAddress } from './fields/webAddress'
@@ -35,7 +41,9 @@ const oldAddress = onSite(/^\/[^\s?#"'\\$]*$/, '/projects/old-name/')
 const siteAddress = onSite(/^\/[^\s"'\\$]*$/, '/#contact')
 
 const destination: TextFieldSingleValidation = (value, options) =>
-  typeof value === 'string' && value.trim().startsWith('/') ? siteAddress(value.trim(), options) : webAddress(value, options)
+  typeof value === 'string' && value.trim().startsWith('/')
+    ? siteAddress(value.trim(), options)
+    : webAddress(value, options)
 
 // A whole address pasted in keeps its path
 const pathOnly: FieldHook = ({ value }) => {
@@ -54,7 +62,8 @@ const checked = (field: Field): Field => {
       validate: oldAddress,
       hooks: { beforeValidate: [pathOnly] },
       admin: {
-        description: 'The old address, from the site’s root: /projects/old-name/. Each language has its own: /en/projects/old-name/.',
+        description:
+          'The old address, from the site’s root: /projects/old-name/. Each language has its own: /en/projects/old-name/.',
       },
     }
   }
@@ -126,7 +135,9 @@ const dropRedirects: CollectionBeforeDeleteHook = async ({ collection, id, req }
   if (!isPage(collection.slug)) return
   await req.payload.delete({
     collection: 'redirects',
-    where: { and: [{ 'to.reference.relationTo': { equals: collection.slug } }, { 'to.reference.value': { equals: id } }] },
+    where: {
+      and: [{ 'to.reference.relationTo': { equals: collection.slug } }, { 'to.reference.value': { equals: id } }],
+    },
     overrideAccess: true,
     req,
   })
@@ -155,7 +166,8 @@ const addList = redirectsPlugin({
       group: 'Site',
       useAsTitle: 'from',
       defaultColumns: ['from', 'to.type', 'type', 'updatedAt'],
-      description: 'Old addresses and where they lead. Publishing a project or post under a new slug adds its old addresses here.',
+      description:
+        'Old addresses and where they lead. Publishing a project or post under a new slug adds its old addresses here.',
     },
     access: { read: anyone, create: signedIn, update: signedIn, delete: signedIn },
     fields: ({ defaultFields }) => defaultFields.map(checked),
@@ -166,6 +178,8 @@ export const redirects: Plugin = async (incoming) => {
   const config = await addList(incoming)
   return {
     ...config,
-    collections: config.collections?.map((c) => (c.slug === 'redirects' ? rebuildOnChange(c) : isPage(c.slug) ? followSlugs(c) : c)),
+    collections: config.collections?.map((c) =>
+      c.slug === 'redirects' ? rebuildOnChange(c) : isPage(c.slug) ? followSlugs(c) : c,
+    ),
   }
 }

@@ -1,8 +1,8 @@
 import type { Post as CmsPost, Topic } from '@portfolio/cms/types';
-import { all, expanded, image, type Img } from './client';
-import { seoOf, type Seo } from './seo';
+import { type Lang, languages } from '@/i18n/languages';
+import { all, expanded, type Img, image } from './client';
+import { type Seo, seoOf } from './seo';
 import { getUi } from './ui';
-import { languages, type Lang } from '@/i18n/languages';
 
 export interface Post {
   slug: string;
@@ -46,7 +46,11 @@ export async function getPostFilters(lang: Lang) {
   const usedTopics = new Set(posts.flatMap((p) => p.topics.map((t) => t.slug)));
   const usedLangs = new Set(posts.map((p) => p.language));
   return [
-    { id: 'topics', label: s.topics, chips: topics.filter((t) => usedTopics.has(t.slug)).map((t) => ({ id: t.slug, label: t.name })) },
+    {
+      id: 'topics',
+      label: s.topics,
+      chips: topics.filter((t) => usedTopics.has(t.slug)).map((t) => ({ id: t.slug, label: t.name })),
+    },
     {
       id: 'written',
       label: s.writtenIn,

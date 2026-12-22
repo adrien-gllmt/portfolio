@@ -1,14 +1,20 @@
 // @ts-check
-import { defineConfig, envField, passthroughImageService } from 'astro/config';
+
 import node from '@astrojs/node';
-import { loadEnv } from 'vite';
 import { defaultLanguage, languages } from '@portfolio/shared/languages';
+import { defineConfig, envField, passthroughImageService } from 'astro/config';
+import { loadEnv } from 'vite';
 import { fontsource } from './fonts.mjs';
 import { redirects } from './redirects.mjs';
 
 const modeAt = process.argv.indexOf('--mode');
 const mode = modeAt > -1 ? process.argv[modeAt + 1] : (process.env.NODE_ENV ?? 'production');
-const { CMS_URL = 'http://localhost:3000', CMS_PUBLIC_URL, SITE_URL = 'http://localhost:4321', PREVIEW: PREVIEW_ENV } = loadEnv(mode, process.cwd(), '');
+const {
+  CMS_URL = 'http://localhost:3000',
+  CMS_PUBLIC_URL,
+  SITE_URL = 'http://localhost:4321',
+  PREVIEW: PREVIEW_ENV,
+} = loadEnv(mode, process.cwd(), '');
 const PREVIEW = mode === 'preview' || PREVIEW_ENV === 'true';
 const cms = new URL(CMS_URL);
 const cmsPublic = new URL(CMS_PUBLIC_URL || CMS_URL).origin;
@@ -18,7 +24,9 @@ const sansFallbacks = ['ui-sans-serif', 'system-ui', 'sans-serif'];
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'ignore',
-  ...(PREVIEW ? { output: 'server', adapter: node({ mode: 'standalone' }), outDir: 'dist-preview', base: '/preview' } : {}),
+  ...(PREVIEW
+    ? { output: 'server', adapter: node({ mode: 'standalone' }), outDir: 'dist-preview', base: '/preview' }
+    : {}),
   // The preview renders on request without nginx: redirects are the published site's
   integrations: PREVIEW ? [] : [redirects({ cmsUrl: CMS_URL })],
   i18n: {
@@ -37,8 +45,22 @@ export default defineConfig({
   },
   // Italics are a second entry: every weight of an entry comes in each of its styles
   fonts: [
-    { provider: sans, name: 'Atkinson Hyperlegible Next', cssVariable: '--font-sans', weights: [400, 500, 600, 700], styles: ['normal'], fallbacks: sansFallbacks },
-    { provider: sans, name: 'Atkinson Hyperlegible Next', cssVariable: '--font-sans', weights: [400], styles: ['italic'], fallbacks: sansFallbacks },
+    {
+      provider: sans,
+      name: 'Atkinson Hyperlegible Next',
+      cssVariable: '--font-sans',
+      weights: [400, 500, 600, 700],
+      styles: ['normal'],
+      fallbacks: sansFallbacks,
+    },
+    {
+      provider: sans,
+      name: 'Atkinson Hyperlegible Next',
+      cssVariable: '--font-sans',
+      weights: [400],
+      styles: ['italic'],
+      fallbacks: sansFallbacks,
+    },
     {
       provider: fontsource('atkinson-hyperlegible-mono'),
       name: 'Atkinson Hyperlegible Mono',
@@ -52,7 +74,13 @@ export default defineConfig({
   // would send its policy as a header before the layout's inline scripts add their hashes.
   security: {
     csp: !PREVIEW && {
-      directives: ["default-src 'self'", `connect-src 'self' ${cmsPublic}`, `form-action 'self' ${cmsPublic}`, "object-src 'none'", "base-uri 'self'"],
+      directives: [
+        "default-src 'self'",
+        `connect-src 'self' ${cmsPublic}`,
+        `form-action 'self' ${cmsPublic}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+      ],
       styleDirective: {
         resources: [
           { resource: "'self'", kind: 'element' },
@@ -62,7 +90,9 @@ export default defineConfig({
     },
   },
   image: {
-    service: PREVIEW ? passthroughImageService() : { entrypoint: './src/lib/image-service.ts', config: { copy: [cms.origin] } },
+    service: PREVIEW
+      ? passthroughImageService()
+      : { entrypoint: './src/lib/image-service.ts', config: { copy: [cms.origin] } },
     remotePatterns: [{ protocol: cms.protocol.replace(':', ''), hostname: cms.hostname, port: cms.port || undefined }],
   },
   devToolbar: { enabled: false },

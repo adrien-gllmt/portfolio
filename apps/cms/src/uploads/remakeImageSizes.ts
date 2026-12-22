@@ -66,7 +66,9 @@ async function logStrayFiles(payload: Payload, dir: string) {
   }
   const stray = (await fs.readdir(dir)).filter((name) => !name.startsWith('.') && !named.has(name))
   if (stray.length > 0) {
-    payload.logger.warn(`image sizes: ${stray.length} files in ${dir} belong to no upload (delete them by hand):\n  ${stray.join('\n  ')}`)
+    payload.logger.warn(
+      `image sizes: ${stray.length} files in ${dir} belong to no upload (delete them by hand):\n  ${stray.join('\n  ')}`,
+    )
   }
 }
 

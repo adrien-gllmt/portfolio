@@ -23,7 +23,10 @@ const FORMATS: [number, string][] = [
 ];
 const html = (n: RtNode) => {
   const bits = typeof n.format === 'number' ? n.format : 0;
-  return FORMATS.reduce((out, [bit, tag]) => (bits & bit ? `<${tag}>${out}</${tag}>` : out), escapeMarkup(n.text ?? ''));
+  return FORMATS.reduce(
+    (out, [bit, tag]) => (bits & bit ? `<${tag}>${out}</${tag}>` : out),
+    escapeMarkup(n.text ?? ''),
+  );
 };
 const SECTIONS: Record<string, string> = { projects: 'projects', posts: 'blog' };
 const link = (n: RtNode) => {
@@ -39,19 +42,17 @@ const link = (n: RtNode) => {
 };
 ---
 
-{
-  nodes.map((n) => {
-    if (n.type === 'text') return <Fragment set:html={html(n)} />;
-    if (n.type === 'linebreak') return <br />;
-    if (n.type === 'link' || n.type === 'autolink') {
-      const href = link(n);
-      if (!href) return <Astro.self nodes={n.children ?? []} />;
-      return (
-        <a href={href}>
-          <Astro.self nodes={n.children ?? []} />
-        </a>
-      );
-    }
-    return n.children ? <Astro.self nodes={n.children} /> : null;
-  })
-}
+{nodes.map((n) => {
+  if (n.type === 'text') return <Fragment set:html={html(n)} />;
+  if (n.type === 'linebreak') return <br />;
+  if (n.type === 'link' || n.type === 'autolink') {
+    const href = link(n);
+    if (!href) return <Astro.self nodes={n.children ?? []} />;
+    return (
+      <a href={href}>
+        <Astro.self nodes={n.children ?? []} />
+      </a>
+    );
+  }
+  return n.children ? <Astro.self nodes={n.children} /> : null;
+})}

@@ -1,9 +1,9 @@
 import type { Project as CmsProject, Technology } from '@portfolio/cms/types';
-import { all, expanded, image, ownText, type Img } from './client';
-import { seoOf, type Seo } from './seo';
-import { getUi } from './ui';
 import type { Lang } from '@/i18n/languages';
 import { safeUrl } from '@/lib/url';
+import { all, expanded, type Img, image, ownText } from './client';
+import { type Seo, seoOf } from './seo';
+import { getUi } from './ui';
 
 export interface Tech {
   slug: string;

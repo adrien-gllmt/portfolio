@@ -38,34 +38,47 @@ const backScript = back && {
 
 <Band
   tone="raised"
-  class:list={['page-intro', { 'page-intro--fill': fill, 'page-intro--write-up': back, 'page-intro--cover': cover }, className]}
+  class:list={[
+    'page-intro',
+    { 'page-intro--fill': fill, 'page-intro--write-up': back, 'page-intro--cover': cover },
+    className,
+  ]}
 >
   {Astro.slots.has('deco') ? <slot name="deco" slot="deco" /> : <BigMark slot="deco" rings={!back} placement="intro" />}
-  {back && <ArrowLink href={back.href} direction="back">{back.label}</ArrowLink>}
-  {
-    backScript && (
-      <script
-        is:inline
-        data-label={backScript.label}
-        data-home={backScript.home}
-        data-home-label={backScript.homeLabel}
-        data-others={backScript.others}
-        set:html={inlineScript(Astro, backLinkScript)}
-      />
-    )
-  }
-  <h1 id={titleId} class="text-title" lang={lang}>{title}</h1>
-  <p class="lead text-lead" lang={lang}>{leadIn && <><strong class="lead-in">{leadIn}</strong> </>}{lead}</p>
+  {back && (
+    <ArrowLink href={back.href} direction="back">
+      {back.label}
+    </ArrowLink>
+  )}
+  {backScript && (
+    <script
+      is:inline
+      data-label={backScript.label}
+      data-home={backScript.home}
+      data-home-label={backScript.homeLabel}
+      data-others={backScript.others}
+      set:html={inlineScript(Astro, backLinkScript)}
+    />
+  )}
+  <h1 id={titleId} class="text-title" lang={lang}>
+    {title}
+  </h1>
+  <p class="lead text-lead" lang={lang}>
+    {leadIn && (
+      <>
+        <strong class="lead-in">{leadIn}</strong>{' '}
+      </>
+    )}
+    {lead}
+  </p>
   <slot />
   {actions && <div class="actions" set:html={actions} />}
 </Band>
-{
-  cover && (
-    <Container class="cover-wrap">
-      <Picture class="cover" image={cover.image} alt="" label={cover.label} sizes={shows.column} eager id={cover.id} />
-    </Container>
-  )
-}
+{cover && (
+  <Container class="cover-wrap">
+    <Picture class="cover" image={cover.image} alt="" label={cover.label} sizes={shows.column} eager id={cover.id} />
+  </Container>
+)}
 
 <style>
   .page-intro {
@@ -129,7 +142,12 @@ const backScript = back && {
 
   @media (--tablet) {
     .page-intro:not(.page-intro--write-up) {
-      min-height: max(24.875rem, calc(var(--header) + var(--intro) + var(--text-title) * 1.08 + 1.25rem + 2 * 1.9375rem + 4.75rem + var(--section)));
+      min-height: max(
+        24.875rem,
+        calc(
+          var(--header) + var(--intro) + var(--text-title) * 1.08 + 1.25rem + 2 * 1.9375rem + 4.75rem + var(--section)
+        )
+      );
     }
   }
   @media (--below-hero-beside) {

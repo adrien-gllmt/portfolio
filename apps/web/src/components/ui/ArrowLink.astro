@@ -11,7 +11,9 @@ const { href, direction = 'forward', class: className } = Astro.props;
 
 <a href={href} class:list={['arrow-link', `arrow-link--${direction}`, className]}>
   {direction === 'back' && <Icon name="arrow-left" class="arrow" />}
-  <span class="draw-line"><slot /></span>
+  <span class="draw-line">
+    <slot />
+  </span>
   {direction === 'forward' && <Icon name="arrow-right" class="arrow" />}
 </a>
 

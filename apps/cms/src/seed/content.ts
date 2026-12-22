@@ -96,7 +96,11 @@ const sample = (n: number, technologies: string[], ongoing = false): SampleProje
 })
 
 export const projects: SampleProject[] = [
-  { slug: 'heliotropic-tower', title: t('Heliotropic Tower', 'Heliotropic Tower'), technologies: ['jsts', 'react', 'go'] },
+  {
+    slug: 'heliotropic-tower',
+    title: t('Heliotropic Tower', 'Heliotropic Tower'),
+    technologies: ['jsts', 'react', 'go'],
+  },
   sample(2, ['php', 'symfony'], true),
   sample(3, ['csharp', 'dotnet']),
   sample(4, ['python', 'flask']),
@@ -113,9 +117,19 @@ export const projects: SampleProject[] = [
   sample(15, ['python', 'flask', 'jsts', 'vue']),
   sample(16, ['jsts']),
 ]
-export const projectSummary = t('[Une ligne sur ce que c’est et à qui il s’adresse]', '[One line on what it is and who it is for]')
+export const projectSummary = t(
+  '[Une ligne sur ce que c’est et à qui il s’adresse]',
+  '[One line on what it is and who it is for]',
+)
 
-export const experience: { start: string; end?: string; title: L; place: L; text: L; items: { text: L; technologies: string[] }[] }[] = [
+export const experience: {
+  start: string
+  end?: string
+  title: L
+  place: L
+  text: L
+  items: { text: L; technologies: string[] }[]
+}[] = [
   {
     start: '2025-02-01',
     title: t('Développeur', 'Developer'),
@@ -125,8 +139,14 @@ export const experience: { start: string; end?: string; title: L; place: L; text
       'In a six-person department, I look after our legacy tools and develop our new platform.',
     ),
     items: [
-      { text: t('Intégration de maquettes', 'Implementing mock-ups'), technologies: ['jsts', 'nextjs', 'claude-design'] },
-      { text: t('Développement d’applications', 'Developing applications'), technologies: ['kotlin', 'spring-boot', 'csharp'] },
+      {
+        text: t('Intégration de maquettes', 'Implementing mock-ups'),
+        technologies: ['jsts', 'nextjs', 'claude-design'],
+      },
+      {
+        text: t('Développement d’applications', 'Developing applications'),
+        technologies: ['kotlin', 'spring-boot', 'csharp'],
+      },
       { text: t('Maintenance d’outils', 'Maintaining tools'), technologies: ['vbnet', 'csharp', 'sql-server'] },
       { text: t('CI/CD', 'CI/CD'), technologies: ['gitlab', 'kubernetes', 'docker'] },
     ],
@@ -141,9 +161,21 @@ export const experience: { start: string; end?: string; title: L; place: L; text
       'As a developer in a five-person team, I had the chance to work on projects of all kinds and technologies.',
     ),
     items: [
-      { text: t('Conception, prototypage et intégration de maquettes', 'Designing, prototyping and implementing mock-ups'), technologies: ['jsts', 'react', 'dotnet', 'figma'] },
-      { text: t('Développement et déploiement d’API', 'Developing and deploying APIs'), technologies: ['python', 'jsts', 'adonis'] },
-      { text: t('Ajout et maintenance de fonctionnalités', 'Adding and maintaining features'), technologies: ['dotnet', 'jsts'] },
+      {
+        text: t(
+          'Conception, prototypage et intégration de maquettes',
+          'Designing, prototyping and implementing mock-ups',
+        ),
+        technologies: ['jsts', 'react', 'dotnet', 'figma'],
+      },
+      {
+        text: t('Développement et déploiement d’API', 'Developing and deploying APIs'),
+        technologies: ['python', 'jsts', 'adonis'],
+      },
+      {
+        text: t('Ajout et maintenance de fonctionnalités', 'Adding and maintaining features'),
+        technologies: ['dotnet', 'jsts'],
+      },
       { text: t('Dockerisation d’applications', 'Dockerizing applications'), technologies: ['python', 'jsts'] },
     ],
   },
@@ -164,21 +196,128 @@ export const experience: { start: string; end?: string; title: L; place: L; text
   },
 ]
 
-export const posts: { date: string; read: number; title: string; excerpt: string; topics: string[]; language: LanguageCode }[] = [
-  { date: '2026-11-04', read: 7, title: 'Focus rings that survive a redesign', excerpt: 'Keeping keyboard focus visible when a design system changes its colours, its radii and half its components.', topics: ['access', 'front'], language: 'en' },
-  { date: '2026-09-18', read: 9, title: 'Container queries, one year in', excerpt: 'Where they replaced media queries for good, where they didn’t, and the bug that cost me a day.', topics: ['front'], language: 'en' },
-  { date: '2026-06-02', read: 6, title: 'Un thème clair et un thème sombre qui se répondent', excerpt: 'Deux palettes construites à partir des mêmes rôles, pour que chaque couleur ait son double.', topics: ['design'], language: 'fr' },
-  { date: '2025-12-10', read: 11, title: 'The jobs that ran twice', excerpt: 'Making background jobs safe to retry. The three patterns I now reach for first, and the one I stopped using.', topics: ['back', 'tools'], language: 'en' },
-  { date: '2025-07-21', read: 5, title: 'A week with a screen reader', excerpt: 'Five days of doing everything with NVDA, and the fixes it pushed into my own sites.', topics: ['access'], language: 'en' },
-  { date: '2025-03-03', read: 4, title: 'Fifty lines to sort a thousand photos', excerpt: 'A small Node script that reads the date inside each file and puts a messy folder in order.', topics: ['tools'], language: 'en' },
-  { date: '2024-10-15', read: 8, title: 'Ce que les audits automatiques ne voient pas', excerpt: 'Un score de 100, et pourtant un formulaire impossible à remplir au clavier.', topics: ['front', 'access'], language: 'fr' },
-  { date: '2024-05-28', read: 10, title: 'Moving emails out of the request', excerpt: 'How we stopped sending emails during web requests, without losing a single one on the way.', topics: ['back'], language: 'en' },
-  { date: '2024-02-12', read: 6, title: 'OKLCH for readable colours', excerpt: 'Why I build palettes in OKLCH now, and how it keeps contrast predictable from one shade to the next.', topics: ['design', 'front'], language: 'en' },
-  { date: '2023-11-30', read: 5, title: 'My terminal, ten years later', excerpt: 'The few tools that stayed, the many that left, and the aliases I type a hundred times a day.', topics: ['tools'], language: 'en' },
-  { date: '2023-08-07', read: 7, title: 'Des migrations sans trembler', excerpt: 'Quelques règles pour modifier une base de données en production sans couper le service.', topics: ['back'], language: 'fr' },
-  { date: '2023-04-19', read: 6, title: 'What reduced motion should reduce, and what it should leave alone', excerpt: 'Turning every animation off is rarely the answer. What people who ask for less motion actually need.', topics: ['access', 'design'], language: 'en' },
-  { date: '2022-12-05', read: 5, title: 'Forms that forgive typos', excerpt: 'Small changes to inputs and error messages that make a checkout easier to finish.', topics: ['front'], language: 'en' },
-  { date: '2022-09-26', read: 8, title: 'Caching without lying to users', excerpt: 'What to cache, for how long, and how to tell people they’re looking at old data.', topics: ['back', 'tools'], language: 'en' },
+export const posts: {
+  date: string
+  read: number
+  title: string
+  excerpt: string
+  topics: string[]
+  language: LanguageCode
+}[] = [
+  {
+    date: '2026-11-04',
+    read: 7,
+    title: 'Focus rings that survive a redesign',
+    excerpt:
+      'Keeping keyboard focus visible when a design system changes its colours, its radii and half its components.',
+    topics: ['access', 'front'],
+    language: 'en',
+  },
+  {
+    date: '2026-09-18',
+    read: 9,
+    title: 'Container queries, one year in',
+    excerpt: 'Where they replaced media queries for good, where they didn’t, and the bug that cost me a day.',
+    topics: ['front'],
+    language: 'en',
+  },
+  {
+    date: '2026-06-02',
+    read: 6,
+    title: 'Un thème clair et un thème sombre qui se répondent',
+    excerpt: 'Deux palettes construites à partir des mêmes rôles, pour que chaque couleur ait son double.',
+    topics: ['design'],
+    language: 'fr',
+  },
+  {
+    date: '2025-12-10',
+    read: 11,
+    title: 'The jobs that ran twice',
+    excerpt:
+      'Making background jobs safe to retry. The three patterns I now reach for first, and the one I stopped using.',
+    topics: ['back', 'tools'],
+    language: 'en',
+  },
+  {
+    date: '2025-07-21',
+    read: 5,
+    title: 'A week with a screen reader',
+    excerpt: 'Five days of doing everything with NVDA, and the fixes it pushed into my own sites.',
+    topics: ['access'],
+    language: 'en',
+  },
+  {
+    date: '2025-03-03',
+    read: 4,
+    title: 'Fifty lines to sort a thousand photos',
+    excerpt: 'A small Node script that reads the date inside each file and puts a messy folder in order.',
+    topics: ['tools'],
+    language: 'en',
+  },
+  {
+    date: '2024-10-15',
+    read: 8,
+    title: 'Ce que les audits automatiques ne voient pas',
+    excerpt: 'Un score de 100, et pourtant un formulaire impossible à remplir au clavier.',
+    topics: ['front', 'access'],
+    language: 'fr',
+  },
+  {
+    date: '2024-05-28',
+    read: 10,
+    title: 'Moving emails out of the request',
+    excerpt: 'How we stopped sending emails during web requests, without losing a single one on the way.',
+    topics: ['back'],
+    language: 'en',
+  },
+  {
+    date: '2024-02-12',
+    read: 6,
+    title: 'OKLCH for readable colours',
+    excerpt: 'Why I build palettes in OKLCH now, and how it keeps contrast predictable from one shade to the next.',
+    topics: ['design', 'front'],
+    language: 'en',
+  },
+  {
+    date: '2023-11-30',
+    read: 5,
+    title: 'My terminal, ten years later',
+    excerpt: 'The few tools that stayed, the many that left, and the aliases I type a hundred times a day.',
+    topics: ['tools'],
+    language: 'en',
+  },
+  {
+    date: '2023-08-07',
+    read: 7,
+    title: 'Des migrations sans trembler',
+    excerpt: 'Quelques règles pour modifier une base de données en production sans couper le service.',
+    topics: ['back'],
+    language: 'fr',
+  },
+  {
+    date: '2023-04-19',
+    read: 6,
+    title: 'What reduced motion should reduce, and what it should leave alone',
+    excerpt: 'Turning every animation off is rarely the answer. What people who ask for less motion actually need.',
+    topics: ['access', 'design'],
+    language: 'en',
+  },
+  {
+    date: '2022-12-05',
+    read: 5,
+    title: 'Forms that forgive typos',
+    excerpt: 'Small changes to inputs and error messages that make a checkout easier to finish.',
+    topics: ['front'],
+    language: 'en',
+  },
+  {
+    date: '2022-09-26',
+    read: 8,
+    title: 'Caching without lying to users',
+    excerpt: 'What to cache, for how long, and how to tell people they’re looking at old data.',
+    topics: ['back', 'tools'],
+    language: 'en',
+  },
 ]
 
 export const site = {
@@ -190,7 +329,6 @@ export const site = {
     'Portfolio of Adrien Guillemot, web and software developer who cares about accessibility.',
   ),
 }
-
 
 export const home = {
   hero: {
@@ -213,39 +351,76 @@ export const home = {
   about: {
     text: {
       fr: doc(
-        p('Développeur polyvalent diplômé d’un BUT MMI, j’ai bénéficié d’une formation mêlant développement, design, communication et marketing. C’est au cours de mes études que je me découvre une volonté de livrer des interfaces soignées et accessibles.'),
-        p('Ma première expérience professionnelle m’a appris à faire des compromis entre exigence et délai, ce qui a largement contribué à former ma vision du métier.'),
-        p('Je suis désormais à un poste qui me permet de continuer à apprendre et surtout de m’épanouir au sein d’une équipe très humaine. Plus encore, je fais ce qui me motive : un travail qui a du sens et des conséquences. C’est peut-être pour moi l’un des critères essentiels pour être heureux.'),
-        p('Aujourd’hui les pratiques ont évolué et je m’aide quotidiennement de Claude. Cela permet notamment de renforcer les quelques lacunes que je peux avoir afin de fournir un travail au plus proche de mes attentes.'),
+        p(
+          'Développeur polyvalent diplômé d’un BUT MMI, j’ai bénéficié d’une formation mêlant développement, design, communication et marketing. C’est au cours de mes études que je me découvre une volonté de livrer des interfaces soignées et accessibles.',
+        ),
+        p(
+          'Ma première expérience professionnelle m’a appris à faire des compromis entre exigence et délai, ce qui a largement contribué à former ma vision du métier.',
+        ),
+        p(
+          'Je suis désormais à un poste qui me permet de continuer à apprendre et surtout de m’épanouir au sein d’une équipe très humaine. Plus encore, je fais ce qui me motive : un travail qui a du sens et des conséquences. C’est peut-être pour moi l’un des critères essentiels pour être heureux.',
+        ),
+        p(
+          'Aujourd’hui les pratiques ont évolué et je m’aide quotidiennement de Claude. Cela permet notamment de renforcer les quelques lacunes que je peux avoir afin de fournir un travail au plus proche de mes attentes.',
+        ),
         p('Si le métier a changé depuis que j’ai commencé, ma vision, elle, est la même.'),
         p('La productivité ne se fait pas au détriment de la qualité.'),
       ),
       en: doc(
-        p('A versatile developer with a BUT MMI degree, I trained in a mix of development, design, communication and marketing. It was during my studies that I found my drive to deliver careful, accessible interfaces.'),
-        p('My first job taught me to balance high standards against deadlines, which did much to shape how I see the work.'),
-        p('I’m now in a role that lets me keep learning and, above all, thrive in a very human team. More than that, I do what drives me: work that has meaning and consequences. To me, that may be one of the keys to being happy.'),
-        p('Practices have changed since, and I now use Claude every day. Among other things, it helps me make up for the few gaps I may have, so my work comes as close as possible to what I expect of it.'),
+        p(
+          'A versatile developer with a BUT MMI degree, I trained in a mix of development, design, communication and marketing. It was during my studies that I found my drive to deliver careful, accessible interfaces.',
+        ),
+        p(
+          'My first job taught me to balance high standards against deadlines, which did much to shape how I see the work.',
+        ),
+        p(
+          'I’m now in a role that lets me keep learning and, above all, thrive in a very human team. More than that, I do what drives me: work that has meaning and consequences. To me, that may be one of the keys to being happy.',
+        ),
+        p(
+          'Practices have changed since, and I now use Claude every day. Among other things, it helps me make up for the few gaps I may have, so my work comes as close as possible to what I expect of it.',
+        ),
         p('The job may have changed since I started, but my view of it hasn’t.'),
         p('Productivity doesn’t come at the expense of quality.'),
       ),
     },
   },
   skills: [
-    { name: t('Langages', 'Languages'), shape: 'circle' as const, technologies: ['html-css', 'jsts', 'python', 'php', 'go', 'csharp', 'kotlin'] },
-    { name: t('Frameworks', 'Frameworks'), shape: 'square' as const, technologies: ['react', 'vue', 'symfony', 'spring-boot', 'claude'] },
+    {
+      name: t('Langages', 'Languages'),
+      shape: 'circle' as const,
+      technologies: ['html-css', 'jsts', 'python', 'php', 'go', 'csharp', 'kotlin'],
+    },
+    {
+      name: t('Frameworks', 'Frameworks'),
+      shape: 'square' as const,
+      technologies: ['react', 'vue', 'symfony', 'spring-boot', 'claude'],
+    },
     { name: t('Outils', 'Tools'), shape: 'triangle' as const, technologies: ['git', 'docker', 'mysql', 'debian'] },
-    { name: t('Design', 'Design'), shape: 'diamond' as const, technologies: ['figma', 'photoshop', 'illustrator', 'premiere-pro', 'blender'] },
+    {
+      name: t('Design', 'Design'),
+      shape: 'diamond' as const,
+      technologies: ['figma', 'photoshop', 'illustrator', 'premiere-pro', 'blender'],
+    },
   ],
   contact: {
-    question: t('Un projet en tête ? Une offre d’emploi ? Ou simplement une question ?', 'A project in mind? A job offer? Or just a question?'),
-    sub: t('Contactez-moi, je vous réponds au plus vite.', 'Tell me about it, and I’ll get back to you as soon as possible.'),
+    question: t(
+      'Un projet en tête ? Une offre d’emploi ? Ou simplement une question ?',
+      'A project in mind? A job offer? Or just a question?',
+    ),
+    sub: t(
+      'Contactez-moi, je vous réponds au plus vite.',
+      'Tell me about it, and I’ll get back to you as soon as possible.',
+    ),
     nameLabel: t('Nom', 'Name'),
     emailLabel: t('E-mail', 'Email'),
     emailHint: t('Utilisé uniquement pour vous répondre.', 'Only used to reply to you.'),
     subjectLabel: t('Objet', 'Subject'),
     messageLabel: t('Message', 'Message'),
     submitLabel: t('Envoyer le message', 'Send message'),
-    sent: t('Message envoyé, merci ! Je reviens vers vous très vite.', 'Message sent, thank you! I’ll get back to you soon.'),
+    sent: t(
+      'Message envoyé, merci ! Je reviens vers vous très vite.',
+      'Message sent, thank you! I’ll get back to you soon.',
+    ),
     failed: t('Une erreur est survenue. Réessayez dans un instant.', 'An error occurred. Try again in a moment.'),
   },
 }
@@ -260,7 +435,10 @@ export const pages = {
   },
   blog: {
     title: t('Blog', 'Blog'),
-    lead: t('Ce que j’apprends, ou tout simplement ce que je souhaite partager.', 'What I learn, or simply what I want to share.'),
+    lead: t(
+      'Ce que j’apprends, ou tout simplement ce que je souhaite partager.',
+      'What I learn, or simply what I want to share.',
+    ),
   },
   project: { moreProjects: t('Autres projets', 'More projects') },
   post: { morePosts: t('Autres articles', 'More posts') },
@@ -280,8 +458,14 @@ export const emails = {
   notification: {
     senderName: t('Portfolio - Contact Form', 'Portfolio - Contact Form'),
     subject: t('Nouveau message de {name}', 'New message from {name}'),
-    intro: t('Nouveau message de {name}, envoyé depuis le formulaire de contact.', 'New message from {name}, sent through the contact form.'),
-    replyHint: t('Répondez à cet e-mail pour écrire directement à {name}.', 'Reply to this email to write to {name} directly.'),
+    intro: t(
+      'Nouveau message de {name}, envoyé depuis le formulaire de contact.',
+      'New message from {name}, sent through the contact form.',
+    ),
+    replyHint: t(
+      'Répondez à cet e-mail pour écrire directement à {name}.',
+      'Reply to this email to write to {name} directly.',
+    ),
   },
   confirmation: {
     senderName: t('Adrien Guillemot (réponse automatique)', 'Adrien Guillemot (automatic reply)'),

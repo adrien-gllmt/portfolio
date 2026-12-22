@@ -2,7 +2,8 @@
 import NotFound from '@/components/layout/NotFound.astro';
 import { defaultLang, languages } from '@/i18n/languages';
 
-export const getStaticPaths = () => languages.filter((l) => l.code !== defaultLang).map((l) => ({ params: { locale: l.code } }));
+export const getStaticPaths = () =>
+  languages.filter((l) => l.code !== defaultLang).map((l) => ({ params: { locale: l.code } }));
 ---
 
 <NotFound />

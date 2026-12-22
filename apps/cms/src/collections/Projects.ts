@@ -68,7 +68,10 @@ export const Projects: CollectionConfig = {
               type: 'relationship',
               relationTo: 'technologies',
               hasMany: true,
-              admin: { isSortable: true, description: 'The stack, in this order. Languages and frameworks also make the project filterable.' },
+              admin: {
+                isSortable: true,
+                description: 'The stack, in this order. Languages and frameworks also make the project filterable.',
+              },
             },
             {
               type: 'row',

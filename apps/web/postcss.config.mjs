@@ -2,8 +2,5 @@ import globalData from '@csstools/postcss-global-data';
 import customMedia from 'postcss-custom-media';
 
 export default {
-  plugins: [
-    globalData({ files: ['src/styles/breakpoints.css'] }),
-    customMedia(),
-  ],
+  plugins: [globalData({ files: ['src/styles/breakpoints.css'] }), customMedia()],
 };

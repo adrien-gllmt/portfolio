@@ -12,7 +12,9 @@ const H = `h${level}` as 'h2' | 'h3';
 ---
 
 <div class="section-head">
-  <H id={id} class="text-heading">{title}</H>
+  <H id={id} class="text-heading">
+    {title}
+  </H>
   {more && <ArrowLink href={more.href}>{more.label}</ArrowLink>}
 </div>
 

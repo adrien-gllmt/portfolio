@@ -30,7 +30,14 @@ export const Emails: GlobalConfig = {
           admin: { description: `Used when the sender leaves the form’s subject empty. ${hint}` },
         },
         { name: 'intro', type: 'text', required: true, localized: true, admin: { description: hint } },
-        { name: 'replyHint', label: 'Reply hint', type: 'text', required: true, localized: true, admin: { description: hint } },
+        {
+          name: 'replyHint',
+          label: 'Reply hint',
+          type: 'text',
+          required: true,
+          localized: true,
+          admin: { description: hint },
+        },
       ],
     },
     {
@@ -53,10 +60,18 @@ export const Emails: GlobalConfig = {
           label: 'Sender name',
           type: 'text',
           localized: true,
-          admin: { description: 'The name it comes from: say it is automatic. Empty: MAIL_FROM_NAME from the server’s settings.' },
+          admin: {
+            description:
+              'The name it comes from: say it is automatic. Empty: MAIL_FROM_NAME from the server’s settings.',
+          },
         },
         { name: 'subject', type: 'text', localized: true },
-        { name: 'body', type: 'textarea', localized: true, admin: { description: `Paragraphs separated by an empty line. ${hint}` } },
+        {
+          name: 'body',
+          type: 'textarea',
+          localized: true,
+          admin: { description: `Paragraphs separated by an empty line. ${hint}` },
+        },
         { name: 'copyLabel', label: 'Above the copy of their message', type: 'text', localized: true },
         { name: 'signature', type: 'text', localized: true },
       ],

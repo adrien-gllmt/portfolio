@@ -1,8 +1,7 @@
+import { defaultLanguage, languages } from '@portfolio/shared/languages'
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
-
 import { publishedOrSignedIn, signedIn } from '../access'
 import { writeUpEditor } from '../fields/richText'
-import { defaultLanguage, languages } from '@portfolio/shared/languages'
 import { seoFields } from '../fields/seo'
 import { slugField } from '../fields/slug'
 
@@ -59,7 +58,8 @@ export const Posts: CollectionConfig = {
       type: 'date',
       required: true,
       // Today in Paris, at noon UTC as the date picker stores a day: the same date in every time zone
-      defaultValue: () => `${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date())}T12:00:00.000Z`,
+      defaultValue: () =>
+        `${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date())}T12:00:00.000Z`,
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } },
     },
     { name: 'topics', type: 'relationship', relationTo: 'topics', hasMany: true, admin: { position: 'sidebar' } },

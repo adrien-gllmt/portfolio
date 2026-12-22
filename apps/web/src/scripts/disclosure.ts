@@ -29,14 +29,18 @@ document.addEventListener('click', (e) => {
   if (!root) closeAll();
 });
 
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  const open = [...roots()].find((r) => parts(r).button.getAttribute('aria-expanded') === 'true');
-  if (!open) return;
-  setOpen(open, false);
-  parts(open).button.focus();
-  e.stopPropagation(); // the phone menu listens too: close only the popover
-}, { capture: true });
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key !== 'Escape') return;
+    const open = [...roots()].find((r) => parts(r).button.getAttribute('aria-expanded') === 'true');
+    if (!open) return;
+    setOpen(open, false);
+    parts(open).button.focus();
+    e.stopPropagation(); // the phone menu listens too: close only the popover
+  },
+  { capture: true },
+);
 
 document.addEventListener('focusin', (e) => {
   const root = (e.target as Element).closest<HTMLElement>('[data-disclosure]');

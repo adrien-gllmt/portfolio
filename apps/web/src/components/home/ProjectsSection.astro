@@ -14,20 +14,22 @@ const [projects, home, s] = await Promise.all([getProjects(lang), getHome(lang),
 ---
 
 <Band as="section" labelledby="projects-title">
-  <SectionHead id="projects-title" title={home.headings.projects} more={projects.length ? { label: s.allProjects, href: pathIn(lang, 'projects/') } : undefined} />
-  {
-    projects.length ? (
-      <ul class="cards plain">
-        {projects.slice(0, 2).map((p) => (
-          <li>
-            <ProjectCard project={p} />
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <EmptyState heading={s.projectsSoon} text={s.projectsSoonText} revolve />
-    )
-  }
+  <SectionHead
+    id="projects-title"
+    title={home.headings.projects}
+    more={projects.length ? { label: s.allProjects, href: pathIn(lang, 'projects/') } : undefined}
+  />
+  {projects.length ? (
+    <ul class="cards plain">
+      {projects.slice(0, 2).map((p) => (
+        <li>
+          <ProjectCard project={p} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <EmptyState heading={s.projectsSoon} text={s.projectsSoonText} revolve />
+  )}
 </Band>
 
 <style>

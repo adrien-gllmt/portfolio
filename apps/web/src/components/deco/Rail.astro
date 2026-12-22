@@ -12,7 +12,9 @@ const { class: className } = Astro.props;
   <line x1="12" y1="16%" x2="12" y2="84%" />
   <line class="tail" x1="12" y1="84%" x2="12" y2="100%" />
   <g class="points">
-    {['30%', '50%', '70%'].map((y, i) => <circle class="node" cx="12" cy={y} r="7" style={`--i: ${i}`} />)}
+    {['30%', '50%', '70%'].map((y, i) => (
+      <circle class="node" cx="12" cy={y} r="7" style={`--i: ${i}`} />
+    ))}
   </g>
 </svg>
 

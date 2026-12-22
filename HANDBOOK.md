@@ -61,7 +61,8 @@ From the root:
 | `npm run dev:web` | runs the site at http://localhost:4321, reloading on save |
 | `npm run dev:cms` | runs the CMS, with the admin at http://localhost:3000/admin |
 | `npm run dev:preview` | runs the preview server at http://localhost:4322/preview/ (for Live Preview) |
-| `npm run check` | type-checks everything: `astro check` for the site, `tsc --noEmit` for the CMS and the shared package |
+| `npm run check` | lints everything, checks its formatting and its types (`astro check` for the site, `tsc --noEmit` for the CMS and the shared package) |
+| `npm run format` | formats everything, and fixes what the linter can fix by itself |
 | `npm run build:web` | type-checks, then builds the site into `apps/web/dist/` (the CMS has to be running) |
 | `npm run build:cms` | builds the CMS (`next build`) |
 
@@ -74,6 +75,10 @@ The CMS has a few more of its own. Run them as `npm run <script> -w @portfolio/c
 | `generate:types` | rewrites `src/payload-types.ts` from the schema; the site builds against it |
 | `generate:importmap` | rewrites the admin's import map, after adding a custom admin component |
 | `remake-image-sizes` | makes every picture's sizes again, in one go. Rarely needed: the CMS does it by itself as it starts when the list of sizes changed ([more](#picture-sizes)) |
+
+**Formatting and lint** come from Biome (`biome.jsonc`), except for the layout of the `.astro` files,
+which Prettier takes care of: Biome lints them fine, but still loses the indentation in places. Each
+rule that's off says why, next to it. The CMS keeps Payload's own style, without semicolons.
 
 ## Where things live
 
@@ -539,4 +544,4 @@ The moving parts:
 
 - Deploying dev from the workflow
   ([deploy/README.md, Not ready yet](deploy/README.md#not-ready-yet)).
-- Tooling beyond the type checks: formatting, linting and tests.
+- Tests.

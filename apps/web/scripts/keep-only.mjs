@@ -2,7 +2,12 @@ import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:f
 import { join } from 'node:path';
 
 const [list, root] = process.argv.slice(2);
-const keep = new Set(readFileSync(list, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean));
+const keep = new Set(
+  readFileSync(list, 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean),
+);
 let removed = 0;
 
 function visit(pkg) {

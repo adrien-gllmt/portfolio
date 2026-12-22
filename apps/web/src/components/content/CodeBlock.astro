@@ -18,9 +18,19 @@ const s = await getUi(langOf(Astro));
   <figcaption>
     <span>{file}</span>
     <button type="button" class="copy" data-copy>
-      <span class="idle"><Icon name="copy" />{s.copy}<span class="sr-only"> {s.copyCode}</span></span>
-      <span class="done"><Icon name="check" drop />{s.copied}</span>
-      <span class="failed"><Icon name="field-error" />{s.copyFailed}</span>
+      <span class="idle">
+        <Icon name="copy" />
+        {s.copy}
+        <span class="sr-only"> {s.copyCode}</span>
+      </span>
+      <span class="done">
+        <Icon name="check" drop />
+        {s.copied}
+      </span>
+      <span class="failed">
+        <Icon name="field-error" />
+        {s.copyFailed}
+      </span>
     </button>
   </figcaption>
   <pre tabindex="0" role="group" aria-label={file || language}><code>{
@@ -36,9 +46,7 @@ const s = await getUi(langOf(Astro));
     const code = block.querySelector('code')!;
     let timer: number | undefined;
     button.addEventListener('click', async () => {
-      const text = [...code.querySelectorAll<HTMLElement>('.ln')]
-        .map((l) => l.textContent)
-        .join('\n');
+      const text = [...code.querySelectorAll<HTMLElement>('.ln')].map((l) => l.textContent).join('\n');
       let state = 'done';
       try {
         await navigator.clipboard.writeText(text);

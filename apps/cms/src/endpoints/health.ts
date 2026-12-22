@@ -1,4 +1,4 @@
-import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
+import { type PostgresAdapter, sql } from '@payloadcms/db-postgres'
 import type { Endpoint } from 'payload'
 
 const headers = { 'Cache-Control': 'no-store' }

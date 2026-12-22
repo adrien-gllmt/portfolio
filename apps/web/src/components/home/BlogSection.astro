@@ -12,18 +12,16 @@ const lang = langOf(Astro);
 const [posts, home, s] = await Promise.all([getPosts(lang), getHome(lang), getUi(lang)]);
 ---
 
-{
-  posts.length > 0 && (
-    <Band as="section" tone="raised" labelledby="blog-title">
-      <SectionHead id="blog-title" title={home.headings.blog} more={{ label: s.allPosts, href: pathIn(lang, 'blog/') }} />
-      <ol class="rows plain">
-        {posts.slice(0, 3).map((p) => (
-          <PostRow post={p} />
-        ))}
-      </ol>
-    </Band>
-  )
-}
+{posts.length > 0 && (
+  <Band as="section" tone="raised" labelledby="blog-title">
+    <SectionHead id="blog-title" title={home.headings.blog} more={{ label: s.allPosts, href: pathIn(lang, 'blog/') }} />
+    <ol class="rows plain">
+      {posts.slice(0, 3).map((p) => (
+        <PostRow post={p} />
+      ))}
+    </ol>
+  </Band>
+)}
 
 <style>
   .rows {

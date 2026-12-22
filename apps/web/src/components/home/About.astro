@@ -13,10 +13,18 @@ const short = nodesOf(home.about.short);
 ---
 
 <Band as="section" id="about" tone="raised" labelledby="about-title" class="about">
-  <Fragment slot="deco"><HomeOrbit section="about" /></Fragment>
+  <Fragment slot="deco">
+    <HomeOrbit section="about" />
+  </Fragment>
   <SectionHead id="about-title" title={home.headings.about} />
-  <div class:list={['cols', { long: short.length > 0 }]}><RichText nodes={text} /></div>
-  {short.length > 0 && <div class="col short"><RichText nodes={short} /></div>}
+  <div class:list={['cols', { long: short.length > 0 }]}>
+    <RichText nodes={text} />
+  </div>
+  {short.length > 0 && (
+    <div class="col short">
+      <RichText nodes={short} />
+    </div>
+  )}
 </Band>
 
 <style>

@@ -27,8 +27,8 @@ function normalized(path) {
 const matchable = (/** @type {string} */ path) => /^\/[^\s"'\\$?#]*$/.test(path) && !/(^|\/)\.\.?(\/|$)/.test(path);
 
 const languageOf = (/** @type {string} */ path) =>
-  languages.find(({ code }) => code !== defaultLanguage && (path === `/${code}` || path.startsWith(`/${code}/`)))?.code ??
-  defaultLanguage;
+  languages.find(({ code }) => code !== defaultLanguage && (path === `/${code}` || path.startsWith(`/${code}/`)))
+    ?.code ?? defaultLanguage;
 
 /** @param {string} dist */
 function builtIn(dist) {
@@ -68,7 +68,8 @@ function targetOf(to, lang, built, site) {
   if (!address) return { skip: 'it leads nowhere' };
   if (!address.startsWith('/')) {
     const url = URL.canParse(address) ? new URL(address) : null;
-    if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:')) return { skip: `${address} isn't a web address` };
+    if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:'))
+      return { skip: `${address} isn't a web address` };
     if (!site || url.origin !== new URL(site).origin) return { location: url.href };
     address = url.pathname + url.search + url.hash;
   }
@@ -118,7 +119,8 @@ function addresses(redirects, built, site, warn) {
         const entry = { code: redirect.type, location: forNginx(target.location) };
         entries.set(from, entry);
         const last = from.slice(from.lastIndexOf('/') + 1);
-        if (from !== '/' && !last.includes('.')) variants.push([from.endsWith('/') ? from.slice(0, -1) : `${from}/`, entry]);
+        if (from !== '/' && !last.includes('.'))
+          variants.push([from.endsWith('/') ? from.slice(0, -1) : `${from}/`, entry]);
       }
     }
   }

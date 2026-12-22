@@ -5,7 +5,8 @@ export type TokenKind = 'link' | 'session';
 const LINK_WINDOW_S = 600;
 export const SESSION_S = 8 * 60 * 60;
 
-const sign = (secret: string, kind: TokenKind, exp: number) => createHmac('sha256', secret).update(`${kind}:${exp}`).digest('base64url');
+const sign = (secret: string, kind: TokenKind, exp: number) =>
+  createHmac('sha256', secret).update(`${kind}:${exp}`).digest('base64url');
 
 // The same for 10 minutes, so the Live Preview pane's address stays put
 export function linkToken(secret: string, now = Date.now()): string {

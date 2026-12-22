@@ -19,7 +19,10 @@ import { langOf, languageName, languages, localeParam } from '@/i18n/languages';
 export async function getStaticPaths() {
   const pages = await Promise.all(
     languages.map(async ({ code }) =>
-      (await getPosts(code)).map((post) => ({ params: { locale: localeParam(code), slug: post.slug }, props: { post } })),
+      (await getPosts(code)).map((post) => ({
+        params: { locale: localeParam(code), slug: post.slug },
+        props: { post },
+      })),
     ),
   );
   return pages.flat();
@@ -65,31 +68,43 @@ const article = {
     <p class="byline text-meta">
       <span>{site.author}</span>
       <time datetime={post.date}>{formatDate(post.date, lang)}</time>
-      <span>{post.read} {s.minRead}</span>
-      {post.lang && <span>{s.writtenIn} {languageName(post.lang, lang)}</span>}
+      <span>
+        {post.read} {s.minRead}
+      </span>
+      {post.lang && (
+        <span>
+          {s.writtenIn} {languageName(post.lang, lang)}
+        </span>
+      )}
     </p>
-    {
-      post.topics.length > 0 && (
-        <ul class="plain topics" aria-label={s.topics}>
-          {post.topics.map((t) => <li><Tag>{t.name}</Tag></li>)}
-        </ul>
-      )
-    }
+    {post.topics.length > 0 && (
+      <ul class="plain topics" aria-label={s.topics}>
+        {post.topics.map((t) => (
+          <li>
+            <Tag>{t.name}</Tag>
+          </li>
+        ))}
+      </ul>
+    )}
   </PageIntro>
 
   <WriteUp chapters={story} labelledby="post-title" lang={post.lang} />
 
-  {
-    more.length > 0 && (
-      <Band as="section" tone="raised" labelledby="more-title" class="more">
-        <Arcs slot="deco" draw="view" corner />
-        <SectionHead id="more-title" title={pages.post.morePosts} more={{ label: s.allPosts, href: pathIn(lang, 'blog/') }} />
-        <ol class="plain rows">
-          {more.map((p) => <PostRow post={p} />)}
-        </ol>
-      </Band>
-    )
-  }
+  {more.length > 0 && (
+    <Band as="section" tone="raised" labelledby="more-title" class="more">
+      <Arcs slot="deco" draw="view" corner />
+      <SectionHead
+        id="more-title"
+        title={pages.post.morePosts}
+        more={{ label: s.allPosts, href: pathIn(lang, 'blog/') }}
+      />
+      <ol class="plain rows">
+        {more.map((p) => (
+          <PostRow post={p} />
+        ))}
+      </ol>
+    </Band>
+  )}
 </BaseLayout>
 
 <style>

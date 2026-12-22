@@ -33,5 +33,9 @@ export const writeUpEditor = lexicalEditor({
 })
 
 export const proseEditor = lexicalEditor({
-  features: ({ defaultFeatures }) => [...defaultFeatures.filter(without(['heading', 'blockquote', 'horizontalRule'])), links(), nesting()],
+  features: ({ defaultFeatures }) => [
+    ...defaultFeatures.filter(without(['heading', 'blockquote', 'horizontalRule'])),
+    links(),
+    nesting(),
+  ],
 })

@@ -1,7 +1,6 @@
-import type { CollectionConfig } from 'payload'
-
-import { signedIn } from '../access'
 import { defaultLanguage, languages } from '@portfolio/shared/languages'
+import type { CollectionConfig } from 'payload'
+import { signedIn } from '../access'
 
 export const Messages: CollectionConfig = {
   slug: 'messages',
@@ -10,7 +9,8 @@ export const Messages: CollectionConfig = {
     group: 'Inbox',
     useAsTitle: 'name',
     defaultColumns: ['name', 'subject', 'status', 'createdAt'],
-    description: 'Sent through the contact form. Reply from your mailbox: the email about each message replies to its sender.',
+    description:
+      'Sent through the contact form. Reply from your mailbox: the email about each message replies to its sender.',
   },
   defaultSort: '-createdAt',
   access: { read: signedIn, create: () => false, update: signedIn, delete: signedIn },
@@ -56,6 +56,11 @@ export const Messages: CollectionConfig = {
       ],
       admin: { position: 'sidebar', readOnly: true },
     },
-    { name: 'emailError', label: 'Email error', type: 'text', admin: { position: 'sidebar', readOnly: true, condition: (d) => Boolean(d?.emailError) } },
+    {
+      name: 'emailError',
+      label: 'Email error',
+      type: 'text',
+      admin: { position: 'sidebar', readOnly: true, condition: (d) => Boolean(d?.emailError) },
+    },
   ],
 }

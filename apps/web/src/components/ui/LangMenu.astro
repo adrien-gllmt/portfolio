@@ -19,44 +19,54 @@ const s = await getUi(lang);
 <div class:list={['lang-menu', `lang-menu--${placement}`]} data-disclosure>
   <button type="button" class="lang-btn" aria-expanded="false" aria-controls={id}>
     <Icon name="globe" />
-    {
-      placement === 'head' ? (
-        <>
-          <span class="name">{current.code.toUpperCase()}</span>
-          <span class="sr-only">, {s.language}: {current.name}</span>
-        </>
-      ) : (
-        <>
-          <span class="sr-only">{s.language}: </span>
-          <span class="name">
-            <SteadyText text={current.name} alts={languages.filter((l) => l !== current).map((l) => ({ lang: l.code, text: l.name }))} align="start" />
-          </span>
-        </>
-      )
-    }
+    {placement === 'head' ? (
+      <>
+        <span class="name">{current.code.toUpperCase()}</span>
+        <span class="sr-only">
+          , {s.language}: {current.name}
+        </span>
+      </>
+    ) : (
+      <>
+        <span class="sr-only">{s.language}: </span>
+        <span class="name">
+          <SteadyText
+            text={current.name}
+            alts={languages.filter((l) => l !== current).map((l) => ({ lang: l.code, text: l.name }))}
+            align="start"
+          />
+        </span>
+      </>
+    )}
     <Icon name={placement === 'foot' ? 'chevron-up' : 'chevron-down'} drop class="chev" />
   </button>
   <ul id={id} class="langs plain" hidden>
-    {
-      languages.map((l) => (
-        <li>
-          <a href={href(l.code)} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined} data-lang-choice>
-            <span class="check">{l.code === lang && <Icon name="check" drop />}</span>
-            {placement === 'head' ? (
-              <>
-                <span class="lname">{l.code.toUpperCase()}</span>
-                <span class="sr-only">, {l.name}</span>
-              </>
-            ) : (
-              <>
-                <span class="lname">{l.name}</span>
-                <span class="code" aria-hidden="true">{l.code.toUpperCase()}</span>
-              </>
-            )}
-          </a>
-        </li>
-      ))
-    }
+    {languages.map((l) => (
+      <li>
+        <a
+          href={href(l.code)}
+          hreflang={l.code}
+          lang={l.code}
+          aria-current={l.code === lang ? 'true' : undefined}
+          data-lang-choice
+        >
+          <span class="check">{l.code === lang && <Icon name="check" drop />}</span>
+          {placement === 'head' ? (
+            <>
+              <span class="lname">{l.code.toUpperCase()}</span>
+              <span class="sr-only">, {l.name}</span>
+            </>
+          ) : (
+            <>
+              <span class="lname">{l.name}</span>
+              <span class="code" aria-hidden="true">
+                {l.code.toUpperCase()}
+              </span>
+            </>
+          )}
+        </a>
+      </li>
+    ))}
   </ul>
 </div>
 
