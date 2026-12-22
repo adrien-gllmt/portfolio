@@ -95,6 +95,9 @@ export default defineConfig({
       : { entrypoint: './src/lib/image-service.ts', config: { copy: [cms.origin] } },
     remotePatterns: [{ protocol: cms.protocol.replace(':', ''), hostname: cms.hostname, port: cms.port || undefined }],
   },
+  // Astro builds for the newest syntax only: the minifier then writes animation-timeline inside `animation`,
+  // which every browser refuses, and the scrolling animations are gone
+  vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] } },
   devToolbar: { enabled: false },
   // A class passed to a child component keeps the parent's scope, so the parent can place and size it
   scopedStyleStrategy: 'class',

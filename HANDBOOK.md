@@ -207,8 +207,9 @@ npm run e2e:down   # stops it all and deletes its data
 
 - **What they go through**, on a computer's screen and on a phone's: every page and every link, the
   menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
-  redirects, pictures, drafts and their preview, and accessibility (axe, in both themes). Any error
-  the browser reports fails the test too, like a script blocked by the CSP.
+  redirects, pictures, drafts and their preview, the scrolling animations, and accessibility (axe,
+  in both themes). Any error the browser reports fails the test too, like a script blocked by the
+  CSP.
 - **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
   goes online with its own texts alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
@@ -311,8 +312,12 @@ fields are read in the page's own language only, never falling back to French.
 
 Only where it helps: page changes (cross-document view transitions), the menu, popovers, a project
 card's picture growing into its page's cover (and back into the card on the way back), and
-background shapes reacting to scroll (scroll-driven animations, where the browser supports them).
-`prefers-reduced-motion` turns the movement off.
+background shapes reacting to scroll. `prefers-reduced-motion` turns the movement off.
+
+The scrolling ones are plain CSS (`animation-timeline: view()`), for Chrome and Edge 115, Safari 26,
+Firefox 159 and up. In an older browser the shapes are there, just still. `cssTarget` in
+`astro.config.mjs` keeps them working once built: it names the oldest browsers the styles are
+written for, and without it the minifier writes something every browser refuses.
 
 ### Accessibility
 
