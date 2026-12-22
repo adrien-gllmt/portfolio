@@ -57,8 +57,8 @@ jobs:
           npm run migrate:create -w @portfolio/cms -- --skip-empty missing
           npm run generate:types -w @portfolio/cms
           npm run generate:importmap -w @portfolio/cms
-          if [ -n "$(git status --porcelain)" ]; then
-            git add --intent-to-add . && git --no-pager diff
+          if [ -n "$(git status --porcelain apps/cms)" ]; then
+            git add --intent-to-add apps/cms && git --no-pager diff apps/cms
             echo "::error::The CMS's schema changed without these files: HANDBOOK.md, Changing the schema"
             exit 1
           fi
