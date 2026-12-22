@@ -37,9 +37,10 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
     outputs:
       environment: ${{ steps.plan.outputs.environment }}
       mode: ${{ steps.plan.outputs.mode }}
@@ -90,9 +91,31 @@ jobs:
           if [ "$mode" = site ]; then title="Content rebuild on $env${CHANGES:+ ($CHANGES)}"; else title="Deploy $version to $env"; fi
           echo "### $title" >> "$GITHUB_STEP_SUMMARY"
 
+      # Not by hand: putting an earlier version back can't wait, and it passed when it was first tagged
+      - name: Wait for the commit's checks to pass
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ steps.plan.outputs.ref }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?event=push&head_sha=$REF"
+          for try in {1..120}; do
+            # GitHub not answering doesn't mean the checks failed
+            states=$(gh api "$runs" --jq '.workflow_runs[] | if .status == "completed" then .conclusion else "running" end' || echo running)
+            case "$states" in
+              *success*) echo "The checks passed on ${REF:0:12}"; exit 0 ;;
+              *running*) ;;
+              # Pushed together, the tag can get here before the branch's checks start
+              '') [ "$try" -le 8 ] || { echo "::error::No checks ran on ${REF:0:12}: push its branch, then run this again"; exit 1; } ;;
+              *) echo "::error::The checks didn't pass on ${REF:0:12} ($states): it isn't deployed"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::The checks on ${REF:0:12} are still running after 30 minutes"; exit 1
+
   deploy:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read
@@ -101,15 +124,15 @@ jobs:
     env:
       ENVIRONMENT: ${{ needs.plan.outputs.environment }}
       MODE: ${{ needs.plan.outputs.mode }}
-      SERVER: ${{ vars.VPN_SERVER_ADDRESS || '10.8.0.1' }}
+      SERVER: ${{ secrets.VPN_SERVER_ADDRESS || '10.8.0.1' }}
     steps:
       - name: Join the server's VPN
         id: vpn
         env:
           VPN_KEY: ${{ secrets.VPN_KEY }}
-          VPN_ADDRESS: ${{ vars.VPN_ADDRESS }}
-          VPN_ENDPOINT: ${{ vars.VPN_ENDPOINT }}
-          VPN_SERVER_KEY: ${{ vars.VPN_SERVER_KEY }}
+          VPN_ADDRESS: ${{ secrets.VPN_ADDRESS }}
+          VPN_ENDPOINT: ${{ secrets.VPN_ENDPOINT }}
+          VPN_SERVER_KEY: ${{ secrets.VPN_SERVER_KEY }}
           CMS_PUBLIC_URL: ${{ vars.CMS_PUBLIC_URL }}
         run: |
           for v in VPN_KEY VPN_ADDRESS VPN_ENDPOINT VPN_SERVER_KEY CMS_PUBLIC_URL; do
@@ -135,9 +158,9 @@ jobs:
 
       - name: Reach the server
         env:
-          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           for v in SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
             [ -n "${!v}" ] || { echo "::error::$v is missing in the $ENVIRONMENT environment (deploy/README.md)"; exit 1; }
@@ -226,13 +249,13 @@ jobs:
           MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME }}
           MAIL_DAILY_LIMIT: ${{ vars.MAIL_DAILY_LIMIT }}
           REBUILD_DELAY: ${{ vars.REBUILD_DELAY }}
-          FIRST_ADMIN_EMAIL: ${{ vars.FIRST_ADMIN_EMAIL }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
           PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           REBUILD_WEBHOOK_TOKEN: ${{ secrets.REBUILD_WEBHOOK_TOKEN }}
+          FIRST_ADMIN_EMAIL: ${{ secrets.FIRST_ADMIN_EMAIL }}
           FIRST_ADMIN_PASSWORD: ${{ secrets.FIRST_ADMIN_PASSWORD }}
         run: |
           required="SITE_URL CMS_PUBLIC_URL POSTGRES_PASSWORD PAYLOAD_SECRET"
@@ -304,6 +327,21 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: |
           printf '%s' "$TOKEN" | ssh server run site ghcr.io "$ACTOR"
+
+      # Production's pages over the internet, as visitors do; the rest through the VPN, which it's kept to
+      - name: Do the site and the CMS answer?
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CMS_PUBLIC_URL: ${{ vars.CMS_PUBLIC_URL }}
+        run: |
+          host() { local name="${1#*://}"; echo "${name%%[/:]*}"; }
+          vpn=(--resolve "$(host "$CMS_PUBLIC_URL"):443:$SERVER")
+          [ "$ENVIRONMENT" = production ] || vpn+=(--resolve "$(host "$SITE_URL"):443:$SERVER")
+          for url in "$SITE_URL/" "$CMS_PUBLIC_URL/api/health"; do
+            curl -fsS -o /dev/null --max-time 15 --retry 5 --retry-delay 3 --retry-all-errors "${vpn[@]}" "$url" \
+              || { echo "::error::$url doesn't answer as it should"; exit 1; }
+            echo "$url answers"
+          done
 
       - name: Summary
         if: always()

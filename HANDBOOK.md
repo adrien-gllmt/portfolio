@@ -7,6 +7,7 @@ server has its own file, [deploy/README.md](deploy/README.md).
 - [The big picture](#the-big-picture)
 - [Everyday commands](#everyday-commands)
 - [Where things live](#where-things-live)
+- [Checks and tests](#checks-and-tests)
 - [The site](#the-site)
 - [The CMS](#the-cms)
 - [Across both apps](#across-both-apps): [the contact form](#the-contact-form),
@@ -61,9 +62,11 @@ From the root:
 | `npm run dev:web` | runs the site at http://localhost:4321, reloading on save |
 | `npm run dev:cms` | runs the CMS, with the admin at http://localhost:3000/admin |
 | `npm run dev:preview` | runs the preview server at http://localhost:4322/preview/ (for Live Preview) |
-| `npm run check` | lints everything, checks its formatting and its types (`astro check` for the site, `tsc --noEmit` for the CMS and the shared package) |
+| `npm run check` | runs the quick checks: lint, formatting, types, unit tests ([more](#the-quick-checks)) |
+| `npm test` | runs the unit tests alone |
 | `npm run format` | formats everything, and fixes what the linter can fix by itself |
-| `npm run build:web` | type-checks, then builds the site into `apps/web/dist/` (the CMS has to be running) |
+| `npm run e2e:up`, then `npm run e2e` | starts the whole stack in Docker, then tests it in a browser ([more](#the-whole-stack)) |
+| `npm run build:web` | builds the site into `apps/web/dist/` (the CMS has to be running) |
 | `npm run build:cms` | builds the CMS (`next build`) |
 
 The CMS has a few more of its own. Run them as `npm run <script> -w @portfolio/cms`:
@@ -75,10 +78,6 @@ The CMS has a few more of its own. Run them as `npm run <script> -w @portfolio/c
 | `generate:types` | rewrites `src/payload-types.ts` from the schema; the site builds against it |
 | `generate:importmap` | rewrites the admin's import map, after adding a custom admin component |
 | `remake-image-sizes` | makes every picture's sizes again, in one go. Rarely needed: the CMS does it by itself as it starts when the list of sizes changed ([more](#picture-sizes)) |
-
-**Formatting and lint** come from Biome (`biome.jsonc`), except for the layout of the `.astro` files,
-which Prettier takes care of: Biome lints them fine, but still loses the indentation in places. Each
-rule that's off says why, next to it. The CMS keeps Payload's own style, without semicolons.
 
 ## Where things live
 
@@ -168,9 +167,69 @@ compose.staging.yaml, compose.production.yaml
 compose.dev.yaml        local development: Postgres and Mailpit
 .env.server.example     every setting that stack reads on the server
 deploy/                 the deploy script the server runs, and the deployment guide
-.github/                the deploy workflow, the checks, Dependabot
+e2e/                    the whole stack on one computer, and its browser tests: stack.ts (starts it
+                        the way a deploy does), content.ts (what it adds to the sample content),
+                        settings.ts (its addresses and throwaway secrets), tests/
+.github/                the workflows (checks, deploys, the vulnerability report), Dependabot, the
+                        pull request template
 scripts/, .githooks/    the commit message check, and the hook that runs it
 ```
+
+The unit tests sit in a `tests/` folder in each part: the site, the CMS, the shared package and
+`scripts/`.
+
+## Checks and tests
+
+### The quick checks
+
+`npm run check` takes about a minute and needs nothing else running:
+
+- **Lint and formatting** come from Biome (`biome.jsonc`), except for the layout of the `.astro`
+  files, which Prettier takes care of: Biome lints them fine, but still loses the indentation in
+  places. Each rule that's off says why, next to it. The CMS keeps Payload's own style, without
+  semicolons.
+- **Types**: `astro check` for the site, `tsc` for everything else.
+- **Unit tests** (Vitest) are for the rules that can break without showing: what the contact form
+  takes, links and redirects, the preview's signed links, rebuilds, chapters, and what `nginx.conf`
+  has to repeat from the code.
+
+### The whole stack
+
+The browser tests (Playwright) run on the real thing: the Docker images, started by the deploy's
+own script, with the sample content in the CMS. Docker has to be running, and nothing else.
+
+```sh
+npm run e2e:up     # builds the images and deploys them on this computer: a few minutes
+npm run e2e        # the browser tests, as often as needed: less than a minute
+npm run e2e:down   # stops it all and deletes its data
+```
+
+- **What they go through**, on a computer's screen and on a phone's: every page and every link, the
+  menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
+  redirects, pictures, drafts and their preview, and accessibility (axe, in both themes). Any error
+  the browser reports fails the test too, like a script blocked by the CSP.
+- **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
+  (`e2e/settings.ts`), so development can keep running next to it. It runs as production does, the
+  one that search engines may index.
+- **After a change** to the code or the content, `e2e:up` starts over from an empty database. What
+  the tests need on top of the sample content is added by `e2e/content.ts`, through the CMS's API.
+- **Just some of them**: `npm run e2e -- contact` for one file, `npm run e2e -- --ui` to watch.
+- **The contact form's limit counts here too**: on a sixth run within 15 minutes, the CMS turns the
+  message down. `e2e:up` resets it.
+- **The browser** is Edge on Windows, which is already there, and Playwright's own Chromium on
+  GitHub.
+
+### On GitHub
+
+| When | What runs |
+| --- | --- |
+| A pull request, and every push to it | all of the above, plus the commit messages, and whether the CMS's migrations, types and import map match its schema (`checks.yml`); the title and the description, which become a commit's message (`pull-request.yml`) |
+| A merge into `main` or a release branch | the same checks, on the commit that came out of it |
+| A version tag | the deploy, once that commit has passed ([deploy/README.md](deploy/README.md#how-a-deploy-works)) |
+| Every Monday | the checks again on `main`, as what surrounds the code moves by itself, and a report of the packages' known vulnerabilities, which blocks nothing (`vulnerabilities.yml`) |
+
+When a browser test fails, the run's page keeps its report for a week (`browser-tests`), with a
+recording of the test. Unzipped, it opens with `npx playwright show-report <folder>`.
 
 ## The site
 
@@ -371,11 +430,16 @@ page's own text, then to the Site's description and share picture.
 Links entered in the admin (a project's links, the social links) only take `https://` and
 `http://`. The site checks them again and leaves anything else out.
 
-### A dependency to keep an eye on
+### Dependencies to keep an eye on
 
-The root `package.json` overrides `dompurify`. `monaco-editor` 0.58.0 (the admin's code editor) pins
-it at 3.4.17, which falls inside a high-severity advisory (3.4.18 and earlier). Remove the override
-once Monaco asks for 3.5.1 or later.
+The root `package.json` overrides two packages, as the versions asked for fall inside high-severity
+advisories:
+
+- **`dompurify`**: `monaco-editor` 0.58.0 (the admin's code editor) pins it at 3.4.17, and 3.4.18
+  and earlier are affected. The override can go once Monaco asks for 3.5.1 or later.
+- **`happy-dom`**: `@lexical/headless` 0.50.0 (the rich text editor, on the server's side) asks for
+  version 20, and 21.0.3 and earlier are affected. The override can go once it asks for 21.0.4 or
+  later.
 
 ## Across both apps
 
@@ -440,7 +504,8 @@ French is the default (at `/`) and English lives under `/en/`. Both apps read th
    ones show the French text. Languages are part of the database's schema, though, so staging and
    production need a migration: create it
    (`npm run migrate:create -w @portfolio/cms -- <language>`) and commit it.
-3. Add the language to the 404 map in `apps/web/nginx.conf`, so its missing pages get its own 404.
+3. Add the language to the 404 map in `apps/web/nginx.conf`, so its missing pages get its own 404
+   (a unit test fails until it's there).
 4. Translate in the admin (the language menu at the top of each document), then rebuild the site.
 
 Dates, month names and language names come from the browser's `Intl` in each language, so there's
@@ -476,7 +541,8 @@ the right place, and search engines move the page's ranking along. They're all i
   Dockerfile copies them.
 - **Another code**, 303 say, goes in three places: `redirectCodes` in
   `packages/shared/src/paths.ts`, a migration (the codes are a list in the database), and a line in
-  `apps/web/nginx.conf`, since nginx's `return` needs its code written out.
+  `apps/web/nginx.conf`, since nginx's `return` needs its code written out (a unit test fails until
+  it's there).
 
 ## Branches and commits
 
@@ -495,7 +561,12 @@ the right place, and search engines move the page's ranking along. They're all i
   - **A breaking change** (one the content has to follow, say) gets a `!` after the scope and a
     `BREAKING CHANGE:` footer saying what to do.
 - **Messages get checked** by the `commit-msg` hook in `.githooks/` (`npm install` points Git
-  there), which runs `scripts/check-commit-message.mjs` and says what's wrong.
+  there), which runs `scripts/check-commit-message.mjs` and says what's wrong. GitHub runs it again
+  on every pull request.
+- **Every merge goes through a pull request**, one piece of work each. Its title is written like a
+  commit's first line: squashed, the pull request leaves its title and its description as the
+  commit's message. The description says what changes, how it was checked and what wasn't
+  (`.github/pull_request_template.md`).
 - **`main` only takes squashed `feature/` branches**: one commit each, which builds and passes
   `npm run check`. The only merge commits are release branches coming back once they're in
   production; the hook lets their message through.
@@ -544,4 +615,3 @@ The moving parts:
 
 - Deploying dev from the workflow
   ([deploy/README.md, Not ready yet](deploy/README.md#not-ready-yet)).
-- Tests.
