@@ -61,7 +61,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 CMD ["node", "apps/web/dist-preview/server/entry.mjs"]
 
 # The published site: static files behind nginx, run as an unprivileged user
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS site
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS site
 LABEL portfolio.app=site
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/apps/web/dist-nginx/redirects.conf /etc/nginx/redirects.conf
