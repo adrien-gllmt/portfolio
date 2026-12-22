@@ -17,11 +17,17 @@ const topics = rebuildOnChange({ slug: 'topics', fields: [] })
 const site = rebuildOnGlobalChange({ slug: 'site', fields: [] })
 
 type Saved = { _status?: 'draft' | 'published' }
-const save = (part: typeof projects | typeof site, doc: Saved = {}, previousDoc: Saved = {}, query = {}) => {
-  for (const hook of part.hooks?.afterChange ?? []) hook({ doc, previousDoc, req: { payload, query } } as never)
+const save = (
+  part: typeof projects | typeof site,
+  doc: Saved = {},
+  previousDoc: Saved = {},
+  { query = {}, context = {} } = {},
+) => {
+  for (const hook of part.hooks?.afterChange ?? [])
+    hook({ doc, previousDoc, req: { payload, query, context } } as never)
 }
 const remove = (part: typeof projects, doc: Saved = {}) => {
-  for (const hook of part.hooks?.afterDelete ?? []) hook({ doc, req: { payload } } as never)
+  for (const hook of part.hooks?.afterDelete ?? []) hook({ doc, req: { payload, context: {} } } as never)
 }
 const asked = () => fetched.mock.calls.map(([, init]) => JSON.parse(String(init.body)))
 
@@ -49,9 +55,10 @@ test.each([
   ['a draft is saved', () => save(projects, { _status: 'draft' }, { _status: 'draft' })],
   [
     'a draft is saved over what is published',
-    () => save(projects, { _status: 'draft' }, { _status: 'published' }, { draft: 'true' }),
+    () => save(projects, { _status: 'draft' }, { _status: 'published' }, { query: { draft: 'true' } }),
   ],
   ['a draft is deleted', () => remove(projects, { _status: 'draft' })],
+  ['a new CMS gets its first content', () => save(site, {}, {}, { context: { firstContent: true } })],
 ])('leaves the site alone when %s', async (_, change) => {
   change()
   await vi.runAllTimersAsync()
