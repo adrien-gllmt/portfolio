@@ -45,6 +45,20 @@ function cursorAt(x: number, y: number) {
   root.style.cursor = running?.hit(x, y) ? 'pointer' : '';
 }
 
+// The pictures also cover what the page can't: on a phone, the room the address bar takes. `theme-corner`
+// (global.css) tells where the page starts in them.
+function placeBlob(pageX: number, pageY: number) {
+  const corner = new DOMMatrix(getComputedStyle(root, '::view-transition-group(theme-corner)').transform);
+  const picture = getComputedStyle(root, '::view-transition-group(root)');
+  const x = pageX + corner.e;
+  const y = pageY + corner.f;
+  const right = (parseFloat(picture.width) || innerWidth) - x;
+  const bottom = (parseFloat(picture.height) || innerHeight) - y;
+  root.style.setProperty('--blob-x', `${x}px`);
+  root.style.setProperty('--blob-y', `${y}px`);
+  root.style.setProperty('--blob-r', `${Math.hypot(Math.max(x, right), Math.max(y, bottom))}px`);
+}
+
 function turnBack() {
   if (!running) return;
   running.back = !running.back;
@@ -58,9 +72,6 @@ function spread(theme: Theme, from: Element) {
   const r = from.getBoundingClientRect();
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
-  root.style.setProperty('--blob-x', `${x}px`);
-  root.style.setProperty('--blob-y', `${y}px`);
-  root.style.setProperty('--blob-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
   root.classList.add('theme-blob');
   const t = document.startViewTransition(() => apply(theme, true));
   const state: NonNullable<typeof running> = {
@@ -75,6 +86,7 @@ function spread(theme: Theme, from: Element) {
 
   t.ready.then(
     () => {
+      placeBlob(x, y);
       const of = (pseudo: string) =>
         document.getAnimations().find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === pseudo);
       const blob = of('::view-transition-new(root)');

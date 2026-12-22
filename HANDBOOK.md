@@ -310,9 +310,10 @@ fields are read in the page's own language only, never falling back to French.
 
 ### Motion
 
-Only where it helps: page changes (cross-document view transitions), the menu, popovers, a project
-card's picture growing into its page's cover (and back into the card on the way back), and
-background shapes reacting to scroll. `prefers-reduced-motion` turns the movement off.
+Only where it helps: page changes (cross-document view transitions), the menu, popovers, the other
+theme spreading from its button, a project card's picture growing into its page's cover (and back
+into the card on the way back), and background shapes reacting to scroll. `prefers-reduced-motion`
+turns the movement off.
 
 The scrolling ones are plain CSS (`animation-timeline: view()`), for Chrome and Edge 115, Safari 26,
 Firefox 159 and up. In an older browser the shapes are there, just still. `cssTarget` in

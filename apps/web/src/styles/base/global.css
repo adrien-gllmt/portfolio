@@ -305,8 +305,12 @@ html.theme-blob::view-transition-new(root) {
 html.theme-blob::view-transition-old(root) {
   animation: theme-hold 10s linear both;
 }
+/* The page's top left corner, for scripts/theme.ts to find it in the pictures */
 html.theme-blob .page-cover {
-  view-transition-name: none !important;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  view-transition-name: theme-corner;
 }
 @keyframes theme-hold {
   to {
