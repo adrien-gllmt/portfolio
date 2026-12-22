@@ -18,6 +18,7 @@ import { contactEndpoint } from './endpoints/contact'
 import { healthEndpoint } from './endpoints/health'
 import { proseEditor } from './fields/richText'
 import { createFirstAdmin } from './firstAdmin'
+import { createFirstContent } from './firstContent'
 import { Emails } from './globals/Emails'
 import { Home } from './globals/Home'
 import { Pages } from './globals/Pages'
@@ -51,6 +52,7 @@ export default buildConfig({
 
   onInit: async (payload) => {
     await createFirstAdmin(payload)
+    await createFirstContent(payload)
     // Not in a script (payload run) or the build, which may end before the sizes are made
     if (process.env.NEXT_RUNTIME === 'nodejs' && process.env.NEXT_PHASE !== 'phase-production-build') {
       remakeImageSizesIfChanged(payload)

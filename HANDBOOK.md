@@ -73,7 +73,7 @@ The CMS has a few more of its own. Run them as `npm run <script> -w @portfolio/c
 
 | Script | What it does |
 | --- | --- |
-| `seed` | fills whatever's still empty with the design's sample content ([more](#sample-content)) |
+| `seed` | adds sample projects and posts where there are none ([more](#first-content-and-samples)) |
 | `migrate:create -- <what-changed>` | writes a migration after a schema change ([more](#changing-the-schema)) |
 | `generate:types` | rewrites `src/payload-types.ts` from the schema; the site builds against it |
 | `generate:importmap` | rewrites the admin's import map, after adding a custom admin component |
@@ -144,7 +144,8 @@ src/
   uploads/              a 404 for files nobody uploaded; the pictures' sizes made again when their
                         list changes
   migrations/           the database's migrations, applied as the CMS starts on the server
-  seed/                 the sample content
+  firstContent/         the site's own texts, which a new CMS starts with
+  seed/                 sample projects and posts, for development and the browser tests
   app/(payload)/        the admin and the API, set up the way Payload's Next.js template does it
   payload-types.ts      the types generated from the schema (generate:types), which the site uses
   env.ts, firstAdmin.ts, mail.ts, preview.ts, rebuild.ts, redirects.ts
@@ -208,6 +209,8 @@ npm run e2e:down   # stops it all and deletes its data
   menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
   redirects, pictures, drafts and their preview, and accessibility (axe, in both themes). Any error
   the browser reports fails the test too, like a script blocked by the CSP.
+- **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
+  goes online with its own texts alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
   (`e2e/settings.ts`), so development can keep running next to it. It runs as production does, the
   one that search engines may index.
@@ -377,11 +380,15 @@ on the environment:
 - **Then update the types** with `npm run generate:types -w @portfolio/cms`. The site builds against
   `src/payload-types.ts`.
 
-### Sample content
+### First content and samples
 
-`npm run seed -w @portfolio/cms` fills whatever's still empty with the design's sample content, in
-French and English. It never overwrites anything and only fills a language where it's empty, so
-it's safe to run again, for example after adding interface strings.
+- **The site's own texts** (the interface, Home, the pages, the experience, the skills, the emails)
+  are in `src/firstContent/`, in French and English. A CMS that starts on an empty database writes
+  them all at once, in development too. From then on they're edited in the admin, and the CMS never
+  writes them again.
+- **Sample projects and posts** come from `npm run seed -w @portfolio/cms`, for development and the
+  browser tests. The script also fills the texts that are still empty in a language, for example
+  after adding interface strings. It never overwrites anything, so it's safe to run again.
 
 ### Media
 
@@ -500,13 +507,15 @@ French is the default (at `/`) and English lives under `/en/`. Both apps read th
 
 1. Add a line there: its code, its own name and its regional form
    (`{ code: 'de', name: 'Deutsch', region: 'de-DE' }`).
-2. Restart the CMS. In development, every translated field now has that language, and the empty
+2. Translate the site's own texts in `apps/cms/src/firstContent/texts.ts`: the types ask for the new
+   language there.
+3. Restart the CMS. In development, every translated field now has that language, and the empty
    ones show the French text. Languages are part of the database's schema, though, so staging and
    production need a migration: create it
    (`npm run migrate:create -w @portfolio/cms -- <language>`) and commit it.
-3. Add the language to the 404 map in `apps/web/nginx.conf`, so its missing pages get its own 404
+4. Add the language to the 404 map in `apps/web/nginx.conf`, so its missing pages get its own 404
    (a unit test fails until it's there).
-4. Translate in the admin (the language menu at the top of each document), then rebuild the site.
+5. Translate in the admin (the language menu at the top of each document), then rebuild the site.
 
 Dates, month names and language names come from the browser's `Intl` in each language, so there's
 nothing to translate there. Visitors arriving from elsewhere get the first of their browser's

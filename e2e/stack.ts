@@ -69,10 +69,16 @@ async function up() {
   down();
   compose('build', 'cms', 'seed');
   compose('up', '-d', 'mailpit');
+  // A new server's first deploy: the CMS only has its own texts
   deploy('cms');
+  compose('build', 'web-blue', 'preview');
+  deploy('site');
+  const home = await (await fetch(addresses.site)).text();
+  if (!home.includes('Les projets arrivent bientôt')) throw new Error('Without projects, Home doesn’t say so');
+  // Then content, and the rebuild it asks for
   compose('run', '--rm', 'seed');
   await addContent();
-  compose('build', 'web-blue', 'preview');
+  compose('build', 'web-blue');
   deploy('site');
 }
 
