@@ -1,0 +1,22 @@
+# What the test stack adds to a deployed one (e2e/stack.ts)
+
+services:
+  # The CMS's build stage: the image it ships doesn't have the seed script
+  seed:
+    image: ${IMAGE_PREFIX}-seed
+    build:
+      context: .
+      dockerfile: apps/cms/Dockerfile
+      target: build
+    command: npm run seed -w @portfolio/cms
+    networks: [db]
+    environment:
+      # Or Payload would change the database itself instead of running the migrations
+      NODE_ENV: production
+      DATABASE_URL: postgres://payload:${POSTGRES_PASSWORD}@postgres:5432/payload
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - '127.0.0.1:${MAIL_PORT}:8025'

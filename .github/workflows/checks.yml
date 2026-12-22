@@ -2,18 +2,71 @@ name: Checks
 
 on:
   pull_request:
+  # Pushing a tag only deploys a commit that passed here (deploy.yml)
+  push:
+    branches: [main, 'release/**']
+  # Every Monday, for what moves without a commit: the packages' registry, the base images, GitHub's runners
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A new push to a pull request replaces its run; any other run goes to its end, as a deploy may be waiting for it
 concurrency:
-  group: checks-${{ github.event.pull_request.number }}
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  code:
+    name: Code
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Commit messages
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TO: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # A branch's first push comes from no commit: what's new is what main doesn't have
+          git cat-file -e "$FROM^{commit}" 2> /dev/null || FROM=origin/main
+          node scripts/check-commit-message.mjs --range "$FROM..$TO"
+
+      - name: Lint, formatting, types and unit tests
+        run: npm run check
+
+      # Written again from the CMS's schema, they should come out as they were
+      - name: Migrations, types and import map
+        env:
+          PAYLOAD_SECRET: unused
+        run: |
+          npm run migrate:create -w @portfolio/cms -- --skip-empty missing
+          npm run generate:types -w @portfolio/cms
+          npm run generate:importmap -w @portfolio/cms
+          if [ -n "$(git status --porcelain apps/cms)" ]; then
+            git add --intent-to-add apps/cms && git --no-pager diff apps/cms
+            echo "::error::The CMS's schema changed without these files: HANDBOOK.md, Changing the schema"
+            exit 1
+          fi
+
+  stack:
+    name: Whole stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,4 +79,28 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run check
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build the images and deploy them here, with sample content
+        env:
+          # The site's build reads the CMS through the host's network. Building with Bake, GitHub's Compose (2.38) is
+          # refused it; without Bake it isn't. Compose 5.7 and later get it either way.
+          COMPOSE_BAKE: 'false'
+        run: npm run e2e:up
+
+      - name: Browser tests
+        run: npm run e2e
+
+      - name: The containers' logs
+        if: failure()
+        run: npm run e2e:logs
+
+      # With a recording of each failed test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-tests
+          path: e2e/report/
+          if-no-files-found: ignore
+          retention-days: 7

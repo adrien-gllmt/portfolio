@@ -1,4 +1,5 @@
-// Usage: node scripts/check-commit-message.mjs <file> (the hook) | --range <git range> (CI)
+// Usage: node scripts/check-commit-message.mjs <file> (the hook) | --range <git range> | - (CI)
+// - reads the message a squashed pull request would leave: its title, its number and its description
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -70,14 +71,18 @@ const git = (args) => execFileSync('git', args, { encoding: 'utf8' });
 
 function main(args) {
   let messages;
-  const local = args.length === 1;
+  const local = args.length === 1 && args[0] !== '-';
   if (args[0] === '--range' && args[1]) {
-    const commits = git(['rev-list', '--no-merges', '--reverse', args[1]]).split('\n').filter(Boolean);
-    messages = commits.map((sha) => [sha.slice(0, 7), git(['log', '-1', '--format=%B', sha])]);
+    const commits = git(['log', '--no-merges', '--reverse', '--format=%h %an', args[1]]).split('\n').filter(Boolean);
+    // Dependabot writes its own messages, some of them long
+    const shas = commits.filter((line) => !line.endsWith(' dependabot[bot]')).map((line) => line.split(' ')[0]);
+    messages = shas.map((sha) => [sha, git(['log', '-1', '--format=%B', sha])]);
+  } else if (args[0] === '-') {
+    messages = [['The pull request', readFileSync(0, 'utf8')]];
   } else if (local) {
     messages = [['This commit', readFileSync(args[0], 'utf8')]];
   } else {
-    console.error('Usage: node scripts/check-commit-message.mjs <file> | --range <git range>');
+    console.error('Usage: node scripts/check-commit-message.mjs <file> | --range <git range> | -');
     process.exit(2);
   }
   let refused = 0;

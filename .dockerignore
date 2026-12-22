@@ -5,6 +5,8 @@
 **/dist-preview
 **/dist-nginx
 **/*.tsbuildinfo
+**/tests
+e2e
 **/.env
 **/.env.*
 apps/cms/media

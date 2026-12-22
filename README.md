@@ -19,8 +19,9 @@ One repo, three npm workspaces:
 - **Payload 3** is the CMS, on **Next.js 16** with **Postgres 18**. Emails go out through
   Nodemailer, laid out with React Email.
 - **TypeScript** all the way through, on **Node 24**.
+- **Vitest** and **Playwright** test it, **Biome** and **Prettier** keep it tidy.
 - **Docker Compose** runs each environment (production, staging, dev) on the server, and
-  **GitHub Actions** builds the images and deploys them.
+  **GitHub Actions** checks every change, then builds the images and deploys them.
 
 ## Install
 
@@ -95,6 +96,6 @@ The CMS and the Docker images have theirs off already.
 
 ## The other docs
 
-- **[HANDBOOK.md](HANDBOOK.md)**: how the pieces fit together, the everyday commands, how the site
-  and the CMS work, branches and commits.
+- **[HANDBOOK.md](HANDBOOK.md)**: how the pieces fit together, the everyday commands, checks and
+  tests, how the site and the CMS work, branches and commits.
 - **[deploy/README.md](deploy/README.md)**: getting it onto the server, releases and rollbacks.
