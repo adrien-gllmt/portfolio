@@ -40,12 +40,17 @@ GitHub environments refuse too. It then waits for the commit's checks
    migrations as it starts. The CMS restarts for a few seconds when its image changes; the admin
    and the contact form wait.
 5. **It builds the site** from the CMS's content, read through the VPN, and **rolls it out**
-   (`deploy.sh <environment> site`): the site runs twice (`web-blue`, `web-green`) and the copies
-   are replaced one at a time, so it never goes down. Then the preview server.
+   (`deploy.sh <environment> site`): the site runs twice, and `web-green` stands in while
+   `web-blue` is replaced, then is replaced too. So it never goes down, and never mixes two
+   versions. Then the preview server.
 6. **It asks the site and the CMS for an answer**, at their real addresses: production's pages over
    the internet, the rest through the VPN.
 
 Runs wait their turn, oldest first: one deploy at a time on the server, and no rebuild is dropped.
+
+There's no cache to clear after a deploy. Browsers ask for each page again, so the next page opened
+is the new version. The files under `/_astro/` (styles, scripts, fonts, pictures) are kept for a
+year, but change name whenever they change.
 
 **Content rebuilds.** Publishing, unpublishing or deleting what the site shows asks for one, a
 minute after the last change: the same workflow, site only, started from the version's tag and built
@@ -70,8 +75,8 @@ any of it means changing both repositories together.
   127.0.0.1, at `CMS_PORT`, `WEB_PORT` and `WEB_PORT_GREEN` (the site's two copies), and
   `PREVIEW_PORT`.
 - **nginx, with HTTPS**, on the environment's two names ([The environments](#the-environments)):
-  - the site's name: everything to the site's two copies, a request one of them refuses tried
-    again on the other;
+  - the site's name: everything to `web-blue`, and to `web-green` only when `web-blue` refuses a
+    request or, under `/_astro/`, doesn't have the file;
   - the CMS's name: `/api/contact` (the contact form, up to 32 KB) and `/api/media/file/` (the
     files the pages link to, read only) to the CMS for everyone, with rate limits, in production
     and in staging once it's opened; `/preview/` to the preview server, the path left as it is;
