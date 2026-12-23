@@ -221,6 +221,9 @@ const RING_DELAYS = [120, 0, 220, 60];
       opacity var(--duration-base) var(--ease-out),
       rotate var(--duration-slow) var(--ease-out);
   }
+  [data-open] .burger :global(.icon) {
+    transition-duration: var(--duration-fast), calc(var(--duration-slow) / 1.5);
+  }
   .burger :global(.cross) {
     position: absolute;
     opacity: 0;
@@ -284,7 +287,7 @@ const RING_DELAYS = [120, 0, 220, 60];
       background: var(--color-bg-raised);
       pointer-events: none;
       clip-path: circle(var(--panel-r) at var(--panel-x) var(--panel-y));
-      animation: panel-grow 300ms linear both;
+      animation: panel-grow 200ms linear both;
     }
     .site-header[data-closing]::before {
       /* its own name: a CSS animation only restarts when its name changes */
@@ -294,7 +297,7 @@ const RING_DELAYS = [120, 0, 220, 60];
       display: block;
       position: relative;
       z-index: var(--z-content);
-      animation: menu-in var(--duration-slow) var(--ease-out);
+      animation: menu-in calc(var(--duration-slow) / 1.5) var(--ease-out);
     }
     .site-header :global(.bar) {
       position: relative;
@@ -306,7 +309,7 @@ const RING_DELAYS = [120, 0, 220, 60];
       inset: 0;
       z-index: var(--z-scrim);
       background: color-mix(in srgb, var(--color-bg-page) 80%, transparent);
-      animation: fade-in var(--duration-slow) var(--ease-out);
+      animation: fade-in calc(var(--duration-slow) / 1.5) var(--ease-out);
     }
     .site-header:is([data-open], [data-closing]) .menu-rings {
       --rings-inset: var(--space-4);
@@ -331,16 +334,16 @@ const RING_DELAYS = [120, 0, 220, 60];
       max-width: none;
       overflow: visible;
       mask-image: conic-gradient(from 90deg, transparent var(--unsweep), #000 0 var(--sweep), transparent 0);
-      animation: sweep 1200ms linear var(--ring-delay) both;
+      animation: sweep 800ms linear calc(var(--ring-delay) / 1.5) both;
     }
     .site-header[data-open] .menu-nav li {
-      animation: link-in 380ms var(--ease-out) calc(180ms + var(--i) * 60ms) both;
+      animation: link-in 250ms var(--ease-out) calc(120ms + var(--i) * 40ms) both;
     }
     .site-header[data-closing] .menu-nav li {
       animation: link-out 300ms var(--ease-in-out) calc(var(--i) * 50ms) both;
     }
     .site-header[data-open] .menu-tools {
-      animation: menu-in 240ms var(--ease-out) 440ms both;
+      animation: menu-in 160ms var(--ease-out) 290ms both;
     }
     .site-header[data-closing] .menu-tools {
       animation: menu-out 140ms var(--ease-out) both;

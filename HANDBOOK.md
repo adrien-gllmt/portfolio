@@ -343,7 +343,7 @@ The bar is WCAG 2.2 AA. In practice:
   (`--target-min`), and for the scrollbar's arrows and thumb;
 - focus is always visible, and there's a skip link, landmarks and labelled regions;
 - filter chips use `aria-pressed`, and counts are announced live;
-- the page behind the open menu goes inert;
+- the page behind the open menu goes inert, once the menu has finished opening;
 - form fields have real labels;
 - background shapes are `aria-hidden` and hidden in forced-colours mode.
 
