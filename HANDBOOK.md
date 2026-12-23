@@ -331,6 +331,10 @@ Firefox 159 and up. In an older browser the shapes are there, just still. `cssTa
 `astro.config.mjs` keeps them working once built: it names the oldest browsers the styles are
 written for, and without it the minifier writes something every browser refuses.
 
+Whatever fades or moves is a picture of its own for the browser to make and keep, and phones feel it
+as the page scrolls. So an animation that plays once lets go at the end (`backwards`, not `both`),
+and on phones a whole branch of the skills comes in as one instead of line by line.
+
 ### Accessibility
 
 The bar is WCAG 2.2 AA. In practice:

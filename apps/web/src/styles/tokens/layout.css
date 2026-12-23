@@ -56,6 +56,7 @@
   --z-scrim: 20;
   --z-popover: 40;
   --z-skip: 50;
+  --z-cover: 60;
 }
 
 @media (--tablet) {
