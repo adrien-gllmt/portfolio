@@ -335,6 +335,11 @@ Whatever fades or moves is a picture of its own for the browser to make and keep
 as the page scrolls. So an animation that plays once lets go at the end (`backwards`, not `both`),
 and on phones a whole branch of the skills comes in as one instead of line by line.
 
+The outlined logo behind the skills is a picture of its own on purpose there (`will-change`). With
+six stroked outlines or more around the screen, Chrome on Android changes the way it smooths edges
+and redraws the whole page in one go, which shows as a slowdown just before the skills. The logo
+has six by itself, so it's kept apart from the page.
+
 ### Accessibility
 
 The bar is WCAG 2.2 AA. In practice:
