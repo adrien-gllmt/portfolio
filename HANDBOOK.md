@@ -385,6 +385,10 @@ Content is written per language, French first, then English, and an empty transl
 French. The list of languages lives in `packages/shared/src/languages.ts` (see
 [Languages](#languages)).
 
+The About text has a second, shorter version for phones, right below it (**Site → Home → About**).
+It's optional, and doesn't fall back to French: without it, phones show the full text of their own
+language.
+
 ### Changing the schema
 
 The schema lives in `src/collections` and `src/globals`. How a change reaches the database depends

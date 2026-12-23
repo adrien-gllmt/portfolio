@@ -132,7 +132,7 @@ async function fillHome(payload: Payload, req: Request, locale: LanguageCode, id
     _status: 'published' as const,
     hero: pick(hero, locale),
     headings: pick(headings, locale),
-    about: { text: about.text[locale] },
+    about: { text: about.text[locale], short: about.short[locale] },
     skills: { branches: withIds(home.skills?.branches, branches) },
     contact: pick(contact, locale),
   }
