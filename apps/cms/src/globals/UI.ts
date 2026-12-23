@@ -57,7 +57,7 @@ export const strings: Record<string, Record<string, string>> = {
     minRead: 'min read',
   },
   experience: {
-    now: 'now',
+    since: 'since',
     monthsTo: 'to',
   },
   forms: {
@@ -79,7 +79,7 @@ const groupLabels: Record<string, string> = {
   navigation: 'Navigation and header',
   lists: 'Lists and filters',
   writeUps: 'Projects and posts',
-  experience: 'Experience dates (“Oct. to now”)',
+  experience: 'Experience dates (“Since 2025”, “Oct to Aug”)',
   forms: 'Forms',
 }
 
