@@ -8,6 +8,7 @@ import * as migration_20261220_203121_review_fixes from './20261220_203121_revie
 import * as migration_20261221_003148_image_sizes from './20261221_003148_image_sizes';
 import * as migration_20261221_165414_redirects from './20261221_165414_redirects';
 import * as migration_20261222_230958_texts_review from './20261222_230958_texts_review';
+import * as migration_20261223_203851_about_text_on_phones from './20261223_203851_about_text_on_phones';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261222_230958_texts_review.up,
     down: migration_20261222_230958_texts_review.down,
-    name: '20261222_230958_texts_review'
+    name: '20261222_230958_texts_review',
+  },
+  {
+    up: migration_20261223_203851_about_text_on_phones.up,
+    down: migration_20261223_203851_about_text_on_phones.down,
+    name: '20261223_203851_about_text_on_phones'
   },
 ];
