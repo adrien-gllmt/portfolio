@@ -123,9 +123,6 @@ a:hover {
   }
 }
 
-@view-transition {
-  navigation: auto;
-}
 @property --fa {
   syntax: '<number>';
   inherits: false;
