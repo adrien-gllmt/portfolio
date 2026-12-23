@@ -7,6 +7,7 @@ import * as migration_20261220_121000_lists_soon from './20261220_121000_lists_s
 import * as migration_20261220_203121_review_fixes from './20261220_203121_review_fixes';
 import * as migration_20261221_003148_image_sizes from './20261221_003148_image_sizes';
 import * as migration_20261221_165414_redirects from './20261221_165414_redirects';
+import * as migration_20261222_230958_texts_review from './20261222_230958_texts_review';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261221_165414_redirects.up,
     down: migration_20261221_165414_redirects.down,
-    name: '20261221_165414_redirects'
+    name: '20261221_165414_redirects',
+  },
+  {
+    up: migration_20261222_230958_texts_review.up,
+    down: migration_20261222_230958_texts_review.down,
+    name: '20261222_230958_texts_review'
   },
 ];

@@ -406,7 +406,9 @@ on the environment:
 - **The site's own texts** (the interface, Home, the pages, the experience, the skills, the emails)
   are in `src/firstContent/`, in French and English. A CMS that starts on an empty database writes
   them all at once, in development too. From then on they're edited in the admin, and the CMS never
-  writes them again.
+  writes them again. A text changed there reaches the CMSs already in use through a migration, which
+  only touches it where it's still the old one (`20261222_230958_texts_review.ts`): what was edited
+  in the admin stays.
 - **Sample projects and posts** come from `npm run seed -w @portfolio/cms`, for development and the
   browser tests. The script also fills the texts that are still empty in a language, for example
   after adding interface strings. It never overwrites anything, so it's safe to run again.

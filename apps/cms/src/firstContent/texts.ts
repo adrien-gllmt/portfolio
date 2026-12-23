@@ -71,7 +71,10 @@ export const experience: {
         text: t('Développement d’applications', 'Developing applications'),
         technologies: ['kotlin', 'spring-boot', 'csharp'],
       },
-      { text: t('Maintenance d’outils', 'Maintaining tools'), technologies: ['vbnet', 'csharp', 'sql-server'] },
+      {
+        text: t('Maintenance d’outils legacy', 'Maintaining legacy tools'),
+        technologies: ['vbnet', 'csharp', 'sql-server'],
+      },
       { text: t('CI/CD', 'CI/CD'), technologies: ['gitlab', 'kubernetes', 'docker'] },
     ],
   },
@@ -335,7 +338,7 @@ export const uiFr: Record<string, Record<string, string>> = {
     minRead: 'min de lecture',
   },
   experience: {
-    now: 'présent',
+    since: 'depuis',
     monthsTo: 'à',
   },
   forms: {
