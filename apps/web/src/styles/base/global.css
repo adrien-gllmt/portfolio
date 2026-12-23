@@ -123,9 +123,6 @@ a:hover {
   }
 }
 
-@view-transition {
-  navigation: auto;
-}
 @property --fa {
   syntax: '<number>';
   inherits: false;
@@ -141,6 +138,12 @@ a:hover {
   inset: 0;
   pointer-events: none;
   view-transition-name: page-cover;
+}
+/* Empty, but fixed under the content it makes a phone keep the whole page as one more picture */
+@media (--touch) {
+  .page-cover {
+    z-index: var(--z-cover);
+  }
 }
 ::view-transition-group(page-cover) {
   --side: calc((100vw + 100vh) * 0.70711);

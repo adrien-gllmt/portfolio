@@ -41,24 +41,22 @@ function fitRings(cx: number, cy: number) {
   if (near < Infinity) header!.style.setProperty('--rings-fit', `${(2 * Math.max(0, near - GAP) * 100) / 99}px`);
 }
 
-function setOpen(open: boolean, returnFocus = true): Promise<void> {
-  if (!header || !button || !menu) return Promise.resolve();
+async function setOpen(open: boolean, returnFocus = true) {
+  if (!header || !button || !menu) return;
   const wasOpen = header.hasAttribute('data-open');
   header.toggleAttribute('data-open', open);
   header.toggleAttribute('data-closing', !open && wasOpen);
   if (open) measure();
   button.setAttribute('aria-expanded', String(open));
-  behind().forEach((el) => (el.inert = open));
-  if (open) {
-    menu.querySelector<HTMLElement>('a, button')?.focus();
-    return Promise.resolve();
-  }
-  if (returnFocus) button.focus();
-  if (!wasOpen) return Promise.resolve();
+  if (open) menu.querySelector<HTMLElement>('a, button')?.focus();
+  else if (returnFocus) button.focus();
+  if (open === wasOpen) return;
   const playing = [...header.getAnimations({ subtree: true }), ...(scrim?.getAnimations() ?? [])];
-  return Promise.allSettled(playing.map((a) => a.finished)).then(() => {
-    if (!header.hasAttribute('data-open')) header.removeAttribute('data-closing');
-  });
+  await Promise.allSettled(playing.map((a) => a.finished));
+  if (header.hasAttribute('data-open') !== open) return;
+  header.removeAttribute('data-closing');
+  // Last, as it restyles the whole page: done first, it holds the menu back by a tenth of a second on a phone
+  behind().forEach((el) => (el.inert = open));
 }
 
 button?.addEventListener('click', () => setOpen(!header!.hasAttribute('data-open')));
