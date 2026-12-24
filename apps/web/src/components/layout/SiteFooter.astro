@@ -148,9 +148,26 @@ const socials = [
     border-radius: var(--radius-md);
     color: var(--color-text-secondary);
   }
-  .social:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text-primary);
+  @media (--fine-pointer) {
+    .social:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+  @media (--no-hover) {
+    .foot-link:is(:hover, :active) {
+      text-decoration: underline var(--line-strong) var(--color-accent-line);
+    }
+  }
+  @media (--touch) {
+    .social {
+      transition: background-color var(--duration-base) var(--ease-out);
+    }
+    .social:active {
+      background: var(--color-accent-pressed);
+      color: var(--color-text-primary);
+      transition-duration: 0s;
+    }
   }
   .copy {
     color: var(--color-text-tertiary);

@@ -4,12 +4,13 @@ import SectionHead from '@/components/ui/SectionHead.astro';
 import RichText from '@/components/content/RichText.astro';
 import HomeOrbit from './HomeOrbit.astro';
 import { getHome } from '@/cms/pages';
-import { nodesOf } from '@/cms/richtext';
+import { hasText, nodesOf } from '@/cms/richtext';
 import { langOf } from '@/i18n/languages';
 
 const home = await getHome(langOf(Astro));
 const text = nodesOf(home.about.text);
 const short = nodesOf(home.about.short);
+const hasShort = hasText(short);
 ---
 
 <Band as="section" id="about" tone="raised" labelledby="about-title" class="about">
@@ -17,11 +18,11 @@ const short = nodesOf(home.about.short);
     <HomeOrbit section="about" />
   </Fragment>
   <SectionHead id="about-title" title={home.headings.about} />
-  <div class:list={['cols', { long: short.length > 0 }]}>
+  <div class:list={['cols', { long: hasShort }]}>
     <RichText nodes={text} />
   </div>
-  {short.length > 0 && (
-    <div class="col short">
+  {hasShort && (
+    <div class="short">
       <RichText nodes={short} />
     </div>
   )}
@@ -56,11 +57,6 @@ const short = nodesOf(home.about.short);
     }
     .cols :global(p) {
       break-inside: avoid;
-    }
-  }
-  @media (--phone) {
-    .short {
-      max-width: var(--measure);
     }
   }
 </style>

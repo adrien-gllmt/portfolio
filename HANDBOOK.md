@@ -73,7 +73,7 @@ The CMS has a few more of its own. Run them as `npm run <script> -w @portfolio/c
 
 | Script | What it does |
 | --- | --- |
-| `seed` | fills whatever's still empty with the design's sample content ([more](#sample-content)) |
+| `seed` | adds sample projects and posts where there are none ([more](#first-content-and-samples)) |
 | `migrate:create -- <what-changed>` | writes a migration after a schema change ([more](#changing-the-schema)) |
 | `generate:types` | rewrites `src/payload-types.ts` from the schema; the site builds against it |
 | `generate:importmap` | rewrites the admin's import map, after adding a custom admin component |
@@ -109,7 +109,7 @@ src/
     components/         deco.css: rules the background shapes share
     index.css           the cascade: @layer reset, tokens, base, utilities
   scripts/              what runs in the browser: the menu, popovers, the theme, filterable lists,
-                        the contact form, the scrollbar
+                        the contact form, the scrollbar, what plays once in view
     inline/             the few scripts written straight into a page (the theme before first paint,
                         the language, page switches, the back link...), hashed into its CSP
   cms/                  reads the CMS at build time: the client, an adapter per content type, rich
@@ -144,7 +144,9 @@ src/
   uploads/              a 404 for files nobody uploaded; the pictures' sizes made again when their
                         list changes
   migrations/           the database's migrations, applied as the CMS starts on the server
-  seed/                 the sample content
+  firstContent/         what a new CMS starts with: the site's own texts, and the portfolio's own
+                        project with its pictures
+  seed/                 sample projects and posts, for development and the browser tests
   app/(payload)/        the admin and the API, set up the way Payload's Next.js template does it
   payload-types.ts      the types generated from the schema (generate:types), which the site uses
   env.ts, firstAdmin.ts, mail.ts, preview.ts, rebuild.ts, redirects.ts
@@ -206,8 +208,11 @@ npm run e2e:down   # stops it all and deletes its data
 
 - **What they go through**, on a computer's screen and on a phone's: every page and every link, the
   menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
-  redirects, pictures, drafts and their preview, and accessibility (axe, in both themes). Any error
-  the browser reports fails the test too, like a script blocked by the CSP.
+  redirects, pictures, drafts and their preview, the scrolling animations, and accessibility (axe,
+  in both themes). Any error the browser reports fails the test too, like a script blocked by the
+  CSP.
+- **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
+  goes online with its first content alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
   (`e2e/settings.ts`), so development can keep running next to it. It runs as production does, the
   one that search engines may index.
@@ -256,6 +261,9 @@ recording of the test. Unzipped, it opens with `npx playwright show-report <fold
   wide the picture shows (`shows` in `lib/pictures.ts`, worked out from the layout's tokens). A lazy
   picture also says `auto`, which browsers that know it swap for the room it really gets.
 - **A picture placed somewhere new** needs how wide it shows there (`shows`, `lib/pictures.ts`).
+- **In a write-up**, a figure shows the whole picture in its own shape, with no frame and nothing
+  behind it (`whole` on `Picture`), so a transparent one takes the page's colour. Covers and cards
+  still crop theirs.
 - **The files**: the build copies the ones the pages use into `/_astro/`, as they are
   (`lib/image-service.ts`), named after the picture's last change, so a picture that's been made
   again actually reaches visitors. The preview uses the CMS's own files, and link previews use the
@@ -282,6 +290,11 @@ fields are read in the page's own language only, never falling back to French.
   values come from the palette (`lib/theme.ts`). Fluid tokens use `cqi`, with `<body>` as the size
   container.
 - **Colour**: one marigold per theme. Anything marigold uses the `--color-accent-*` roles.
+- **Hovered and pressed**: on something that stays on the page, a hover look goes in
+  `@media (--fine-pointer)`, as it would stay stuck after a finger's tap. Under a finger
+  (`@media (--touch)`), buttons, chips and icons take `--color-accent-pressed` in their own shape,
+  and links and cards the marigold line they show on hover. The browser's own flash is turned off
+  in `global.css`.
 - **Fonts**: Atkinson Hyperlegible Next and Mono, served with the site through Astro's Fonts API
   (`fonts` in `astro.config.mjs`, with the files from the @fontsource packages: `fonts.mjs`). A face
   only loads when a page uses it, the fallbacks are adjusted to its metrics, and only the regular
@@ -295,6 +308,8 @@ fields are read in the page's own language only, never falling back to French.
   default) and its cover (`cover`), then `WriteUp` lays out its chapters.
 - **Cards** are a single link, the title's, stretched over the whole card (`.card`, `.card-link` in
   `global.css`). A screen reader hears just the title, and the focus ring goes round the card.
+- **A single project on Home** gets the large card (`large`): full width on a tablet, the picture
+  beside the text on a computer. On a phone it's the regular card.
 - **Customising a component**: components read custom properties, with a default where one makes
   sense (`var(--band-bg, …)`, `--pic-ratio`, `--w`, `--mark-w`…). Set them on the class passed in:
   with `scopedStyleStrategy: 'class'`, a parent's scoped styles reach the child it passes a class
@@ -306,10 +321,28 @@ fields are read in the page's own language only, never falling back to French.
 
 ### Motion
 
-Only where it helps: page changes (cross-document view transitions), the menu, popovers, a project
-card's picture growing into its page's cover (and back into the card on the way back), and
-background shapes reacting to scroll (scroll-driven animations, where the browser supports them).
-`prefers-reduced-motion` turns the movement off.
+Only where it helps: page changes (cross-document view transitions), the menu, popovers, the other
+theme spreading from its button, a project card's picture growing into its page's cover (and back
+into the card on the way back), and background shapes reacting to scroll. `prefers-reduced-motion`
+turns the movement off.
+
+Two things play once instead, the first time they come into view: Home's contact circles, drawn like
+the phone menu's, and the empty state's dots. They start as `data-play="off"`, and
+`scripts/in-view.ts` turns that to `on`. Without JavaScript the circles are simply there.
+
+The scrolling ones are plain CSS (`animation-timeline: view()`), for Chrome and Edge 115, Safari 26,
+Firefox 159 and up. In an older browser the shapes are there, just still. `cssTarget` in
+`astro.config.mjs` keeps them working once built: it names the oldest browsers the styles are
+written for, and without it the minifier writes something every browser refuses.
+
+Whatever fades or moves is a picture of its own for the browser to make and keep, and phones feel it
+as the page scrolls. So an animation that plays once lets go at the end (`backwards`, not `both`),
+and on phones a whole branch of the skills comes in as one instead of line by line.
+
+The outlined logo behind the skills is a picture of its own on purpose there (`will-change`). With
+six stroked outlines or more around the screen, Chrome on Android changes the way it smooths edges
+and redraws the whole page in one go, which shows as a slowdown just before the skills. The logo
+has six by itself, so it's kept apart from the page.
 
 ### Accessibility
 
@@ -319,7 +352,7 @@ The bar is WCAG 2.2 AA. In practice:
   (`--target-min`), and for the scrollbar's arrows and thumb;
 - focus is always visible, and there's a skip link, landmarks and labelled regions;
 - filter chips use `aria-pressed`, and counts are announced live;
-- the page behind the open menu goes inert;
+- the page behind the open menu goes inert, once the menu has finished opening;
 - form fields have real labels;
 - background shapes are `aria-hidden` and hidden in forced-colours mode.
 
@@ -356,6 +389,10 @@ Content is written per language, French first, then English, and an empty transl
 French. The list of languages lives in `packages/shared/src/languages.ts` (see
 [Languages](#languages)).
 
+The About text has a second, shorter version for phones, right below it (**Site → Home → About**).
+It's optional, and doesn't fall back to French: without it, phones show the full text of their own
+language.
+
 ### Changing the schema
 
 The schema lives in `src/collections` and `src/globals`. How a change reaches the database depends
@@ -377,11 +414,19 @@ on the environment:
 - **Then update the types** with `npm run generate:types -w @portfolio/cms`. The site builds against
   `src/payload-types.ts`.
 
-### Sample content
+### First content and samples
 
-`npm run seed -w @portfolio/cms` fills whatever's still empty with the design's sample content, in
-French and English. It never overwrites anything and only fills a language where it's empty, so
-it's safe to run again, for example after adding interface strings.
+- **The site's own texts** (the interface, Home, the pages, the experience, the skills, the emails)
+  are in `src/firstContent/`, in French and English. A CMS that starts on an empty database writes
+  them all at once, in development too. From then on they're edited in the admin, and the CMS never
+  writes them again. A text changed there reaches the CMSs already in use through a migration, which
+  only touches it where it's still the old one (`20261222_230958_texts_review.ts`): what was edited
+  in the admin stays.
+- **The portfolio's own project** comes with them (`project.ts`, its pictures in `pictures/`), so a
+  new site has something to show. A CMS already in use doesn't get it.
+- **Sample projects and posts** come from `npm run seed -w @portfolio/cms`, for development and the
+  browser tests. The script also fills the texts that are still empty in a language, for example
+  after adding interface strings. It never overwrites anything, so it's safe to run again.
 
 ### Media
 
@@ -500,13 +545,15 @@ French is the default (at `/`) and English lives under `/en/`. Both apps read th
 
 1. Add a line there: its code, its own name and its regional form
    (`{ code: 'de', name: 'Deutsch', region: 'de-DE' }`).
-2. Restart the CMS. In development, every translated field now has that language, and the empty
+2. Translate the site's own texts in `apps/cms/src/firstContent/texts.ts`: the types ask for the new
+   language there.
+3. Restart the CMS. In development, every translated field now has that language, and the empty
    ones show the French text. Languages are part of the database's schema, though, so staging and
    production need a migration: create it
    (`npm run migrate:create -w @portfolio/cms -- <language>`) and commit it.
-3. Add the language to the 404 map in `apps/web/nginx.conf`, so its missing pages get its own 404
+4. Add the language to the 404 map in `apps/web/nginx.conf`, so its missing pages get its own 404
    (a unit test fails until it's there).
-4. Translate in the admin (the language menu at the top of each document), then rebuild the site.
+5. Translate in the admin (the language menu at the top of each document), then rebuild the site.
 
 Dates, month names and language names come from the browser's `Intl` in each language, so there's
 nothing to translate there. Visitors arriving from elsewhere get the first of their browser's

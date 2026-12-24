@@ -10,7 +10,7 @@ const { heading, text, revolve = false, class: className, ...rest } = Astro.prop
 ---
 
 <div class:list={['empty-state', className]} {...rest}>
-  <svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true" data-revolve={revolve ? 'off' : undefined}>
+  <svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true" data-play={revolve ? 'off' : undefined}>
     {[14, 22, 30, 38, 46].map((r, i) => (
       <circle class:list={['ring', { accent: i === 2 }]} cx="50" cy="50" r={r} />
     ))}
@@ -25,20 +25,7 @@ const { heading, text, revolve = false, class: className, ...rest } = Astro.prop
 </div>
 
 <script>
-  const panels = document.querySelectorAll<SVGSVGElement>('svg[data-revolve="off"]');
-  if (panels.length) {
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          (entry.target as SVGSVGElement).dataset.revolve = 'on';
-          seen.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.6 },
-    );
-    panels.forEach((svg) => seen.observe(svg));
-  }
+  import '@/scripts/in-view';
 </script>
 
 <style>
@@ -73,10 +60,10 @@ const { heading, text, revolve = false, class: className, ...rest } = Astro.prop
     transform-origin: 50% 50%;
   }
   @media (--motion-ok) {
-    [data-revolve='on'] .point {
+    [data-play='on'] .point {
       animation: revolve var(--duration-orbit) var(--ease-in-out) 300ms both;
     }
-    [data-revolve='on'] .inner {
+    [data-play='on'] .inner {
       animation-name: revolve-twice;
     }
   }

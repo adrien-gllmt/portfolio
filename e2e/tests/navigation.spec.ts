@@ -23,6 +23,19 @@ test('the menu on a phone keeps the keyboard inside, and gives it back', async (
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projets');
 });
 
+test('a menu closed while it was still opening leaves the page usable', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'larger screens show its links in the header');
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Menu' });
+  await button.click();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await page
+    .getByRole('banner')
+    .evaluate((header) => Promise.allSettled(header.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await expect(page.locator('main')).not.toHaveAttribute('inert');
+});
+
 test('the header leads everywhere on larger screens', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones have the menu');
   await page.goto('/');

@@ -5,10 +5,15 @@ import { expanded, global, ownText } from './client';
 export async function getHome(lang: Lang) {
   const [home, own] = await Promise.all([
     global<Home>('home', lang),
-    global<Pick<Home, 'meta'>>('home', lang, 1, { ...ownText, 'select[meta]': 'true' }),
+    global<Pick<Home, 'meta' | 'about'>>('home', lang, 1, {
+      ...ownText,
+      'select[meta]': 'true',
+      'select[about][short]': 'true',
+    }),
   ]);
   return {
     ...home,
+    about: { ...home.about, short: own.about?.short },
     meta: own.meta,
     skills: (home.skills?.branches ?? []).map((b) => ({
       name: b.name,

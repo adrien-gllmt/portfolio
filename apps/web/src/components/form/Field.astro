@@ -127,6 +127,15 @@ const describedby = hint ? `${id}-hint` : undefined;
   .tip-btn:focus-visible {
     color: var(--color-text-primary);
   }
+  @media (--touch) {
+    .tip-btn {
+      transition: background-color var(--duration-base) var(--ease-out);
+    }
+    .tip-btn:active {
+      background: var(--color-accent-pressed);
+      transition-duration: 0s;
+    }
+  }
   .tip-text {
     position: absolute;
     bottom: calc(100% + var(--space-1));
@@ -179,6 +188,13 @@ const describedby = hint ? `${id}-hint` : undefined;
   input:hover,
   textarea:hover {
     border-color: var(--color-text-tertiary);
+  }
+  /* The cursor already shows the field in use: the ring does without its dark edge, heavy around a tapped one */
+  @media (--touch) {
+    input:focus-visible,
+    textarea:focus-visible {
+      box-shadow: none;
+    }
   }
   input:user-invalid,
   textarea:user-invalid,

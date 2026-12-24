@@ -17,6 +17,8 @@ function mediaDir(payload: Payload): string {
   return path.resolve((typeof upload === 'object' && upload.staticDir) || slug)
 }
 
+export const markImageSizesMade = (payload: Payload) => fs.writeFile(path.join(mediaDir(payload), MARK), `${LIST}\n`)
+
 export async function remakeImageSizes(payload: Payload): Promise<{ remade: number; failed: number }> {
   const dir = mediaDir(payload)
   const { docs } = await payload.find({ collection: 'media', pagination: false, depth: 0, overrideAccess: true })
@@ -52,7 +54,7 @@ export async function remakeImageSizes(payload: Payload): Promise<{ remade: numb
       await fs.access(file).catch(() => fs.writeFile(file, original))
     }
   }
-  if (failed === 0) await fs.writeFile(path.join(dir, MARK), `${LIST}\n`)
+  if (failed === 0) await markImageSizesMade(payload)
   await logStrayFiles(payload, dir)
   return { remade, failed }
 }

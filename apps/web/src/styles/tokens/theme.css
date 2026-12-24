@@ -17,6 +17,7 @@
   --color-accent-line: var(--marigold-300);
   --color-accent-subtle: var(--marigold-950);
   --color-accent-selection: rgb(255 200 107 / 0.3);
+  --color-accent-pressed: var(--color-accent-selection);
   --color-focus-ring: var(--marigold-300);
   --color-info-fg: var(--steel-300);
   --color-info-subtle: var(--steel-950);
@@ -49,6 +50,7 @@
   --color-accent-line: var(--marigold-400);
   --color-accent-subtle: var(--marigold-50);
   --color-accent-selection: rgb(246 173 59 / 0.4);
+  --color-accent-pressed: var(--color-accent-selection);
   --color-focus-ring: var(--marigold-400);
   --color-info-fg: var(--steel-700);
   --color-info-subtle: var(--steel-200);

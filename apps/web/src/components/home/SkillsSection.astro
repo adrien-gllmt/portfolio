@@ -52,6 +52,12 @@ const home = await getHome(langOf(Astro));
       position: relative;
     }
   }
+  /* A layer of its own: drawn with the page, its outlines make Chrome on Android redraw all of it at once */
+  @media (--phone) and (--touch) {
+    .skills :global(.skills-mark-phone) {
+      will-change: transform;
+    }
+  }
   @media (--tablet-up) {
     .skills :global(.skills-dots),
     .skills :global(.skills-mark) {

@@ -3,29 +3,48 @@ import '@/styles/components/deco.css';
 
 interface Props {
   accent?: number;
-  draw?: 'none' | 'view';
+  draw?: 'none' | 'view' | 'once';
   corner?: boolean;
   class?: string;
 }
 const { accent = 2, draw = 'none', corner = false, class: className } = Astro.props;
 const RINGS = [14, 22, 30, 38, 46];
+const RING_DELAYS = [120, 0, 220, 60, 160];
 ---
 
-<svg
-  class:list={['deco', 'arcs', { 'draw-view': draw === 'view', corner }, className]}
-  viewBox="0 0 100 100"
+<div
+  class:list={['deco', 'arcs', { 'draw-view': draw === 'view', 'draw-once': draw === 'once', corner }, className]}
   aria-hidden="true"
+  data-play={draw === 'once' ? 'off' : undefined}
 >
   {RINGS.map((r, i) => (
-    <circle class:list={['ring', { accent: i === accent }]} cx="50" cy="50" r={r} vector-effect="non-scaling-stroke" />
+    <svg viewBox="0 0 100 100" style={`--ring-delay: ${RING_DELAYS[i]}ms`}>
+      <circle
+        class:list={['ring', { accent: i === accent }]}
+        cx="50"
+        cy="50"
+        r={r}
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
   ))}
-</svg>
+</div>
+
+<script>
+  import '@/scripts/in-view';
+</script>
 
 <style>
   .arcs {
     width: var(--s, 20rem);
-    height: auto;
     aspect-ratio: 1;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
   .corner {
     --s: min(30rem, (hypot(var(--margin), var(--section)) - 16px) / 0.46);
@@ -35,16 +54,33 @@ const RINGS = [14, 22, 30, 38, 46];
   @media (--motion-ok) {
     @supports (animation-timeline: view()) {
       .draw-view {
-        mask-image: conic-gradient(from var(--sweep-from, 0deg), #000 var(--sweep), transparent 0);
+        mask-image: conic-gradient(#000 var(--sweep), transparent 0);
         animation: sweep linear both;
         animation-timeline: view();
         animation-range: entry 0% cover 45%;
       }
     }
+    .draw-once svg {
+      mask-image: conic-gradient(from var(--arc-from, 0deg), #000 var(--sweep), transparent 0);
+      animation: draw-ring 800ms linear var(--ring-delay) backwards;
+    }
+  }
+  @media (--motion-ok) and (--scripting) {
+    [data-play='off'] svg {
+      animation-play-state: paused;
+    }
   }
   @keyframes sweep {
     from {
       --sweep: 0deg;
+    }
+  }
+  @keyframes draw-ring {
+    from {
+      --sweep: 0deg;
+    }
+    to {
+      --sweep: var(--arc-span, 360deg);
     }
   }
 </style>

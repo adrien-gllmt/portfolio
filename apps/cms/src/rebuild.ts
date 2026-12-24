@@ -6,9 +6,10 @@ const DELAY_MS = intEnv('REBUILD_DELAY', 60) * 1000
 const pending = new Set<string>()
 let timer: NodeJS.Timeout | undefined
 
-function schedule(payload: Payload, what: string) {
+function schedule({ payload, context }: PayloadRequest, what: string) {
   const url = process.env.REBUILD_WEBHOOK_URL
-  if (!url) return
+  // The first content is written as a deploy starts the CMS, and that deploy builds the site right after
+  if (!url || context.firstContent) return
   pending.add(what)
   clearTimeout(timer)
   timer = setTimeout(() => void send(payload, url), DELAY_MS)
@@ -63,13 +64,13 @@ export function rebuildOnChange(collection: CollectionConfig): CollectionConfig 
       afterChange: [
         ...(collection.hooks?.afterChange ?? []),
         ({ doc, previousDoc, req }) => {
-          if (published(doc, previousDoc, req, hasDrafts)) schedule(req.payload, collection.slug)
+          if (published(doc, previousDoc, req, hasDrafts)) schedule(req, collection.slug)
         },
       ],
       afterDelete: [
         ...(collection.hooks?.afterDelete ?? []),
         ({ doc, req }) => {
-          if (!hasDrafts || doc?._status === 'published') schedule(req.payload, collection.slug)
+          if (!hasDrafts || doc?._status === 'published') schedule(req, collection.slug)
         },
       ],
     },
@@ -85,7 +86,7 @@ export function rebuildOnGlobalChange(global: GlobalConfig): GlobalConfig {
       afterChange: [
         ...(global.hooks?.afterChange ?? []),
         ({ doc, previousDoc, req }) => {
-          if (published(doc, previousDoc, req, hasDrafts)) schedule(req.payload, global.slug)
+          if (published(doc, previousDoc, req, hasDrafts)) schedule(req, global.slug)
         },
       ],
     },

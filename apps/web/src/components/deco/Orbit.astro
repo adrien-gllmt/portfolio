@@ -1,7 +1,7 @@
 ---
 import '@/styles/components/deco.css';
 
-type Point = [ring: number, dy: number, r: number];
+type Point = [ring: number, angle: number, r: number];
 
 interface Props {
   edge?: 'left' | 'right';
@@ -15,14 +15,28 @@ const H = 900;
 const CY = 450;
 const RINGS = [450, 392, 340, 282, 230, 182];
 const ACCENT = 2;
+/* How far each ring turns while the motif crosses the screen, in degrees; below zero, it goes the other way */
+const TURNS = [130, -210, 170, -300, 240, 360];
+/* Past the screen's edge at rest: the turns bring them in as others leave */
+const BEYOND: Point[] = [
+  [2, -122, 4.5],
+  [2, 122, 4.5],
+  [3, -98, 4.5],
+  [3, 98, 4.5],
+  [4, -102, 4.5],
+  [4, 102, 4.5],
+  [5, -98, 4.5],
+  [5, 102, 4.5],
+  [5, 174, 4.5],
+];
 
 const {
   edge = 'right',
   points = [
-    [0, -380, 6],
-    [3, -60, 4.5],
-    [2, 150, 4.5],
-    [1, 330, 6],
+    [0, -58, 6],
+    [3, -12, 4.5],
+    [2, 26, 4.5],
+    [1, 57, 6],
   ],
   dot = 1,
   class: className,
@@ -30,21 +44,33 @@ const {
 
 const cx = edge === 'right' ? W + 130 : -130;
 const dir = edge === 'right' ? -1 : 1;
-const at = ([ring, dy]: Point) => +(cx + dir * Math.sqrt(RINGS[ring] ** 2 - dy ** 2)).toFixed(1);
+const at = ([ring, angle]: Point) => {
+  const a = (angle * Math.PI) / 180;
+  return {
+    cx: +(cx + dir * RINGS[ring] * Math.cos(a)).toFixed(1),
+    cy: +(CY + RINGS[ring] * Math.sin(a)).toFixed(1),
+  };
+};
 ---
 
 <svg
   class:list={['deco', 'orbit', `orbit--${edge}`, className]}
   viewBox={`0 0 ${W} ${H}`}
   aria-hidden="true"
-  style={`--cx: ${cx}px; --dir: ${dir}`}
+  style={`--cx: ${cx}px`}
 >
   {RINGS.map((r, i) => (
     <circle class:list={['ring', { accent: i === ACCENT }]} cx={cx} cy={CY} r={r} vector-effect="non-scaling-stroke" />
   ))}
   <g class="points" style={`stroke-width: ${6 * dot}`}>
-    {points.map((p) => (
-      <circle cx={at(p)} cy={CY + p[1]} r={+(p[2] * dot).toFixed(2)} />
+    {TURNS.map((turn, i) => (
+      <g class="turning" style={`--turn: ${dir * turn}deg`}>
+        {[...points, ...BEYOND]
+          .filter(([ring]) => ring === i)
+          .map((p) => (
+            <circle {...at(p)} r={+(p[2] * dot).toFixed(2)} />
+          ))}
+      </g>
     ))}
   </g>
 </svg>
@@ -62,24 +88,27 @@ const at = ([ring, dy]: Point) => +(cx + dir * Math.sqrt(RINGS[ring] ** 2 - dy *
   .orbit--left {
     left: var(--offset, 0);
   }
-  .points {
+  .turning {
     transform-box: view-box;
     transform-origin: var(--cx) 450px;
   }
   @media (--motion-ok) {
     @supports (animation-timeline: view()) {
-      .points {
+      .orbit {
+        view-timeline-name: --orbit;
+      }
+      .turning {
         animation: orbit-turn linear both;
-        animation-timeline: view();
+        animation-timeline: --orbit;
       }
     }
   }
   @keyframes orbit-turn {
     from {
-      rotate: calc(var(--dir) * 9deg);
+      rotate: calc(var(--turn) / 2);
     }
     to {
-      rotate: calc(var(--dir) * -9deg);
+      rotate: calc(var(--turn) / -2);
     }
   }
 </style>

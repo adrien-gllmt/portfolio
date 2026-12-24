@@ -9,10 +9,10 @@ export type PageKey = 'home' | 'projects' | 'blog';
 
 export async function getSite(lang: Lang) {
   const site = await global<Site>('site', lang);
-  // A new CMS: Site has required fields, so unsaved it has no author, and there is nothing to build yet
+  // A required field: without it, Site was never saved, and there is nothing to build yet
   if (!site.author)
     throw new Error(
-      'The CMS has no content yet: its Site settings were never saved. Fill it first (in development: `npm run seed -w @portfolio/cms`; on a server: deploy/README.md, "The first deploy").',
+      'The CMS has no texts yet. It writes them as it starts on an empty database: its log says why it couldn’t.',
     );
   return {
     author: site.author,

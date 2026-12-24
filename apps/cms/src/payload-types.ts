@@ -1156,7 +1156,7 @@ export interface Ui {
     minRead: string;
   };
   experience: {
-    now: string;
+    since: string;
     monthsTo: string;
   };
   forms: {
@@ -1423,7 +1423,7 @@ export interface UiSelect<T extends boolean = true> {
   experience?:
     | T
     | {
-        now?: T;
+        since?: T;
         monthsTo?: T;
       };
   forms?:

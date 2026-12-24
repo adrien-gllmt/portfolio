@@ -130,6 +130,17 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
         animation-timeline: view();
         animation-range: entry 10% entry 90%;
       }
+      /* Each element that comes in is a picture of its own to make: one per line slows a phone's scroll */
+      @media (--phone) {
+        ul {
+          animation: grow-in linear both;
+          animation-timeline: view();
+          animation-range: entry 5% entry 60%;
+        }
+        li {
+          animation: none;
+        }
+      }
     }
   }
   @keyframes grow-in {

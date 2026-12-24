@@ -11,6 +11,8 @@ import { langOf } from '@/i18n/languages';
 
 const lang = langOf(Astro);
 const [projects, home, s] = await Promise.all([getProjects(lang), getHome(lang), getUi(lang)]);
+const shown = projects.slice(0, 2);
+const alone = shown.length === 1;
 ---
 
 <Band as="section" labelledby="projects-title">
@@ -19,11 +21,11 @@ const [projects, home, s] = await Promise.all([getProjects(lang), getHome(lang),
     title={home.headings.projects}
     more={projects.length ? { label: s.allProjects, href: pathIn(lang, 'projects/') } : undefined}
   />
-  {projects.length ? (
-    <ul class="cards plain">
-      {projects.slice(0, 2).map((p) => (
+  {shown.length ? (
+    <ul class:list={['cards plain', { alone }]}>
+      {shown.map((p) => (
         <li>
-          <ProjectCard project={p} />
+          <ProjectCard project={p} large={alone} />
         </li>
       ))}
     </ul>
@@ -39,7 +41,7 @@ const [projects, home, s] = await Promise.all([getProjects(lang), getHome(lang),
     gap: var(--space-8) var(--space-6);
   }
   @media (--tablet-up) {
-    .cards {
+    .cards:not(.alone) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

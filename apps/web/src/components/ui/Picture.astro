@@ -9,15 +9,16 @@ interface Props {
   label?: string;
   sizes: string;
   eager?: boolean;
+  whole?: boolean;
   class?: string;
   id?: string;
 }
-const { image, alt: altOverride, label = '', sizes, eager = false, class: className, id } = Astro.props;
+const { image, alt: altOverride, label = '', sizes, eager = false, whole = false, class: className, id } = Astro.props;
 const alt = altOverride ?? image?.alt ?? '';
 const altLang = altOverride === undefined && alt && image?.altLang !== langOf(Astro) ? image?.altLang : undefined;
 ---
 
-<div class:list={['picture', className]} id={id}>
+<div class:list={['picture', { whole: whole && image }, className]} id={id}>
   {image ? (
     <Img class="img" image={image} sizes={sizes} alt={alt} lang={altLang} eager={eager} />
   ) : (
@@ -41,6 +42,26 @@ const altLang = altOverride === undefined && alt && image?.altLang !== langOf(As
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .whole {
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+  }
+  .whole .img {
+    max-height: 45rem;
+    object-fit: contain;
+  }
+  @media (--tablet-up) {
+    .whole {
+      border-radius: var(--radius-md);
+    }
+  }
+  @media (--desktop-up) {
+    .whole {
+      border-radius: var(--radius-lg);
+    }
   }
   .placeholder {
     padding: var(--space-4);

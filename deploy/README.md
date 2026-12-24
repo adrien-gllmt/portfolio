@@ -40,12 +40,17 @@ GitHub environments refuse too. It then waits for the commit's checks
    migrations as it starts. The CMS restarts for a few seconds when its image changes; the admin
    and the contact form wait.
 5. **It builds the site** from the CMS's content, read through the VPN, and **rolls it out**
-   (`deploy.sh <environment> site`): the site runs twice (`web-blue`, `web-green`) and the copies
-   are replaced one at a time, so it never goes down. Then the preview server.
+   (`deploy.sh <environment> site`): the site runs twice, and `web-green` stands in while
+   `web-blue` is replaced, then is replaced too. So it never goes down, and never mixes two
+   versions. Then the preview server.
 6. **It asks the site and the CMS for an answer**, at their real addresses: production's pages over
    the internet, the rest through the VPN.
 
 Runs wait their turn, oldest first: one deploy at a time on the server, and no rebuild is dropped.
+
+There's no cache to clear after a deploy. Browsers ask for each page again, so the next page opened
+is the new version. The files under `/_astro/` (styles, scripts, fonts, pictures) are kept for a
+year, but change name whenever they change.
 
 **Content rebuilds.** Publishing, unpublishing or deleting what the site shows asks for one, a
 minute after the last change: the same workflow, site only, started from the version's tag and built
@@ -70,8 +75,8 @@ any of it means changing both repositories together.
   127.0.0.1, at `CMS_PORT`, `WEB_PORT` and `WEB_PORT_GREEN` (the site's two copies), and
   `PREVIEW_PORT`.
 - **nginx, with HTTPS**, on the environment's two names ([The environments](#the-environments)):
-  - the site's name: everything to the site's two copies, a request one of them refuses tried
-    again on the other;
+  - the site's name: everything to `web-blue`, and to `web-green` only when `web-blue` refuses a
+    request or, under `/_astro/`, doesn't have the file;
   - the CMS's name: `/api/contact` (the contact form, up to 32 KB) and `/api/media/file/` (the
     files the pages link to, read only) to the CMS for everyone, with rate limits, in production
     and in staging once it's opened; `/preview/` to the preview server, the path left as it is;
@@ -267,42 +272,19 @@ request before it's been looked at.
 ### 3. The first deploy
 
 1. **Push the version's tag** ([Releasing, step by step](#releasing-step-by-step)): a candidate's
-   for staging, a release's for production. The CMS starts on an empty database and creates its
-   tables.
-2. **The first account** is created as the CMS starts, from `FIRST_ADMIN_EMAIL` and
-   `FIRST_ADMIN_PASSWORD`, only while there is none. Until an account exists, the admin offers to
-   create one to whoever arrives first (only VPN members reach it, but still): don't leave a new
-   CMS without these set. Once signed in, remove the password secret.
-3. **Content.** An empty CMS can't build the site, so the first deploy stops at the site step. Fill
-   it, then run that deploy again (**Re-run failed jobs**, on its page):
-   - by hand in the admin, or
-   - from another database, e.g. development's: its content only (the migrations made the tables),
-     leaving out accounts, admin preferences and messages, then its uploads. On the PC, with the
-     VPN on (`server` is the server in the SSH config, infra README step 6):
-
-     ```sh
-     docker exec portfolio-dev-postgres-1 pg_dump -U payload -d payload --data-only --disable-triggers \
-       -T 'payload_migrations*' -T 'users*' -T 'payload_preferences*' -T 'payload_locked_documents*' \
-       -T 'messages*' > content.sql
-     scp content.sql server:
-     scp -r apps/cms/media server:media
-     ```
-
-     Then on the server (`ssh server`), hand them to the environment's account and load them as it
-     (here staging):
-
-     ```sh
-     sudo install -m 600 -o portfolio-staging -g portfolio-staging content.sql ~portfolio-staging/
-     sudo cp -r media ~portfolio-staging/ && sudo chown -R portfolio-staging: ~portfolio-staging/media
-     rm -r content.sql media
-     sudo -iu portfolio-staging
-     dc exec -T postgres psql -v ON_ERROR_STOP=1 -U payload -d payload < content.sql
-     tar -c -C media . | dc exec -T cms tar -x -C /data/media
-     rm -r content.sql media
-     ```
-
-     The uploads go in through the CMS's own user, so it owns them (the containers have no
-     privileges to change owners).
+   for staging, a release's for production. The CMS starts on an empty database, where it creates
+   its tables, the first account and the site's own texts: the interface, the pages, the
+   experience, the skills and the emails, in both languages. It also publishes the portfolio's own
+   project. The site goes online straight away with it, saying that posts are on their way.
+2. **The first account** comes from `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_PASSWORD`, and is only
+   created while there is none. Until an account exists, the admin offers to create one to whoever
+   arrives first (only VPN members reach it, but still): don't leave a new CMS without these set.
+   Once signed in, remove the password secret.
+3. **What stays out of the repository** is filled in by hand, in the admin's Site settings: the CVs
+   (Home shows no CV button without one) and the address contact messages are emailed to (without
+   it, they're only kept in the Inbox).
+4. **The other projects, and the posts,** are written in the admin too. The site shows each one a
+   few minutes after it's published.
 
 ## Updates
 

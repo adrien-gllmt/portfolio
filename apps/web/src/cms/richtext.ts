@@ -23,6 +23,9 @@ export const nodesOf = (doc: unknown): RtNode[] => (doc as RtDoc | null | undefi
 
 export const textOf = (node: RtNode): string => node.text ?? (node.children ?? []).map(textOf).join('');
 
+// A text emptied in the CMS keeps an empty paragraph
+export const hasText = (nodes: RtNode[]) => nodes.some((n) => textOf(n).trim() !== '');
+
 const anchor = (text: string) => slugify(text) || 'chapter';
 
 export interface Chapter {

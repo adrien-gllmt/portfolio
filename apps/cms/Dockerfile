@@ -26,6 +26,7 @@ ENV NODE_ENV=production \
 # Owned by root: the server can only write its cache and the uploads
 COPY --from=build /repo/apps/cms/.next/standalone ./
 COPY --from=build /repo/apps/cms/.next/static ./apps/cms/.next/static
+COPY --from=build /repo/apps/cms/src/firstContent/pictures ./apps/cms/src/firstContent/pictures
 RUN mkdir -p apps/cms/.next/cache /data/media && chown node:node apps/cms/.next/cache /data/media
 USER node
 EXPOSE 3000

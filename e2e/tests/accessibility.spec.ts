@@ -49,8 +49,17 @@ const cutOff = (page: Page) =>
     return found;
   });
 
+const paths = [
+  '/',
+  '/projects/',
+  '/projects/portfolio/',
+  `/projects/${content.withPicture}/`,
+  '/blog/',
+  '/blog/post-1/',
+  '/nowhere/',
+];
 for (const lang of ['', '/en']) {
-  for (const path of ['/', '/projects/', `/projects/${content.withPicture}/`, '/blog/', '/blog/post-1/', '/nowhere/']) {
+  for (const path of paths) {
     test(`${lang}${path}`, async ({ page }) => {
       await page.goto(lang + path);
       await check(page);

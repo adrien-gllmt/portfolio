@@ -46,11 +46,24 @@ const s = await getUi(langOf(Astro));
       background-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
   }
-  .theme-toggle:hover {
-    color: var(--color-text-primary);
+  @media (--fine-pointer) {
+    .theme-toggle:hover {
+      color: var(--color-text-primary);
+    }
+    .theme-toggle--icon:hover {
+      background: var(--color-bg-hover);
+    }
   }
-  .theme-toggle--icon:hover {
-    background: var(--color-bg-hover);
+  @media (--touch) {
+    .theme-toggle--labelled {
+      padding-inline: var(--space-3);
+      margin-inline: calc(-1 * var(--space-3));
+    }
+    .theme-toggle:active {
+      background: var(--color-accent-pressed);
+      color: var(--color-text-primary);
+      transition-duration: 0s;
+    }
   }
   .theme-toggle :global(.theme-icon) {
     transition: rotate var(--duration-slow) var(--ease-out);

@@ -107,17 +107,36 @@ const s = await getUi(lang);
       background-color var(--duration-fast) var(--ease-out),
       color var(--duration-fast) var(--ease-out);
   }
-  .lang-btn:hover,
   .lang-btn[aria-expanded='true'] {
     color: var(--color-text-primary);
   }
-  .lang-menu--head .lang-btn:hover,
   .lang-menu--head .lang-btn[aria-expanded='true'] {
     background: var(--color-bg-hover);
   }
   .lang-menu--menu .lang-btn,
   .lang-menu--foot .lang-btn {
     padding: 0;
+  }
+  @media (--fine-pointer) {
+    .lang-btn:hover {
+      color: var(--color-text-primary);
+    }
+    .lang-menu--head .lang-btn:hover {
+      background: var(--color-bg-hover);
+    }
+  }
+  @media (--touch) {
+    .lang-menu--menu .lang-btn,
+    .lang-menu--foot .lang-btn {
+      padding-inline: var(--space-3);
+      margin-inline: calc(-1 * var(--space-3));
+    }
+    .lang-menu .lang-btn:active,
+    .langs a:active {
+      background: var(--color-accent-pressed);
+      color: var(--color-text-primary);
+      transition-duration: 0s;
+    }
   }
   .lang-btn :global(.chev) {
     transition: rotate var(--duration-base) var(--ease-out);

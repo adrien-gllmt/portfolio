@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { chapters, listItems, type RtNode } from '../src/cms/richtext';
+import { chapters, hasText, listItems, type RtNode } from '../src/cms/richtext';
 
 const text = (value: string): RtNode => ({ type: 'text', text: value });
 const heading = (value: string): RtNode => ({ type: 'heading', tag: 'h2', children: [text(value)] });
@@ -35,4 +35,12 @@ test('puts a nested list inside the item it follows', () => {
     [text('first'), nested],
     [text('second')],
   ]);
+});
+
+test('a text emptied in the CMS counts as none', () => {
+  const emptied: RtNode = { type: 'paragraph', children: [] };
+  expect(hasText([])).toBe(false);
+  expect(hasText([emptied])).toBe(false);
+  expect(hasText([emptied, paragraph(' ')])).toBe(false);
+  expect(hasText([emptied, paragraph('Hello')])).toBe(true);
 });

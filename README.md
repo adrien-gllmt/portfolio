@@ -61,7 +61,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
 Then `npm run dev:cms`, and create the account at http://localhost:3000/admin on the first visit.
-In a second terminal, the sample content:
+The CMS starts with the site's own texts. Sample projects and posts come from a second terminal:
 
 ```sh
 npm run seed -w @portfolio/cms

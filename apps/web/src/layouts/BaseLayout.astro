@@ -11,7 +11,7 @@ import type { Seo } from '@/cms/seo';
 import { getPages } from '@/cms/pages';
 import { feedPath, getSite, publicFile, samePageIn, type PageKey } from '@/cms/site';
 import { defaultLang, langOf, languages, regionOf } from '@/i18n/languages';
-import { inlineScript } from '@/lib/csp';
+import { inlineScript, inlineStyle } from '@/lib/csp';
 import { sharePicture } from '@/lib/share';
 import { pageColours } from '@/lib/theme';
 import languageScript from '@/scripts/inline/language.js?raw';
@@ -55,6 +55,8 @@ const share = shareSource && (await sharePicture(shareSource));
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Not in the stylesheet: Chrome may look for it before that has arrived, and then changes page without animation */}
+    <style is:inline set:html={inlineStyle(Astro, '@view-transition{navigation:auto}')}></style>
     <Font cssVariable="--font-sans" preload={[{ weight: 400, style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-mono" />
     <title>{fullTitle}</title>
@@ -130,5 +132,9 @@ const share = shareSource && (await sharePicture(shareSource));
     <Scrollbar />
     {/* The curtain of page changes (global.css) */}
     <div class="page-cover" aria-hidden="true"></div>
+    <script>
+      // iPhones only apply :active on a page that listens to touches
+      document.addEventListener('touchstart', () => {}, { passive: true });
+    </script>
   </body>
 </html>

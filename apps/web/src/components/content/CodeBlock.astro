@@ -94,9 +94,21 @@ const s = await getUi(langOf(Astro));
     font-size: var(--text-small);
     font-weight: var(--weight-medium);
   }
-  .copy:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text-primary);
+  @media (--fine-pointer) {
+    .copy:hover {
+      background: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+  @media (--touch) {
+    .copy {
+      transition: background-color var(--duration-base) var(--ease-out);
+    }
+    .copy:active {
+      background: var(--color-accent-pressed);
+      color: var(--color-text-primary);
+      transition-duration: 0s;
+    }
   }
   .copy > span {
     display: inline-flex;
