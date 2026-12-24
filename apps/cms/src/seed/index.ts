@@ -1,5 +1,5 @@
 import { defaultLanguage, type LanguageCode, languages } from '@portfolio/shared/languages'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 
 import { fillTexts } from '../firstContent'
 import config from '../payload.config'
@@ -9,7 +9,8 @@ const payload = await getPayload({ config })
 const LOCALES = languages.map((l) => l.code)
 const log = (msg: string) => payload.logger.info(`seed: ${msg}`)
 
-const isEmpty = async (collection: 'projects' | 'posts') => (await payload.count({ collection })).totalDocs === 0
+const none = async (collection: 'projects' | 'posts', where?: Where) =>
+  (await payload.count({ collection, where })).totalDocs === 0
 
 const idsOf = async (collection: 'technologies' | 'topics') => {
   const { docs } = await payload.find({ collection, pagination: false, depth: 0 })
@@ -26,7 +27,7 @@ const projectText = (p: (typeof content.projects)[number], locale: LanguageCode)
   summary: content.projectSummary[locale],
   story: content.sampleStory(locale),
 })
-if (await isEmpty('projects')) {
+if (await none('projects', { slug: { in: content.projects.map((p) => p.slug) } })) {
   for (const p of content.projects) {
     await payload.create({
       collection: 'projects',
@@ -67,7 +68,7 @@ for (const locale of LOCALES) {
   if (n) log(`projects in ${locale}: ${n}`)
 }
 
-if (await isEmpty('posts')) {
+if (await none('posts')) {
   for (const [i, post] of content.posts.entries()) {
     await payload.create({
       collection: 'posts',

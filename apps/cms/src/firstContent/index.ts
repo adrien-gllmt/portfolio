@@ -1,7 +1,9 @@
+import path from 'node:path'
 import { defaultLanguage, type LanguageCode, languages } from '@portfolio/shared/languages'
 import type { Payload, PayloadRequest } from 'payload'
 
 import { strings as uiEn } from '../globals/UI'
+import { type Picture, type PictureIds, pictures, project, story } from './project'
 import * as texts from './texts'
 
 type Localized = Record<LanguageCode, string>
@@ -10,6 +12,7 @@ type Request = Partial<PayloadRequest>
 type Ids = (slugs: string[]) => number[]
 
 const LOCALES = languages.map((l) => l.code)
+const TRANSLATIONS = LOCALES.filter((l) => l !== defaultLanguage)
 const uiText: Record<LanguageCode, Groups> = { fr: texts.uiFr, en: uiEn }
 
 const pick = <K extends string>(group: Record<K, Localized>, locale: LanguageCode) =>
@@ -26,22 +29,25 @@ const own = (req: Request, locale: LanguageCode = defaultLanguage) => ({
   req: { ...req },
 })
 
-export async function createFirstContent(payload: Payload) {
+export async function createFirstContent(payload: Payload): Promise<boolean> {
   const site = await payload.findGlobal({ slug: 'site', depth: 0 })
   // A required field: only a new CMS, where Site was never saved, has none
-  if (site.author) return
+  if (site.author) return false
   const transactionID = (await payload.db.beginTransaction()) ?? undefined
   try {
-    await fillTexts(payload, { transactionID, context: { firstContent: true } })
+    const req = { transactionID, context: { firstContent: true } }
+    const ids = await fillTexts(payload, req)
+    await addProject(payload, req, ids)
     if (transactionID) await payload.db.commitTransaction(transactionID)
   } catch (err) {
     if (transactionID) await payload.db.rollbackTransaction(transactionID)
     throw err
   }
   payload.logger.info('first content: created')
+  return true
 }
 
-export async function fillTexts(payload: Payload, req: Request = {}) {
+export async function fillTexts(payload: Payload, req: Request = {}): Promise<Ids> {
   const ids = await fillTechnologies(payload, req)
   await fillTopics(payload, req)
   await fillExperience(payload, req, ids)
@@ -52,6 +58,7 @@ export async function fillTexts(payload: Payload, req: Request = {}) {
     await fillEmails(payload, req, locale)
     await fillInterface(payload, req, locale)
   }
+  return ids
 }
 
 async function fillTechnologies(payload: Payload, req: Request): Promise<Ids> {
@@ -170,6 +177,44 @@ async function fillInterface(payload: Payload, req: Request, locale: LanguageCod
   if (groups.every(([group, entries]) => Object.keys(entries).every((key) => ui[group]?.[key]))) return
   const data = Object.fromEntries(groups.map(([group, entries]) => [group, { ...entries, ...present(ui[group]) }]))
   await payload.updateGlobal({ slug: 'ui', data, ...own(req, locale) })
+}
+
+async function addProject(payload: Payload, req: Request, ids: Ids) {
+  const pictureIds = {} as PictureIds
+  for (const name of Object.keys(pictures) as (keyof PictureIds)[]) {
+    pictureIds[name] = await addPicture(payload, req, pictures[name])
+  }
+  const { title, summary, technologies, ...shared } = project
+  const written = (locale: LanguageCode) => ({
+    _status: 'published' as const,
+    ...pick({ title, summary }, locale),
+    story: story(locale, pictureIds),
+  })
+  const { id } = await payload.create({
+    collection: 'projects',
+    data: { ...shared, ...written(defaultLanguage), cover: pictureIds.cover, technologies: ids(technologies) },
+    ...own(req),
+  })
+  for (const locale of TRANSLATIONS) {
+    await payload.update({ collection: 'projects', id, data: written(locale), ...own(req, locale) })
+  }
+}
+
+async function addPicture(payload: Payload, req: Request, { file, alt }: Picture): Promise<number> {
+  const { id } = await payload.create({
+    collection: 'media',
+    data: alt ? { alt: alt[defaultLanguage] } : { decorative: true },
+    filePath: path.resolve('src/firstContent/pictures', file),
+    // A first start that failed may have left it on the disk
+    overwriteExistingFiles: true,
+    ...own(req),
+  })
+  if (alt) {
+    for (const locale of TRANSLATIONS) {
+      await payload.update({ collection: 'media', id, data: { alt: alt[locale] }, ...own(req, locale) })
+    }
+  }
+  return id
 }
 
 const present = (group: Record<string, string> = {}) =>

@@ -1,9 +1,7 @@
 import type { LanguageCode } from '@portfolio/shared/languages'
 
 import { block, doc, h2, p, ul } from '../firstContent/lexical'
-
-type L<T = string> = Record<LanguageCode, T>
-const t = (fr: string, en: string): L => ({ fr, en })
+import { type L, t } from '../firstContent/texts'
 
 const LOREM = [
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur ac est sodales, dignissim felis vitae, rutrum orci. Sed et tortor neque. Nulla in luctus quam. Aliquam ut ultrices turpis. Integer a pulvinar turpis. Proin auctor tristique nibh, vel eleifend leo.',
