@@ -144,7 +144,8 @@ src/
   uploads/              a 404 for files nobody uploaded; the pictures' sizes made again when their
                         list changes
   migrations/           the database's migrations, applied as the CMS starts on the server
-  firstContent/         the site's own texts, which a new CMS starts with
+  firstContent/         what a new CMS starts with: the site's own texts, and the portfolio's own
+                        project with its pictures
   seed/                 sample projects and posts, for development and the browser tests
   app/(payload)/        the admin and the API, set up the way Payload's Next.js template does it
   payload-types.ts      the types generated from the schema (generate:types), which the site uses
@@ -211,7 +212,7 @@ npm run e2e:down   # stops it all and deletes its data
   in both themes). Any error the browser reports fails the test too, like a script blocked by the
   CSP.
 - **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
-  goes online with its own texts alone, then with the sample content.
+  goes online with its first content alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
   (`e2e/settings.ts`), so development can keep running next to it. It runs as production does, the
   one that search engines may index.
@@ -260,6 +261,9 @@ recording of the test. Unzipped, it opens with `npx playwright show-report <fold
   wide the picture shows (`shows` in `lib/pictures.ts`, worked out from the layout's tokens). A lazy
   picture also says `auto`, which browsers that know it swap for the room it really gets.
 - **A picture placed somewhere new** needs how wide it shows there (`shows`, `lib/pictures.ts`).
+- **In a write-up**, a figure shows the whole picture in its own shape, with no frame and nothing
+  behind it (`whole` on `Picture`), so a transparent one takes the page's colour. Covers and cards
+  still crop theirs.
 - **The files**: the build copies the ones the pages use into `/_astro/`, as they are
   (`lib/image-service.ts`), named after the picture's last change, so a picture that's been made
   again actually reaches visitors. The preview uses the CMS's own files, and link previews use the
@@ -418,6 +422,8 @@ on the environment:
   writes them again. A text changed there reaches the CMSs already in use through a migration, which
   only touches it where it's still the old one (`20261222_230958_texts_review.ts`): what was edited
   in the admin stays.
+- **The portfolio's own project** comes with them (`project.ts`, its pictures in `pictures/`), so a
+  new site has something to show. A CMS already in use doesn't get it.
 - **Sample projects and posts** come from `npm run seed -w @portfolio/cms`, for development and the
   browser tests. The script also fills the texts that are still empty in a language, for example
   after adding interface strings. It never overwrites anything, so it's safe to run again.

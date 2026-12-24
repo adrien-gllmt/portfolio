@@ -40,9 +40,9 @@ const { chapters, lang } = Astro.props;
   }
   .chapter > :global(.blk),
   .chapter > :global(.blk) + :global(*) {
-    margin-top: var(--space-8);
+    margin-top: var(--group);
   }
-  .chapter > :global(:not(.wide)) {
-    max-width: var(--measure);
+  .chapter :global(:is(p, li, blockquote)) {
+    text-align: justify;
   }
 </style>

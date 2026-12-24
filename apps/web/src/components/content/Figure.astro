@@ -10,15 +10,12 @@ interface Props {
 const { image, caption } = Astro.props;
 ---
 
-<figure class="figure">
-  <Picture image={image} label={caption} sizes={shows.column} />
+<figure>
+  <Picture image={image} label={caption} sizes={shows.column} whole />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
-  .figure {
-    --pic-ratio: 16 / 10;
-  }
   figcaption {
     margin-top: var(--space-3);
     font-size: var(--text-compact);

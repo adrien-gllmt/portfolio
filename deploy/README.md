@@ -274,8 +274,8 @@ request before it's been looked at.
 1. **Push the version's tag** ([Releasing, step by step](#releasing-step-by-step)): a candidate's
    for staging, a release's for production. The CMS starts on an empty database, where it creates
    its tables, the first account and the site's own texts: the interface, the pages, the
-   experience, the skills and the emails, in both languages. The site goes online straight away,
-   saying that projects and posts are on their way.
+   experience, the skills and the emails, in both languages. It also publishes the portfolio's own
+   project. The site goes online straight away with it, saying that posts are on their way.
 2. **The first account** comes from `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_PASSWORD`, and is only
    created while there is none. Until an account exists, the admin offers to create one to whoever
    arrives first (only VPN members reach it, but still): don't leave a new CMS without these set.
@@ -283,8 +283,8 @@ request before it's been looked at.
 3. **What stays out of the repository** is filled in by hand, in the admin's Site settings: the CVs
    (Home shows no CV button without one) and the address contact messages are emailed to (without
    it, they're only kept in the Inbox).
-4. **Projects and posts** are written in the admin too. The site shows each one a few minutes after
-   it's published.
+4. **The other projects, and the posts,** are written in the admin too. The site shows each one a
+   few minutes after it's published.
 
 ## Updates
 

@@ -2,8 +2,8 @@ import type { LanguageCode } from '@portfolio/shared/languages'
 
 import { doc, p } from './lexical'
 
-type L<T = string> = Record<LanguageCode, T>
-const t = (fr: string, en: string): L => ({ fr, en })
+export type L<T = string> = Record<LanguageCode, T>
+export const t = (fr: string, en: string): L => ({ fr, en })
 
 export const technologies: { name: string; slug: string; kind: 'language' | 'framework' | 'tool' | 'design' }[] = [
   { name: 'JS/TS', slug: 'jsts', kind: 'language' },
@@ -22,11 +22,14 @@ export const technologies: { name: string; slug: string; kind: 'language' | 'fra
   { name: 'Adonis', slug: 'adonis', kind: 'framework' },
   { name: 'Spring Boot', slug: 'spring-boot', kind: 'framework' },
   { name: 'Next.js', slug: 'nextjs', kind: 'framework' },
+  { name: 'Astro', slug: 'astro', kind: 'framework' },
+  { name: 'Payload', slug: 'payload', kind: 'framework' },
   { name: 'Claude', slug: 'claude', kind: 'tool' },
   { name: 'Git', slug: 'git', kind: 'tool' },
   { name: 'Docker', slug: 'docker', kind: 'tool' },
   { name: 'MySQL', slug: 'mysql', kind: 'tool' },
   { name: 'SQL Server', slug: 'sql-server', kind: 'tool' },
+  { name: 'PostgreSQL', slug: 'postgresql', kind: 'tool' },
   { name: 'GitLab', slug: 'gitlab', kind: 'tool' },
   { name: 'Kubernetes', slug: 'kubernetes', kind: 'tool' },
   { name: 'Debian', slug: 'debian', kind: 'tool' },
