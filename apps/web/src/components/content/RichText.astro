@@ -58,13 +58,13 @@ const blockOf = (n: RtNode) => n.fields as BlockFields | undefined;
         );
       if (b?.blockType === 'figure')
         return (
-          <div class="blk wide">
+          <div class="blk">
             <Figure image={image(b.image)} caption={b.caption ?? ''} />
           </div>
         );
       if (b?.blockType === 'code')
         return (
-          <div class="blk wide">
+          <div class="blk">
             <CodeBlock file={b.file ?? ''} code={b.code ?? ''} language={b.language ?? undefined} />
           </div>
         );

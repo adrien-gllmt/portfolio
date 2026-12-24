@@ -260,6 +260,9 @@ recording of the test. Unzipped, it opens with `npx playwright show-report <fold
   wide the picture shows (`shows` in `lib/pictures.ts`, worked out from the layout's tokens). A lazy
   picture also says `auto`, which browsers that know it swap for the room it really gets.
 - **A picture placed somewhere new** needs how wide it shows there (`shows`, `lib/pictures.ts`).
+- **In a write-up**, a figure shows the whole picture in its own shape, with no frame and nothing
+  behind it (`whole` on `Picture`), so a transparent one takes the page's colour. Covers and cards
+  still crop theirs.
 - **The files**: the build copies the ones the pages use into `/_astro/`, as they are
   (`lib/image-service.ts`), named after the picture's last change, so a picture that's been made
   again actually reaches visitors. The preview uses the CMS's own files, and link previews use the
