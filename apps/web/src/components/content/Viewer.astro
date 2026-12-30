@@ -467,7 +467,10 @@ const small = await Promise.all(
     .tip::before {
       content: '';
       position: absolute;
-      inset: calc(-1 * var(--space-2) - var(--line)) 0 100%;
+      bottom: 100%;
+      left: 0;
+      width: 100%;
+      height: var(--space-3);
     }
     .button:is(:hover, :focus-visible) .tip {
       opacity: 1;
@@ -696,21 +699,18 @@ const small = await Promise.all(
   @media (--phone) and (--low) {
     .viewer {
       --edge: var(--space-2);
-      --side: calc(2 * var(--edge) + var(--plate));
-      --top: var(--side);
-      --bottom: var(--edge);
+      --side: 4.25rem;
+      --top: 4.25rem;
+      --bottom: var(--space-2);
     }
     .zoom {
-      top: var(--edge);
-      right: auto;
-      bottom: auto;
-      left: 50%;
-      translate: -50% 0;
+      inset: var(--edge) 0 auto;
+      width: fit-content;
+      margin: auto;
     }
     .count {
       margin: 0 0 0 var(--space-1);
       font-size: var(--text-small);
-      word-spacing: -0.15em;
     }
     .what[data-said] {
       z-index: 1;
