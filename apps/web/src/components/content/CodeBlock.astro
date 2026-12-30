@@ -74,14 +74,16 @@ const s = await getUi(langOf(Astro));
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: var(--target);
+    min-height: var(--target);
     padding-left: var(--space-4);
     border-bottom: var(--line) solid var(--color-border-subtle);
     font-family: var(--font-mono);
     font-size: var(--text-meta);
     color: var(--color-text-tertiary);
+    overflow-wrap: anywhere;
   }
   .copy {
+    flex: none;
     display: inline-flex;
     align-items: center;
     height: var(--target);

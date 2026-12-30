@@ -14,7 +14,7 @@ import { langOf, regionOf } from '@/i18n/languages';
 const lang = langOf(Astro);
 const [home, s] = await Promise.all([getHome(lang), getUi(lang)]);
 const c = home.contact;
-const nowrap = (text: string) => text.replace(/ /g, ' ').replace(/([?.!]) /g, '$1 ');
+const sentences = (text: string) => text.split(/(?<=[?.!])\s+/);
 const lead = (text: string) => {
   const m = text.match(/^(.+?[.!?])\s+(.+)$/s);
   return m ? { lead: m[1], rest: m[2] } : { lead: text, rest: '' };
@@ -40,7 +40,14 @@ const strings = {
   <SectionHead id="contact-title" title={home.headings.contact} />
   <div class="cols">
     <div class="opener">
-      <p class="question text-subheading">{nowrap(c.question)}</p>
+      <p class="question text-subheading">
+        {sentences(c.question).map((sentence, i) => (
+          <>
+            {i > 0 && ' '}
+            <span class="sentence">{sentence}</span>
+          </>
+        ))}
+      </p>
       {c.sub && <p class="sub">{c.sub}</p>}
     </div>
     <form
@@ -133,6 +140,9 @@ const strings = {
   }
   .opener {
     max-width: 26rem;
+  }
+  .sentence {
+    display: inline-block;
   }
   .sub {
     margin-top: var(--space-3);

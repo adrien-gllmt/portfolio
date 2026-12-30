@@ -59,6 +59,11 @@
   --z-cover: 60;
 }
 
+@media (--phone-zoomed) {
+  :root {
+    --gutter: var(--space-3);
+  }
+}
 @media (--tablet) {
   :root {
     --col: 46rem;
