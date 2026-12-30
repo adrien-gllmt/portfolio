@@ -27,7 +27,7 @@ function read(pattern: RegExp): number[] {
 const [col] = read(/--col:\s*([\d.]+)rem;/);
 const [tabletCol] = read(/@media \(--tablet\)\s*\{[^}]*--col:\s*([\d.]+)rem;/);
 const [gap] = read(/--space-6:\s*([\d.]+)rem;/);
-const [base, slopeCqi] = read(/--gutter:\s*clamp\([\d.]+rem,\s*([\d.]+)rem\s*\+\s*([\d.]+)cqi/);
+const [base, slopeCqi] = read(/--gutter:[^;]*clamp\([\d.]+rem,\s*([\d.]+)rem\s*\+\s*([\d.]+)cqi/);
 const slope = slopeCqi / 100;
 
 const round = (n: number) => Math.round(n * 100) / 100;

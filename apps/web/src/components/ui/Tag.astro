@@ -13,7 +13,7 @@ const { class: className } = Astro.props;
   .tag {
     display: inline-flex;
     align-items: center;
-    height: 1.75rem;
+    min-height: 1.75rem;
     padding: 0 var(--space-2);
     border: var(--line) solid var(--color-border-subtle);
     border-radius: var(--radius-sm);
@@ -21,6 +21,6 @@ const { class: className } = Astro.props;
     font-size: var(--text-meta);
     line-height: var(--leading-meta);
     color: var(--color-text-secondary);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 </style>

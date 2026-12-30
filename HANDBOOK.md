@@ -350,6 +350,9 @@ The bar is WCAG 2.2 AA. In practice:
 
 - targets are 44px, or 24px for a control inside a line of text, like a field's tip button
   (`--target-min`), and for the scrollbar's arrows and thumb;
+- text at twice its size still fits in the page, whichever way it grows: its letters alone (a phone's
+  text size, in the browsers built into apps), the base size (a computer's browser setting) or the
+  whole page (the browser's zoom);
 - focus is always visible, and there's a skip link, landmarks and labelled regions;
 - filter chips use `aria-pressed`, and counts are announced live;
 - the page behind the open menu goes inert, once the menu has finished opening;
