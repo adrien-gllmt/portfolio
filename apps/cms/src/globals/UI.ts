@@ -56,6 +56,20 @@ export const strings: Record<string, Record<string, string>> = {
     copyFailed: 'Couldn’t copy',
     minRead: 'min read',
   },
+  viewer: {
+    pictures: 'Pictures',
+    picture: 'Picture',
+    enlarge: 'Enlarge',
+    prevPicture: 'Previous picture',
+    nextPicture: 'Next picture',
+    download: 'Download',
+    shareLink: 'Share the link',
+    linkCopied: 'Link copied',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    zoomFit: 'Fit to the screen',
+    closeViewer: 'Close',
+  },
   experience: {
     since: 'since',
     monthsTo: 'to',
@@ -79,6 +93,7 @@ const groupLabels: Record<string, string> = {
   navigation: 'Navigation and header',
   lists: 'Lists and filters',
   writeUps: 'Projects and posts',
+  viewer: 'Picture viewer',
   experience: 'Experience dates (“Since 2025”, “Oct to Aug”)',
   forms: 'Forms',
 }

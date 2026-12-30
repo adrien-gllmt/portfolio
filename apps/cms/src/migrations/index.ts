@@ -9,6 +9,7 @@ import * as migration_20261221_003148_image_sizes from './20261221_003148_image_
 import * as migration_20261221_165414_redirects from './20261221_165414_redirects';
 import * as migration_20261222_230958_texts_review from './20261222_230958_texts_review';
 import * as migration_20261223_203851_about_text_on_phones from './20261223_203851_about_text_on_phones';
+import * as migration_20261230_145927_picture_viewer from './20261230_145927_picture_viewer';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261223_203851_about_text_on_phones.up,
     down: migration_20261223_203851_about_text_on_phones.down,
-    name: '20261223_203851_about_text_on_phones'
+    name: '20261223_203851_about_text_on_phones',
+  },
+  {
+    up: migration_20261230_145927_picture_viewer.up,
+    down: migration_20261230_145927_picture_viewer.down,
+    name: '20261230_145927_picture_viewer'
   },
 ];
