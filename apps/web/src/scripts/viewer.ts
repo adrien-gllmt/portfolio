@@ -40,6 +40,7 @@ const stage = createStage(dialog.querySelector('[data-stage]')!, dialog.querySel
   zoomed: () => controls.showZoom(stage.zoom, !stage.isZoomed, stage.isClosest),
   hasNeighbour: (side) => pictures[current + side] !== undefined,
   swiped: (side) => go(current + side),
+  pressed: () => controls.sayZoom(),
   pressedAround: () => close(),
 });
 
@@ -167,9 +168,16 @@ links.forEach((link, n) => {
   });
 });
 
-const zooms: Record<string, () => void> = { in: stage.zoomIn, out: stage.zoomOut, fit: stage.zoomBack };
+const zooms = { in: stage.zoomIn, out: stage.zoomOut, fit: stage.zoomBack };
+function zoom(how: keyof typeof zooms) {
+  zooms[how]();
+  controls.sayZoom();
+}
 all('step').forEach((arrow) => arrow.addEventListener('click', () => go(current + Number(arrow.dataset.step))));
-all('zoom').forEach((button) => button.addEventListener('click', zooms[button.dataset.zoom!]));
+all('zoom').forEach((button) => {
+  const how = button.dataset.zoom as keyof typeof zooms;
+  button.addEventListener('click', () => zoom(how));
+});
 all('close').forEach((button) => button.addEventListener('click', () => close()));
 thumbs.forEach((thumb, n) => thumb.addEventListener('click', () => go(n)));
 
@@ -178,12 +186,14 @@ const keys: Record<string, () => unknown> = {
   ArrowRight: () => (stage.isZoomed ? stage.move({ x: -PAN, y: 0 }) : go(current + 1)),
   ArrowUp: () => stage.isZoomed && stage.move({ x: 0, y: PAN }),
   ArrowDown: () => stage.isZoomed && stage.move({ x: 0, y: -PAN }),
-  '+': stage.zoomIn,
-  '=': stage.zoomIn,
-  '-': stage.zoomOut,
-  '0': stage.zoomBack,
+  '+': () => zoom('in'),
+  '=': () => zoom('in'),
+  '-': () => zoom('out'),
+  '0': () => zoom('fit'),
 };
 dialog.addEventListener('keydown', (e) => {
+  // A tooltip covers the top of the picture: it goes first
+  if (e.key === 'Escape' && controls.hideTip()) e.preventDefault();
   if (!(e.key in keys) || e.ctrlKey || e.metaKey || e.altKey) return;
   e.preventDefault();
   keys[e.key]();

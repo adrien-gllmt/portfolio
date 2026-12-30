@@ -4,14 +4,18 @@ import { expect, test } from '../test.ts';
 
 const path = '/projects/portfolio/';
 const files = ['portfolio-old-new.webp', 'portfolio-palette-fonts.webp', 'portfolio-server.webp'];
+const descriptions = [/Quatre pages du portfolio côte à côte/, /Les couleurs du site/, /Schéma du serveur/];
 const second = '#image-2-portfolio-palette-fonts';
 
 const inText = (page: Page) => page.getByRole('main').getByRole('button', { name: 'Agrandir' });
 const viewer = (page: Page) => page.getByRole('dialog', { name: 'Images' });
 const button = (page: Page, name: string) => viewer(page).getByRole('button', { name, exact: true });
 const shown = (page: Page) => viewer(page).getByRole('img');
+const small = (page: Page, n: number) => viewer(page).getByRole('button', { name: descriptions[n - 1] });
 const shows = (page: Page, n: number) =>
-  expect(viewer(page).getByRole('status')).toHaveText(`Image ${n} sur ${files.length}, ${files[n - 1]}`);
+  expect(viewer(page).getByRole('status')).toHaveText(
+    new RegExp(`^Image ${n} sur ${files.length}, ${descriptions[n - 1].source}`),
+  );
 /** The picture's width, once it has stopped moving. */
 const width = (page: Page) =>
   shown(page).evaluate(async (el) => {
@@ -29,7 +33,7 @@ test('a picture opens above the page and leads to the others, then the page is a
   await button(page, 'Image suivante').click();
   await shows(page, 3);
   await expect(button(page, 'Image suivante')).toBeDisabled();
-  await button(page, files[0]).click();
+  await small(page, 1).click();
   await shows(page, 1);
   await expect(button(page, 'Image précédente')).toBeDisabled();
   await page.keyboard.press('ArrowRight');
@@ -43,14 +47,15 @@ test('a picture opens above the page and leads to the others, then the page is a
   await expect(inText(page).nth(1)).toBeFocused();
 });
 
-for (const [lang, close] of [
-  ['', 'Fermer'],
-  ['/en', 'Close'],
-]) {
+for (const [lang, close, description] of [
+  ['', 'Fermer', descriptions[1]],
+  ['/en', 'Close', /The site’s colours/],
+] as const) {
   test(`a shared link opens ${lang}${path} on its picture`, async ({ page }) => {
     await page.goto(lang + path + second);
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByRole('status')).toContainText(files[1]);
+    await expect(dialog.getByRole('status')).toHaveText(description);
+    await expect(dialog.getByRole('link')).toHaveAttribute('download', files[1]);
     await dialog.getByRole('button', { name: close, exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(lang + path);
@@ -76,6 +81,7 @@ test('zooms with its buttons, and at a press on the picture', async ({ page }) =
   const fitted = await width(page);
   await button(page, 'Zoomer').click();
   expect(await width(page)).toBeGreaterThan(fitted * 1.05);
+  await expect(viewer(page).getByRole('status'), 'says the zoom').toHaveText(/^\d+\s%$/);
   await button(page, 'Dézoomer').click();
   expect(await width(page)).toBeCloseTo(fitted, 0);
   await expect(button(page, 'Dézoomer')).toBeDisabled();
@@ -83,9 +89,41 @@ test('zooms with its buttons, and at a press on the picture', async ({ page }) =
   await shown(page).click();
   expect(await width(page)).toBeGreaterThan(fitted * 1.05);
   // From one picture to the next, the zoom starts again
-  await button(page, files[2]).click();
+  await small(page, 3).click();
   await shows(page, 3);
   await expect(button(page, 'Dézoomer')).toBeDisabled();
+});
+
+test('Escape puts a tooltip away before it closes the viewer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'tooltips are for a mouse');
+  await page.goto(path + second);
+  await viewer(page).getByRole('link', { name: 'Télécharger' }).hover();
+  const tooltip = viewer(page).getByText('Télécharger', { exact: true });
+  await expect(tooltip).toBeVisible();
+  await tooltip.hover();
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+  await expect(viewer(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer(page)).toBeHidden();
+});
+
+test('with the browser zoomed to 400 %, the picture stays clear of the buttons and readable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto(path + second);
+  await shows(page, 2);
+  expect(await width(page)).toBeGreaterThan(150);
+  const picture = (await shown(page).boundingBox())!;
+  for (const control of await viewer(page).locator('a:visible, button:visible').all()) {
+    const box = (await control.boundingBox())!;
+    const isClear =
+      box.x + box.width <= picture.x ||
+      box.x >= picture.x + picture.width ||
+      box.y + box.height <= picture.y ||
+      box.y >= picture.y + picture.height;
+    expect.soft(isClear, `${await control.getAttribute('aria-label')} is clear of the picture`).toBe(true);
+  }
 });
 
 test('the original is downloaded under its own name', async ({ page }) => {

@@ -29,6 +29,7 @@ interface Events {
   zoomed: () => void;
   swiped: (side: 1 | -1) => void;
   hasNeighbour: (side: 1 | -1) => boolean;
+  pressed: () => void;
   pressedAround: () => void;
 }
 
@@ -226,7 +227,10 @@ export function createStage(stage: HTMLElement, room: HTMLElement, on: Events) {
     const at = { x: e.clientX, y: e.clientY };
     const { left, right, top, bottom } = shown.el.getBoundingClientRect();
     if (at.x < left || at.x > right || at.y < top || at.y > bottom) on.pressedAround();
-    else zoomTo(isZoomed() ? fitted : pressedZoom(fitted, isTouch), at);
+    else {
+      zoomTo(isZoomed() ? fitted : pressedZoom(fitted, isTouch), at);
+      on.pressed();
+    }
   }
 
   stage.addEventListener('pointerdown', (e) => {

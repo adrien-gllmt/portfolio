@@ -290,7 +290,9 @@ A click on a picture in a write-up opens it above the page. That's `Viewer.astro
 - **The download is the original**, copied into the build with the other sizes. It keeps what the
   camera wrote in it, which can include where a photo was taken. The other sizes keep none of it.
 - **The name shown is the file's.** A long one fades out just before its extension, and slides to
-  show its end under the mouse.
+  show its end under the mouse. Screen readers get the picture's alt text instead.
+- **In a low, narrow window**, like a browser zoomed to 400 %, all the buttons but the arrows share
+  one row at the top, and the picture gets the rest.
 - **The scripts**: `viewer.ts` opens and closes it and follows the address, `viewer-stage.ts` holds
   the picture (loading, zoom, fingers), and `viewer-controls.ts` everything around it. Without
   JavaScript, the picture is a link to its own file.
@@ -377,8 +379,8 @@ The bar is WCAG 2.2 AA. In practice:
 - focus is always visible, and there's a skip link, landmarks and labelled regions;
 - filter chips use `aria-pressed`, and counts are announced live;
 - the page behind the open menu goes inert, once the menu has finished opening;
-- the picture viewer works from the keyboard (arrows, `+`, `-`, `0`, Escape), says which picture is
-  open, and gives the focus back to the picture in the text;
+- the picture viewer works from the keyboard (arrows, `+`, `-`, `0`, Escape), says what each picture
+  shows and how far it's zoomed, and gives the focus back to the picture in the text;
 - form fields have real labels;
 - background shapes are `aria-hidden` and hidden in forced-colours mode.
 

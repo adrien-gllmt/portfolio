@@ -13,6 +13,11 @@ const { pictures } = Astro.props;
 const lang = langOf(Astro);
 const s = await getUi(lang);
 const several = pictures.length > 1;
+const describe = ({ alt, altLang, name }: Img) => ({
+  text: alt || name,
+  lang: alt && altLang !== lang ? altLang : undefined,
+});
+const described = pictures.map(describe);
 const [first] = pictures;
 // Each fills a frame of 84 × 56 px
 const small = await Promise.all(
@@ -35,12 +40,12 @@ const small = await Promise.all(
   <div class="dark"></div>
   <div class="stage" data-stage>
     <div class="room" data-room></div>
-    {pictures.map((p) => (
+    {pictures.map((p, i) => (
       <div
         class="picture"
         role="img"
-        aria-label={p.alt || p.name}
-        lang={p.alt && p.altLang !== lang ? p.altLang : undefined}
+        aria-label={described[i].text}
+        lang={described[i].lang}
         data-picture
         data-name={p.name}
         hidden
@@ -132,7 +137,7 @@ const small = await Promise.all(
           <ol class="plain">
             {pictures.map((p, i) => (
               <li>
-                <button type="button" class="thumb" data-go={i} aria-label={p.name}>
+                <button type="button" class="thumb" data-go={i} aria-label={described[i].text} lang={described[i].lang}>
                   <img {...small[i]} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" />
                 </button>
               </li>
@@ -148,7 +153,7 @@ const small = await Promise.all(
     class="sr-only"
     role="status"
     data-now
-    data-text={several ? `${s.picture} {n} ${s.countOf} ${pictures.length}, {name}` : '{name}'}
+    data-text={several ? `${s.picture} {n} ${s.countOf} ${pictures.length}` : undefined}
   ></p>
 </dialog>
 
@@ -459,11 +464,17 @@ const small = await Promise.all(
         opacity var(--duration-fast) var(--ease-out) var(--duration-base),
         visibility 0s var(--duration-base);
     }
+    .tip::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--space-2) - var(--line)) 0 100%;
+    }
     .button:is(:hover, :focus-visible) .tip {
       opacity: 1;
       visibility: visible;
     }
-    .what[data-said] .share .tip {
+    .what[data-said] .share .tip,
+    .what[data-quiet] .tip {
       display: none;
     }
   }
@@ -673,8 +684,39 @@ const small = await Promise.all(
     .what {
       padding-left: 3px;
     }
+    .tip {
+      left: 0;
+      translate: none;
+    }
     .said {
       position: static;
+    }
+  }
+  /* A browser zoomed in a lot: every plate joins the top row, and the picture gets the rest */
+  @media (--phone) and (--low) {
+    .viewer {
+      --edge: var(--space-2);
+      --side: calc(2 * var(--edge) + var(--plate));
+      --top: var(--side);
+      --bottom: var(--edge);
+    }
+    .zoom {
+      top: var(--edge);
+      right: auto;
+      bottom: auto;
+      left: 50%;
+      translate: -50% 0;
+    }
+    .count {
+      margin: 0 0 0 var(--space-1);
+      font-size: var(--text-small);
+      word-spacing: -0.15em;
+    }
+    .what[data-said] {
+      z-index: 1;
+    }
+    .said > span > span {
+      padding-right: var(--space-1);
     }
   }
 

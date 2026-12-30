@@ -1,6 +1,7 @@
 import { splitName } from '@/lib/viewer';
 
 interface Named {
+  el: HTMLElement;
   name: string;
   original: { src: string };
 }
@@ -10,6 +11,7 @@ export function createControls(dialog: HTMLDialogElement, pictures: Named[]) {
   const [plate, file, fileName, now] = ['what', 'file', 'file-name', 'now'].map((name) => part(name));
   const strip = dialog.querySelector<HTMLElement>('[data-strip]');
   const thumbs = [...dialog.querySelectorAll('[data-go]')];
+  const tips = [...dialog.querySelectorAll<HTMLElement>('.tip')];
   const percent = new Intl.NumberFormat(dialog.dataset.region, { style: 'percent' });
   const turnOff = (button: string, isOff: boolean) =>
     dialog.querySelector(`[data-${button}]`)!.setAttribute('aria-disabled', String(isOff));
@@ -57,6 +59,12 @@ export function createControls(dialog: HTMLDialogElement, pictures: Named[]) {
     }
   });
 
+  for (const tip of tips) {
+    for (const leaving of ['pointerleave', 'blur']) {
+      tip.parentElement!.addEventListener(leaving, () => plate.removeAttribute('data-quiet'));
+    }
+  }
+
   strip?.addEventListener('scroll', measureStrip, { passive: true });
   strip?.addEventListener('wheel', (e) => !e.deltaX && strip.scrollBy({ left: e.deltaY }), { passive: true });
   new ResizeObserver(() => {
@@ -66,7 +74,23 @@ export function createControls(dialog: HTMLDialogElement, pictures: Named[]) {
 
   return {
     say(n: number) {
-      now.textContent = now.dataset.text!.replace('{n}', String(n + 1)).replace('{name}', pictures[n].name);
+      const { el } = pictures[n];
+      const description = document.createElement('span');
+      description.textContent = el.getAttribute('aria-label');
+      if (el.lang) description.lang = el.lang;
+      const place = now.dataset.text?.replace('{n}', String(n + 1));
+      now.replaceChildren(place ? `${place}, ` : '', description);
+    },
+    sayZoom() {
+      now.textContent = part('percent').textContent;
+    },
+    hideTip() {
+      const isShown = tips.some((tip) => {
+        const { display, visibility } = getComputedStyle(tip);
+        return display !== 'none' && visibility === 'visible';
+      });
+      if (isShown) plate.setAttribute('data-quiet', '');
+      return isShown;
     },
     show(n: number, behavior: ScrollBehavior = 'auto') {
       const { name, original } = pictures[n];

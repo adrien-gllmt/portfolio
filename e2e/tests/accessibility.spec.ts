@@ -80,6 +80,11 @@ test('the picture viewer', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
   await check(page);
   expect(await cutOff(page), 'cut off by the edge of the screen').toEqual([]);
+
+  // A computer's browser zoomed to 400 %
+  await page.setViewportSize({ width: 320, height: 256 });
+  await check(page);
+  expect(await cutOff(page), 'cut off by the edge of the screen').toEqual([]);
 });
 
 test('the contact form, with mistakes and with an answer', async ({ page }) => {
