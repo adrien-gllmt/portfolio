@@ -26,6 +26,9 @@ export const textOf = (node: RtNode): string => node.text ?? (node.children ?? [
 // A text emptied in the CMS keeps an empty paragraph
 export const hasText = (nodes: RtNode[]) => nodes.some((n) => textOf(n).trim() !== '');
 
+// A figure from before the tick box existed has no answer, and is ticked
+export const opensInViewer = (figure: FigureBlock) => figure.inViewer !== false;
+
 const anchor = (text: string) => slugify(text) || 'chapter';
 
 export interface Chapter {
@@ -34,7 +37,7 @@ export interface Chapter {
   nodes: RtNode[];
 }
 
-// Ids the pages around a write-up already use (BaseLayout, SiteHeader, LangMenu, Toc, project and post pages)
+// Ids the pages around a write-up already use (BaseLayout, SiteHeader, LangMenu, Toc, Viewer, project and post pages)
 const TAKEN = [
   'top',
   'main',
@@ -47,6 +50,7 @@ const TAKEN = [
   'project-title',
   'post-title',
   'more-title',
+  'viewer-now',
 ];
 
 export function chapters(doc: unknown): Chapter[] {

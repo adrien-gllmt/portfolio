@@ -13,6 +13,8 @@ export async function fileSrc(f: ImgFile): Promise<string> {
   return (await getImage({ src: f.src, width: f.width, height: f.height, format: f.format })).src;
 }
 
+export const originalSrc = (img: Img) => fileSrc(img.original ?? img.widths.at(-1)!);
+
 export async function sources(img: Img): Promise<{ src: string; srcset?: string }> {
   if (img.widths.length === 0) return { src: await fileSrc(img.original!) };
   const srcs = await Promise.all(img.widths.map(fileSrc));

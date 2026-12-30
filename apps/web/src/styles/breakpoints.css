@@ -11,6 +11,9 @@
 @custom-media --below-not-found-beside (width < 56.25rem);
 @custom-media --not-found-beside (width >= 56.25rem);
 @custom-media --portrait (orientation: portrait);
+@custom-media --low (height < 30rem);
+@custom-media --viewer-arrows-beside (width >= 64rem) or (height < 30rem);
+@custom-media --viewer-arrows-below (width < 64rem) and (height >= 30rem);
 
 @custom-media --reduced-motion (prefers-reduced-motion: reduce);
 @custom-media --motion-ok (prefers-reduced-motion: no-preference);

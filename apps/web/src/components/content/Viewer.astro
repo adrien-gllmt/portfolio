@@ -1,0 +1,725 @@
+---
+import { PREVIEW } from 'astro:env/server';
+import Icon from '@/components/ui/Icon.astro';
+import type { Img } from '@/cms/client';
+import { getUi } from '@/cms/ui';
+import { langOf, regionOf } from '@/i18n/languages';
+import { originalSrc, sources } from '@/lib/pictures';
+
+interface Props {
+  pictures: Img[];
+}
+const { pictures } = Astro.props;
+const lang = langOf(Astro);
+const s = await getUi(lang);
+const several = pictures.length > 1;
+const [first] = pictures;
+// Each fills a frame of 84 × 56 px
+const small = await Promise.all(
+  pictures.map(async (p) => ({
+    ...(await sources({ ...p, widths: [p.small ?? p.widths[0], ...p.widths.slice(1, 3)].filter(Boolean) })),
+    sizes: `${Math.max(5.25, (3.5 * p.width) / p.height).toFixed(2)}rem`,
+  })),
+);
+---
+
+<dialog
+  class:list={['viewer', { alone: !several }]}
+  data-viewer
+  data-region={regionOf(lang)}
+  data-theme="night"
+  tabindex="-1"
+  aria-label={s.pictures}
+  aria-describedby="viewer-now"
+>
+  <div class="dark"></div>
+  <div class="stage" data-stage>
+    <div class="room" data-room></div>
+    {pictures.map((p) => (
+      <div
+        class="picture"
+        role="img"
+        aria-label={p.alt || p.name}
+        lang={p.alt && p.altLang !== lang ? p.altLang : undefined}
+        data-picture
+        data-name={p.name}
+        hidden
+      />
+    ))}
+  </div>
+  <div class="controls">
+    <div class="plate what" data-what>
+      <p class="name">
+        <span class="file" data-file>
+          <span data-file-name></span>
+        </span>
+        <span class="extension" data-extension></span>
+      </p>
+      <a
+        class="button"
+        href={await originalSrc(first)}
+        download={first.name}
+        target={PREVIEW ? '_blank' : undefined}
+        data-download
+        aria-label={s.download}
+      >
+        <Icon name="download" />
+        <span class="tip" aria-hidden="true">
+          {s.download}
+        </span>
+      </a>
+      <button type="button" class="button share" data-share aria-label={s.shareLink}>
+        <span class="idle">
+          <Icon name="share" />
+        </span>
+        <span class="copied">
+          <Icon name="check-large" />
+        </span>
+        <span class="failed">
+          <Icon name="field-error" size={20} />
+        </span>
+        <span class="tip" aria-hidden="true">
+          {s.shareLink}
+        </span>
+      </button>
+      <p class="said" aria-hidden="true">
+        <span>
+          <span class="copied" data-copied>
+            {s.linkCopied}
+          </span>
+          <span class="failed" data-failed>
+            {s.copyFailed}
+          </span>
+        </span>
+      </p>
+    </div>
+    <div class="plate where">
+      {several && (
+        <p class="count" aria-hidden="true">
+          <span data-number></span>
+          <span class="of"> / {pictures.length}</span>
+        </p>
+      )}
+      <button type="button" class="button" data-close aria-label={s.closeViewer}>
+        <Icon name="close" />
+      </button>
+    </div>
+    {several && (
+      <>
+        <button type="button" class="arrow arrow--previous" data-step="-1" aria-label={s.prevPicture}>
+          <Icon name="previous" />
+        </button>
+        <button type="button" class="arrow arrow--next" data-step="1" aria-label={s.nextPicture}>
+          <Icon name="next" />
+        </button>
+      </>
+    )}
+    <div class="plate zoom">
+      <button type="button" class="button" data-zoom="out" aria-label={s.zoomOut}>
+        <Icon name="minus" />
+      </button>
+      <button type="button" class="percent" data-zoom="fit">
+        <span data-percent></span>
+        <span class="sr-only"> {s.zoomFit}</span>
+      </button>
+      <button type="button" class="button" data-zoom="in" aria-label={s.zoomIn}>
+        <Icon name="plus" />
+      </button>
+    </div>
+    {several && (
+      <div class="plate dock">
+        <div class="strip" data-strip>
+          <ol class="plain">
+            {pictures.map((p, i) => (
+              <li>
+                <button type="button" class="thumb" data-go={i} aria-label={p.name}>
+                  <img {...small[i]} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" />
+                </button>
+              </li>
+            ))}
+            <li class="here" aria-hidden="true"></li>
+          </ol>
+        </div>
+      </div>
+    )}
+  </div>
+  <p
+    id="viewer-now"
+    class="sr-only"
+    role="status"
+    data-now
+    data-text={several ? `${s.picture} {n} ${s.countOf} ${pictures.length}, {name}` : '{name}'}
+  ></p>
+</dialog>
+
+<script>
+  import '@/scripts/viewer';
+</script>
+
+<style>
+  @property --fade-start {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
+  @property --fade-end {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
+
+  .viewer {
+    --edge: var(--space-5);
+    --air: var(--space-4);
+    --plate: 3.25rem;
+    --thumb-width: 5.25rem;
+    --thumb-height: 3.5rem;
+    --thumb-gap: var(--space-3);
+    --strip-pad: 10px;
+    --side: calc(var(--edge) + var(--plate) + 1.75rem);
+    --dock: calc(var(--thumb-height) + 2 * var(--strip-pad) + 2 * var(--line));
+    --top: calc(var(--edge) + var(--plate) + var(--air));
+    --bottom: calc(var(--edge) + var(--dock) + var(--air));
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: none;
+    color: var(--color-text-primary);
+    font-size: var(--text-ui);
+    line-height: var(--leading-ui);
+  }
+  .viewer:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .viewer::backdrop {
+    background: none;
+  }
+  .alone {
+    --bottom: var(--top);
+  }
+  @media (--tablet) {
+    .viewer {
+      --side: var(--space-4);
+    }
+  }
+  @media (--phone) {
+    .viewer {
+      --edge: var(--space-3);
+      --air: var(--space-3);
+      --thumb-width: 3.5rem;
+      --thumb-height: 2.5rem;
+      --thumb-gap: var(--space-2);
+      --strip-pad: 9px;
+      --side: 0px;
+    }
+  }
+  /* A phone on its side: what surrounds the picture goes beside it */
+  @media (--low) {
+    .viewer {
+      --edge: var(--space-3);
+      --side: 8rem;
+      --top: var(--space-3);
+      --bottom: var(--space-3);
+    }
+  }
+  :global(html:has([data-viewer]:is([data-open], [data-closing]))) {
+    overflow: hidden;
+  }
+
+  .dark,
+  .stage,
+  .controls {
+    position: absolute;
+    inset: 0;
+  }
+  .dark {
+    background: color-mix(in srgb, var(--color-bg-sunken) 92%, transparent);
+  }
+  .stage {
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .stage,
+  .picture {
+    touch-action: none;
+  }
+  .room {
+    position: absolute;
+    inset: var(--top) var(--side) var(--bottom);
+    pointer-events: none;
+  }
+  .controls {
+    pointer-events: none;
+  }
+  .controls > * {
+    pointer-events: auto;
+  }
+
+  .picture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    cursor: zoom-in;
+    transition: border-radius var(--duration-slow) var(--ease-out);
+  }
+  .picture :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  @media (--phone) {
+    .picture {
+      border-radius: 0;
+    }
+  }
+  .stage[data-zoomed] .picture {
+    border-radius: 0;
+    cursor: grab;
+  }
+  .stage[data-held],
+  .stage[data-held] .picture {
+    cursor: grabbing;
+  }
+
+  .plate {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    height: var(--plate);
+    padding: 3px;
+    border: var(--line) solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-raised);
+  }
+  .button,
+  .percent,
+  .arrow {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target);
+    height: var(--target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  :is(.button, .arrow)[aria-disabled='true'] {
+    color: var(--color-border-strong);
+    cursor: default;
+  }
+  @media (--fine-pointer) {
+    :is(.button, .percent, .arrow):not([aria-disabled='true']):hover {
+      background: var(--color-bg-hover);
+    }
+  }
+  @media (--touch) {
+    :is(.button, .percent, .arrow):not([aria-disabled='true']):active {
+      background: var(--color-accent-pressed);
+      transition-duration: 0s;
+    }
+  }
+
+  .what {
+    top: var(--edge);
+    left: var(--edge);
+    padding-left: var(--space-4);
+  }
+  .name {
+    display: flex;
+    min-width: 0;
+    max-width: 20rem;
+    margin-right: var(--space-3);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+  .extension {
+    color: var(--color-text-tertiary);
+  }
+  .file,
+  .strip {
+    --fade-start: 1;
+    --fade-end: 1;
+    --fade: var(--space-8);
+    mask-image: linear-gradient(
+      90deg,
+      rgb(0 0 0 / var(--fade-start)),
+      #000 var(--fade) calc(100% - var(--fade)),
+      rgb(0 0 0 / var(--fade-end))
+    );
+    transition:
+      --fade-start var(--duration-base) var(--ease-out),
+      --fade-end var(--duration-base) var(--ease-out);
+  }
+  .file {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .file > span {
+    display: block;
+    width: max-content;
+    transition: translate calc(200ms + var(--cut, 0) * 8ms) var(--ease-in-out);
+  }
+  .file[data-cut] {
+    --fade-end: 0;
+  }
+  .name:hover .file[data-cut],
+  .what:has(:focus-visible) .file[data-cut] {
+    --fade-start: 0;
+    --fade-end: 1;
+  }
+  .name:hover .file[data-cut] > span,
+  .what:has(:focus-visible) .file[data-cut] > span {
+    translate: calc(var(--cut) * -1px) 0;
+  }
+
+  .said {
+    display: grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+    color: var(--color-success-fg);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    transition:
+      grid-template-columns var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
+  }
+  .said > span {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .said > span > span {
+    padding-inline: var(--space-2) var(--space-3);
+  }
+  .what[data-said] .said {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+  .share > span:not(.tip) {
+    display: contents;
+  }
+  .what:not([data-said]) .share :is(.copied, .failed),
+  .what[data-said] .share .idle,
+  .what:not([data-outcome='failed']) .failed,
+  .what[data-outcome='failed'] .copied {
+    display: none !important;
+  }
+  .what[data-said] .share {
+    color: var(--color-success-fg);
+  }
+  .what[data-said][data-outcome='failed'] .share,
+  .what[data-outcome='failed'] .said {
+    color: var(--color-danger-fg);
+  }
+
+  .tip {
+    display: none;
+  }
+  @media (--fine-pointer) {
+    .tip {
+      position: absolute;
+      top: calc(100% + var(--space-2));
+      left: 50%;
+      display: block;
+      padding: var(--space-1) var(--space-2);
+      border: var(--line) solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg-raised);
+      font-size: var(--text-small);
+      line-height: var(--leading-small);
+      white-space: nowrap;
+      translate: -50% 0;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--duration-fast) var(--ease-out) var(--duration-base),
+        visibility 0s var(--duration-base);
+    }
+    .button:is(:hover, :focus-visible) .tip {
+      opacity: 1;
+      visibility: visible;
+    }
+    .what[data-said] .share .tip {
+      display: none;
+    }
+  }
+
+  .where {
+    top: var(--edge);
+    right: var(--edge);
+  }
+  .count {
+    margin: 0 var(--space-2) 0 13px;
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .of {
+    color: var(--color-text-tertiary);
+  }
+
+  .zoom {
+    right: var(--edge);
+    bottom: var(--edge);
+  }
+  .percent {
+    width: 3.75rem;
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (--fine-pointer) {
+    .percent:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .arrow {
+    position: absolute;
+  }
+  .arrow :global(.icon) {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+  @media (--fine-pointer) {
+    .arrow--next:not([aria-disabled='true']):hover :global(.icon) {
+      translate: var(--nudge) 0;
+    }
+    .arrow--previous:not([aria-disabled='true']):hover :global(.icon) {
+      translate: calc(-1 * var(--nudge)) 0;
+    }
+  }
+  @media (--viewer-arrows-beside) {
+    .arrow {
+      top: calc((100% + var(--top) - var(--bottom)) / 2);
+      width: var(--plate);
+      height: var(--plate);
+      border: var(--line) solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-raised);
+      translate: 0 -50%;
+    }
+    .arrow--previous {
+      left: var(--edge);
+    }
+    .arrow--next {
+      right: var(--edge);
+    }
+  }
+
+  .dock {
+    bottom: var(--edge);
+    left: 50%;
+    height: var(--dock);
+    /* Clear of the zoom, whose plate is 9.75rem wide */
+    max-width: calc(100% - 2 * (var(--edge) + 9.75rem + var(--space-4)));
+    padding: 0;
+    translate: -50% 0;
+  }
+  .strip {
+    --fade: var(--space-6);
+    min-width: 0;
+    padding: var(--strip-pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    border-radius: calc(var(--radius-lg) - var(--line));
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .strip[data-more~='before'] {
+    --fade-start: 0;
+  }
+  .strip[data-more~='after'] {
+    --fade-end: 0;
+  }
+  ol {
+    position: relative;
+    display: flex;
+    gap: var(--thumb-gap);
+    width: max-content;
+    margin-inline: auto;
+  }
+  .thumb {
+    display: block;
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-sunken);
+    box-shadow: 0 0 0 var(--line) var(--color-border-strong);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    opacity: 0.7;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+  .thumb:is(:hover, :focus-visible, [aria-current='true']) img {
+    opacity: 1;
+  }
+  .here {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: calc(var(--thumb-width) + 8px);
+    height: calc(var(--thumb-height) + 8px);
+    border: var(--line-strong) solid var(--color-accent-line);
+    border-radius: 10px;
+    pointer-events: none;
+    translate: calc(var(--now, 0) * (var(--thumb-width) + var(--thumb-gap))) 0;
+    transition: translate var(--duration-slow) var(--ease-in-out);
+  }
+
+  @media (--viewer-arrows-below) {
+    .dock {
+      left: var(--edge);
+      right: var(--edge);
+      max-width: none;
+      padding-inline: calc(var(--arrow) + 2 * var(--arrow-inset));
+      translate: none;
+    }
+    .viewer {
+      --arrow: var(--plate);
+      --arrow-inset: var(--space-3);
+    }
+    .strip {
+      flex: 1;
+    }
+    .arrow {
+      z-index: 1;
+      bottom: calc(var(--edge) + (var(--dock) - var(--arrow)) / 2);
+      width: var(--arrow);
+      height: var(--arrow);
+    }
+    .arrow--previous {
+      left: calc(var(--edge) + var(--arrow-inset));
+    }
+    .arrow--next {
+      right: calc(var(--edge) + var(--arrow-inset));
+    }
+    .viewer:not(.alone) .zoom {
+      bottom: calc(var(--edge) + var(--dock) + var(--space-2));
+    }
+  }
+  @media (--phone) {
+    .viewer {
+      --arrow: var(--target);
+      --arrow-inset: 6px;
+    }
+    .what {
+      max-width: calc(100% - 2 * var(--edge) - var(--plate) - var(--space-2));
+      padding-left: 14px;
+    }
+    .name {
+      margin-right: var(--space-1);
+      font-size: var(--text-small);
+      line-height: var(--leading-small);
+    }
+    .count,
+    .percent {
+      display: none;
+    }
+    .said {
+      position: absolute;
+      left: 14px;
+      font-weight: var(--weight-semibold);
+      transition: none;
+    }
+    .said > span > span {
+      padding: 0;
+    }
+    .what[data-said] .name {
+      visibility: hidden;
+    }
+  }
+  @media (--low) {
+    .name,
+    .percent,
+    .dock {
+      display: none;
+    }
+    .count {
+      display: block;
+    }
+    .what {
+      padding-left: 3px;
+    }
+    .said {
+      position: static;
+    }
+  }
+
+  .viewer[data-closing] {
+    pointer-events: none;
+  }
+  .viewer[data-open] :is(.dark, .controls) {
+    animation: viewer-in 460ms var(--ease-in-out) backwards;
+  }
+  .viewer[data-closing] :is(.dark, .controls) {
+    animation: viewer-out var(--duration-slow) var(--ease-in-out) forwards;
+  }
+  @keyframes viewer-in {
+    from {
+      clip-path: circle(0 at var(--x) var(--y));
+    }
+    to {
+      clip-path: circle(var(--reach) at var(--x) var(--y));
+    }
+  }
+  @keyframes viewer-out {
+    from {
+      clip-path: circle(var(--reach) at var(--x) var(--y));
+    }
+    to {
+      clip-path: circle(0 at var(--x) var(--y));
+    }
+  }
+  @media (--reduced-motion) {
+    .viewer :is(.dark, .controls) {
+      animation: none !important;
+    }
+    .file > span {
+      transition: none;
+    }
+    .strip {
+      scroll-behavior: auto;
+    }
+  }
+  @media (--forced-colors) {
+    .here {
+      border-color: Highlight;
+    }
+    :is(.button, .arrow)[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+</style>

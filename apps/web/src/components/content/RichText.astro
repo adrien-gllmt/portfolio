@@ -1,5 +1,5 @@
 ---
-import { listItems, type BlockFields, type RtNode } from '@/cms/richtext';
+import { listItems, opensInViewer, type BlockFields, type RtNode } from '@/cms/richtext';
 import { image } from '@/cms/client';
 import Inline from './Inline.astro';
 import Note from './Note.astro';
@@ -59,7 +59,7 @@ const blockOf = (n: RtNode) => n.fields as BlockFields | undefined;
       if (b?.blockType === 'figure')
         return (
           <div class="blk">
-            <Figure image={image(b.image)} caption={b.caption ?? ''} />
+            <Figure image={image(b.image)} caption={b.caption ?? ''} opens={opensInViewer(b)} />
           </div>
         );
       if (b?.blockType === 'code')

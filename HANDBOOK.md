@@ -97,7 +97,8 @@ src/
     form/               Field
     cards/              ProjectCard, PostCard, PostRow
     content/            Timeline, SkillTree, WriteUp (a project's or post's chapters and contents),
-                        Story, RichText (+ Inline, Note, Figure, CodeBlock, RingList), Toc
+                        Story, RichText (+ Inline, Note, Figure, CodeBlock, RingList), Toc, Viewer
+                        (the pictures above the page)
     deco/               the background shapes: BigMark, Big404 (the 404 page's), Orbit, Arcs,
                         DotGrid, Rail, ListDeco
     home/               Home's sections
@@ -109,7 +110,7 @@ src/
     components/         deco.css: rules the background shapes share
     index.css           the cascade: @layer reset, tokens, base, utilities
   scripts/              what runs in the browser: the menu, popovers, the theme, filterable lists,
-                        the contact form, the scrollbar, what plays once in view
+                        the contact form, the scrollbar, the picture viewer, what plays once in view
     inline/             the few scripts written straight into a page (the theme before first paint,
                         the language, page switches, the back link...), hashed into its CSP
   cms/                  reads the CMS at build time: the client, an adapter per content type, rich
@@ -117,9 +118,9 @@ src/
   i18n/                 the site's languages (the list itself is in packages/shared)
   lib/                  the logo's paths, the big 404's outlines, icons, formatting, highlighting,
                         where list shapes go, pictures (their files, how wide they show, the image
-                        service) and share pictures, safe web addresses, XML escaping, the CSP
-                        hashes of inline code, and the tokens CSS can't reach (theme.ts: the page
-                        colours; media.ts: the breakpoints)
+                        service) and share pictures, the picture viewer's addresses and zooms, safe
+                        web addresses, XML escaping, the CSP hashes of inline code, and the tokens
+                        CSS can't reach (theme.ts: the page colours; media.ts: the breakpoints)
   middleware.ts         preview mode only: the session the CMS's link starts
 scripts/                generators (the icons, the big 404's outlines) and a Docker build helper
 astro.config.mjs        the build: languages, fonts, the Content Security Policy, preview mode
@@ -208,9 +209,9 @@ npm run e2e:down   # stops it all and deletes its data
 
 - **What they go through**, on a computer's screen and on a phone's: every page and every link, the
   menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
-  redirects, pictures, drafts and their preview, the scrolling animations, and accessibility (axe,
-  in both themes). Any error the browser reports fails the test too, like a script blocked by the
-  CSP.
+  redirects, pictures and their viewer, drafts and their preview, the scrolling animations, and
+  accessibility (axe, in both themes). Any error the browser reports fails the test too, like a
+  script blocked by the CSP.
 - **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
   goes online with its first content alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
@@ -271,6 +272,29 @@ recording of the test. Unzipped, it opens with `npx playwright show-report <fold
 - **Alt text**: a decorative picture gets an empty `alt`, and an alt shown in French on an English
   page says so (`lang`).
 
+### The picture viewer
+
+A click on a picture in a write-up opens it above the page. That's `Viewer.astro`, a single
+`<dialog>` after the chapters, with the page's pictures in the order of the text.
+
+- **Which pictures**: the ones with **Opens in the viewer** ticked on their figure in the CMS, as it
+  is on a new figure. An unticked one stays in the text and the viewer skips it. A page without a
+  ticked picture gets no viewer, and none of its script.
+- **How big**: a picture opens at its own size when it fits, otherwise as large as the screen
+  allows, and never wider than 1600 px. The zoom goes up to three times its own size. The original
+  file only loads when the widest size is no longer enough.
+- **Each picture has an address**, like `#image-2-file-name`, and that's the link it shares: the
+  page opens with the viewer on that picture. The file's name finds a picture that has moved in the
+  text, and the number stands in when the name has changed, or differs in the other language. The
+  browser's Back button closes the viewer.
+- **The download is the original**, copied into the build with the other sizes. It keeps what the
+  camera wrote in it, which can include where a photo was taken. The other sizes keep none of it.
+- **The name shown is the file's.** A long one fades out just before its extension, and slides to
+  show its end under the mouse.
+- **The scripts**: `viewer.ts` opens and closes it and follows the address, `viewer-stage.ts` holds
+  the picture (loading, zoom, fingers), and `viewer-controls.ts` everything around it. Without
+  JavaScript, the picture is a link to its own file.
+
 ### Search engines and link previews
 
 `BaseLayout` writes the canonical address, the `hreflang` links, the Open Graph tags and `noindex`,
@@ -323,8 +347,8 @@ fields are read in the page's own language only, never falling back to French.
 
 Only where it helps: page changes (cross-document view transitions), the menu, popovers, the other
 theme spreading from its button, a project card's picture growing into its page's cover (and back
-into the card on the way back), and background shapes reacting to scroll. `prefers-reduced-motion`
-turns the movement off.
+into the card on the way back), a picture growing out of its text into the viewer (and back), and
+background shapes reacting to scroll. `prefers-reduced-motion` turns the movement off.
 
 Two things play once instead, the first time they come into view: Home's contact circles, drawn like
 the phone menu's, and the empty state's dots. They start as `data-play="off"`, and
@@ -353,6 +377,8 @@ The bar is WCAG 2.2 AA. In practice:
 - focus is always visible, and there's a skip link, landmarks and labelled regions;
 - filter chips use `aria-pressed`, and counts are announced live;
 - the page behind the open menu goes inert, once the menu has finished opening;
+- the picture viewer works from the keyboard (arrows, `+`, `-`, `0`, Escape), says which picture is
+  open, and gives the focus back to the picture in the text;
 - form fields have real labels;
 - background shapes are `aria-hidden` and hidden in forced-colours mode.
 
@@ -433,6 +459,9 @@ on the environment:
 Uploads are stored on disk in `MEDIA_DIR` (`apps/cms/media/` by default, a volume in Docker). Each
 picture has its alt text per language, or is marked **Decorative** (no text, so screen readers skip
 it). A missing translation shows the French one, marked as French text.
+
+Whether a picture opens in the site's viewer is up to each figure, in the text it's placed in
+([The picture viewer](#the-picture-viewer)).
 
 ### Picture sizes
 

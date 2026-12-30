@@ -1,12 +1,15 @@
 import { readFile } from 'node:fs/promises';
+import { block } from '../apps/cms/src/firstContent/lexical.ts';
 import { addresses, admin, content, inbox } from './settings.ts';
 
 type Doc = { id: number };
+type Story = { story: { root: { children: unknown[] } } };
 const api = `${addresses.cms}/api`;
 
 /**
- * Adds what the sample content lacks, through the CMS's API as its admin pages do: a picture, links, a page that
- * changed address, a redirect, a draft, and an inbox for the contact form.
+ * Adds what the sample content lacks, through the CMS's API as its admin pages do: a picture (a cover, and twice in the
+ * text, of which once out of the viewer), links, a page that changed address, a redirect, a draft, and an inbox for the
+ * contact form.
  */
 export async function addContent() {
   const headers: Record<string, string> = {};
@@ -35,11 +38,16 @@ export async function addContent() {
   picture.set('_payload', JSON.stringify({ alt: content.picture.fr }));
   const { doc: cover } = await send<{ doc: Doc }>('POST', '/media?locale=fr', picture);
   await send('PATCH', `/media/${cover.id}?locale=en`, { alt: content.picture.en });
-  await send('PATCH', await project(content.withPicture), {
+  const tower = await project(content.withPicture);
+  const { story } = await send<Story>('GET', `${tower}?depth=0`);
+  const figure = (inViewer: boolean) => block('figure', { image: cover.id, caption: '', inViewer });
+  story.root.children.push(figure(false), figure(true));
+  await send('PATCH', tower, {
     _status: 'published',
     cover: cover.id,
     url: 'https://example.com/',
     source: 'https://example.com/source',
+    story,
   });
 
   await send('PATCH', await project(content.renamed.from), { _status: 'published', slug: content.renamed.to });
