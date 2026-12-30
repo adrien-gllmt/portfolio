@@ -27,7 +27,6 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
         </span>
         <span class="name">{b.name}</span>
       </h3>
-      {n === 0 && <slot name="after-first" />}
       {n === branches.length - 1 && <slot name="after-last" />}
       <ul class="plain">
         {b.items.map((item, i) => (
@@ -44,7 +43,6 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
 </div>
 
 <style>
-  /* When a phone enlarges the letters, a word runs into the space beside its column, then the branch takes a whole row */
   .tree {
     display: flex;
     flex-wrap: wrap;
@@ -53,15 +51,6 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
   .branch {
     flex: 1 1 9.5rem;
     max-width: 100%;
-  }
-  @media (--phone) {
-    .branch {
-      flex-basis: max(9.5rem, 50% - var(--gap-sm) / 2);
-    }
-  }
-  h3,
-  ul {
-    margin-right: calc(-1 * var(--gap-sm));
   }
   h3 {
     display: flex;
@@ -80,6 +69,14 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
   }
   .name {
     min-width: 0;
+  }
+  @media (--phone) {
+    .tree {
+      column-gap: 0;
+    }
+    h3 {
+      gap: var(--space-1);
+    }
   }
   ul {
     margin-left: 21px;
@@ -130,8 +127,6 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
   .chip {
     display: inline-flex;
     align-items: center;
-    min-width: min-content;
-    max-width: calc(100% - var(--gap-sm));
     min-height: 2.5rem;
     padding: var(--space-2) var(--space-3);
     border: var(--line) solid var(--color-border-subtle);

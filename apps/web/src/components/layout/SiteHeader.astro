@@ -199,7 +199,7 @@ const RING_DELAYS = [120, 0, 220, 60];
     justify-content: center;
     width: var(--target);
     height: var(--target);
-    margin-right: max(-12px, -1 * var(--gutter));
+    margin-right: -12px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-md);
@@ -314,7 +314,7 @@ const RING_DELAYS = [120, 0, 220, 60];
     .site-header:is([data-open], [data-closing]) .menu-rings {
       --rings-inset: var(--space-4);
       --rings-scale: 0.65;
-      --cross-x: max(22px, var(--gutter) + 10px);
+      --cross-x: calc(var(--gutter) + 10px);
       --cross-y: calc(var(--header) / 2);
       display: block;
       position: absolute;

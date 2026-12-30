@@ -5,8 +5,8 @@
   --weight-semibold: 600;
   --weight-bold: 700;
 
-  /* Home intro, once per site. The name's longest word, 4.3 times as wide as this size, always fits on a line */
-  --text-display: min((100cqi - 2 * var(--gutter)) / 4.5, clamp(2.75rem, 2.1667rem + 2.5926cqi, 4.5rem));
+  /* Home intro, once per site */
+  --text-display: clamp(2.75rem, 2.1667rem + 2.5926cqi, 4.5rem);
   --leading-display: 1;
   --tracking-display: -0.03em;
   /* The line under the name on Home */

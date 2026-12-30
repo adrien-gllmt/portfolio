@@ -16,7 +16,7 @@
   /* layout */
   --col: 75rem;
   --measure: 34rem;
-  --gutter: min(6.25cqi, clamp(1.25rem, 0.6667rem + 2.5926cqi, 3rem));
+  --gutter: clamp(1.25rem, 0.6667rem + 2.5926cqi, 3rem);
   --margin: max(var(--gutter), (100cqi - var(--col)) / 2);
   --header: clamp(4rem, 3.8333rem + 0.7407cqi, 4.5rem);
   --section: clamp(3rem, 2.3333rem + 2.963cqi, 5rem);
@@ -59,6 +59,11 @@
   --z-cover: 60;
 }
 
+@media (--phone-zoomed) {
+  :root {
+    --gutter: var(--space-3);
+  }
+}
 @media (--tablet) {
   :root {
     --col: 46rem;
