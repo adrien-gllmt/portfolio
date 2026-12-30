@@ -44,7 +44,7 @@ const cutOff = (page: Page) =>
       if (el.closest('[aria-hidden="true"], .sr-only') || scrolls(el)) continue;
       range.selectNodeContents(text);
       const { left, right } = range.getBoundingClientRect();
-      if (left < -1 || right > innerWidth + 1) found.push(text.textContent.trim());
+      if (left < -1 || right > document.documentElement.clientWidth + 1) found.push(text.textContent.trim());
     }
     return found;
   });
@@ -103,3 +103,31 @@ test('a list where nothing matches the filters', async ({ page }) => {
   await expect(page.getByText('Aucun projet ne réunit ces critères.')).toBeVisible();
   await check(page);
 });
+
+for (const path of [...paths, '/en/']) {
+  test(`${path} with larger text`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "zoomed that far, a computer's browser shows the phone's layout");
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(path);
+    const root = (property: string, value: string) =>
+      page.evaluate(([name, value]) => document.documentElement.style.setProperty(name, value), [property, value]);
+    const height = () => page.evaluate(() => document.body.offsetHeight);
+    const usual = await height();
+
+    for (const size of ['130%', '200%']) {
+      await root('text-size-adjust', size);
+      expect(await height(), `the page with its letters at ${size}`).toBeGreaterThan(usual);
+      expect.soft(await cutOff(page), `cut off with the letters at ${size}`).toEqual([]);
+    }
+    await root('text-size-adjust', '');
+
+    await root('font-size', '200%');
+    expect.soft(await cutOff(page), "cut off with the browser's text size at 200 %").toEqual([]);
+    await root('font-size', '');
+
+    await page.setViewportSize({ width: 180, height: 390 });
+    expect.soft(await cutOff(page), 'cut off with the page zoomed to 200 %').toEqual([]);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide, 'the page zoomed to 200 % scrolls sideways').toBe(180);
+  });
+}

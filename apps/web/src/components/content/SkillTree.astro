@@ -25,7 +25,7 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
         <span class="root" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" set:html={glyph(b.shape, 24, false)} />
         </span>
-        {b.name}
+        <span class="name">{b.name}</span>
       </h3>
       {n === branches.length - 1 && <slot name="after-last" />}
       <ul class="plain">
@@ -40,14 +40,17 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
       </ul>
     </div>
   ))}
-  <slot />
 </div>
 
 <style>
   .tree {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--group) var(--gap-sm);
+  }
+  .branch {
+    flex: 1 1 9.5rem;
+    max-width: 100%;
   }
   h3 {
     display: flex;
@@ -63,6 +66,17 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
     width: var(--target);
     height: var(--target);
     fill: var(--color-accent-line);
+  }
+  .name {
+    min-width: 0;
+  }
+  @media (--phone) {
+    .tree {
+      column-gap: 0;
+    }
+    h3 {
+      gap: var(--space-1);
+    }
   }
   ul {
     margin-left: 21px;
@@ -121,7 +135,6 @@ const glyph = (shape: Shape, s: number, hollow: boolean) => {
     font-size: var(--text-ui);
     line-height: var(--leading-ui);
     font-weight: var(--weight-medium);
-    overflow-wrap: anywhere;
   }
   @media (--motion-ok) {
     @supports (animation-timeline: view()) {

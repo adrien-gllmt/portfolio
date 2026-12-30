@@ -1,6 +1,7 @@
 /* Media queries can't read custom properties: the ranges are named with @custom-media (postcss-custom-media) */
 
 @custom-media --phone (width < 37.5rem);
+@custom-media --phone-zoomed (width < 20rem);
 @custom-media --tablet-up (width >= 37.5rem);
 @custom-media --tablet (37.5rem <= width < 64rem);
 @custom-media --below-desktop (width < 64rem);
