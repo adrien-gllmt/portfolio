@@ -218,7 +218,7 @@ const small = await Promise.all(
       --thumb-width: 3.5rem;
       --thumb-height: 2.5rem;
       --thumb-gap: var(--space-2);
-      --strip-pad: 9px;
+      --strip-pad: var(--space-2);
       --side: 0px;
     }
   }
@@ -633,7 +633,7 @@ const small = await Promise.all(
   @media (--phone) {
     .viewer {
       --arrow: var(--target);
-      --arrow-inset: 6px;
+      --arrow-inset: 3px;
     }
     .what {
       max-width: calc(100% - 2 * var(--edge) - var(--plate) - var(--space-2));
