@@ -1155,6 +1155,20 @@ export interface Ui {
     copyFailed: string;
     minRead: string;
   };
+  viewer: {
+    pictures: string;
+    picture: string;
+    enlarge: string;
+    prevPicture: string;
+    nextPicture: string;
+    download: string;
+    shareLink: string;
+    linkCopied: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomFit: string;
+    closeViewer: string;
+  };
   experience: {
     since: string;
     monthsTo: string;
@@ -1420,6 +1434,22 @@ export interface UiSelect<T extends boolean = true> {
         copyFailed?: T;
         minRead?: T;
       };
+  viewer?:
+    | T
+    | {
+        pictures?: T;
+        picture?: T;
+        enlarge?: T;
+        prevPicture?: T;
+        nextPicture?: T;
+        download?: T;
+        shareLink?: T;
+        linkCopied?: T;
+        zoomIn?: T;
+        zoomOut?: T;
+        zoomFit?: T;
+        closeViewer?: T;
+      };
   experience?:
     | T
     | {
@@ -1492,6 +1522,10 @@ export interface FigureBlock {
    * Shown under the picture.
    */
   caption?: string | null;
+  /**
+   * A click on the picture shows it above the page, where it can be zoomed, downloaded and shared. Unticked, it stays in the text and the viewer skips it.
+   */
+  inViewer?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'figure';

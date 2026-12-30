@@ -2,7 +2,9 @@
 import Band from '@/components/layout/Band.astro';
 import Story from './Story.astro';
 import Toc from './Toc.astro';
-import type { Chapter } from '@/cms/richtext';
+import Viewer from './Viewer.astro';
+import { image } from '@/cms/client';
+import { opensInViewer, type BlockFields, type Chapter } from '@/cms/richtext';
 
 interface Props {
   chapters: Chapter[];
@@ -11,6 +13,10 @@ interface Props {
 }
 const { chapters, labelledby, lang } = Astro.props;
 const toc = chapters.filter((c) => c.title).map(({ id, title }) => ({ id, title }));
+const pictures = chapters
+  .flatMap((c) => c.nodes.map((n) => n.fields as BlockFields | undefined))
+  .map((b) => (b?.blockType === 'figure' && opensInViewer(b) ? image(b.image) : undefined))
+  .filter((p) => p !== undefined);
 ---
 
 <Band>
@@ -18,6 +24,7 @@ const toc = chapters.filter((c) => c.title).map(({ id, title }) => ({ id, title 
     {toc.length > 0 && <Toc items={toc} lang={lang} />}
     <Story chapters={chapters} lang={lang} />
   </article>
+  {pictures.length > 0 && <Viewer pictures={pictures} />}
 </Band>
 
 <style>

@@ -63,6 +63,8 @@ export interface Img {
   widths: ImgFile[];
   original?: ImgFile;
   share?: ImgFile;
+  small?: ImgFile;
+  name: string;
   width: number;
   height: number;
   alt: string;
@@ -101,6 +103,8 @@ export function image(m: Media | number | null | undefined): Img | undefined {
     widths,
     original,
     share: file(m.sizes?.share),
+    small: file(m.sizes?.w160),
+    name: m.filename ?? '',
     width: m.width,
     height: m.height,
     alt,

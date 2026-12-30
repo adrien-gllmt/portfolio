@@ -1,5 +1,6 @@
+import type { FigureBlock } from '@portfolio/cms/types';
 import { expect, test } from 'vitest';
-import { chapters, hasText, listItems, type RtNode } from '../src/cms/richtext';
+import { chapters, hasText, listItems, opensInViewer, type RtNode } from '../src/cms/richtext';
 
 const text = (value: string): RtNode => ({ type: 'text', text: value });
 const heading = (value: string): RtNode => ({ type: 'heading', tag: 'h2', children: [text(value)] });
@@ -43,4 +44,9 @@ test('a text emptied in the CMS counts as none', () => {
   expect(hasText([emptied])).toBe(false);
   expect(hasText([emptied, paragraph(' ')])).toBe(false);
   expect(hasText([emptied, paragraph('Hello')])).toBe(true);
+});
+
+test('a picture opens in the viewer unless its box is unticked', () => {
+  const figure = (inViewer?: boolean | null) => ({ blockType: 'figure', inViewer }) as FigureBlock;
+  expect([true, false, null, undefined].map((box) => opensInViewer(figure(box)))).toEqual([true, false, true, true]);
 });

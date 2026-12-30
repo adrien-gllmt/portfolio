@@ -43,6 +43,40 @@ export const icons = {
     size: 20,
     body: '<path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
   },
+  download: {
+    size: 20,
+    body: '<path d="M10 3.5v9M6.25 9 10 12.75 13.75 9M4 16.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  share: {
+    size: 20,
+    body: '<path d="M7.5 8.85 12.5 5.9M7.5 11.15l5 2.95" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><g stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="10" r="2.25"/><circle cx="14.5" cy="4.75" r="2.25"/><circle cx="14.5" cy="15.25" r="2.25"/></g>',
+  },
+  enlarge: {
+    size: 20,
+    body: '<path d="M11.75 4H16v4.25M16 4l-5 5M8.25 16H4v-4.25M4 16l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  minus: {
+    size: 20,
+    body: '<path d="M5 10h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  plus: {
+    size: 20,
+    body: '<path d="M5 10h10M10 5v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  previous: {
+    size: 24,
+    view: 20,
+    body: '<path d="M16 10H4M9 5l-5 5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  next: {
+    size: 24,
+    view: 20,
+    body: '<path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  'check-large': {
+    size: 20,
+    body: '<path d="M4.5 10.75 8.25 14.5 15.5 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
   theme: {
     size: 18,
     body: '<circle cx="9" cy="9" r="6.75" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/>',

@@ -1,21 +1,98 @@
 ---
+import Icon from '@/components/ui/Icon.astro';
 import Picture from '@/components/ui/Picture.astro';
 import type { Img } from '@/cms/client';
-import { shows } from '@/lib/pictures';
+import { getUi } from '@/cms/ui';
+import { langOf } from '@/i18n/languages';
+import { originalSrc, shows } from '@/lib/pictures';
 
 interface Props {
   image?: Img;
   caption: string;
+  opens?: boolean;
 }
-const { image, caption } = Astro.props;
+const { image, caption, opens = false } = Astro.props;
+const s = await getUi(langOf(Astro));
+const viewed = opens ? image : undefined;
+const file = viewed && (await originalSrc(viewed));
 ---
 
 <figure>
-  <Picture image={image} label={caption} sizes={shows.column} whole />
+  {viewed ? (
+    <a class="opens" href={file} style={`--ratio: ${viewed.width / viewed.height}`} data-viewer-link>
+      <Picture image={image} label={caption} sizes={shows.column} whole />
+      <span class="enlarge">
+        <Icon name="enlarge" />
+        <span class="sr-only">{s.enlarge}</span>
+      </span>
+    </a>
+  ) : (
+    <Picture image={image} label={caption} sizes={shows.column} whole />
+  )}
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
+  /* As wide as the picture itself, whose height ui/Picture.astro limits to 45rem */
+  .opens {
+    --badge: 2.25rem;
+    position: relative;
+    display: block;
+    width: min(100%, 45rem * var(--ratio));
+    margin-inline: auto;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    cursor: zoom-in;
+  }
+  .enlarge {
+    position: absolute;
+    top: calc(var(--badge) / -2);
+    right: calc(var(--badge) / -2);
+    display: grid;
+    place-items: center;
+    width: var(--badge);
+    height: var(--badge);
+    border: var(--deco-line) solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-bg-page);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out);
+  }
+  @media (--tablet-up) {
+    .opens {
+      border-radius: var(--radius-md);
+    }
+  }
+  @media (--desktop-up) {
+    .opens {
+      border-radius: var(--radius-lg);
+    }
+  }
+  @media (--touch) {
+    .opens:active .enlarge {
+      background: linear-gradient(var(--color-accent-pressed), var(--color-accent-pressed)) var(--color-bg-page);
+      transition-duration: 0s;
+    }
+  }
+  @media (--desktop-up) and (--fine-pointer) {
+    .opens {
+      --badge: var(--target);
+    }
+    .opens:not(:hover, :focus-visible) .enlarge {
+      opacity: 0;
+      scale: 0.8;
+    }
+  }
+  /* The picture is out of its place while the viewer shows it (scripts/viewer.ts) */
+  .opens[data-away] :global(.picture) {
+    visibility: hidden;
+  }
+  .opens[data-away] .enlarge {
+    opacity: 0;
+    scale: 0.8;
+  }
   figcaption {
     margin-top: var(--space-3);
     font-size: var(--text-compact);
