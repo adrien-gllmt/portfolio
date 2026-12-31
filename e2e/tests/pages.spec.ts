@@ -30,7 +30,8 @@ test('every page says what it is, and no link or file is missing', async ({ page
           ids: all('[id]', 'id'),
           addresses: [
             ...all('a[href], link[href]', 'href'),
-            ...all('[src]', 'src'),
+            // Umami's script is the server's, not the site's
+            ...all('[src]:not([data-website-id])', 'src'),
             ...all('[srcset]', 'srcset').flatMap((set) => set.split(',').map((part) => part.trim().split(' ')[0])),
           ],
         };

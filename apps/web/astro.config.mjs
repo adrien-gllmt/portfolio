@@ -41,6 +41,7 @@ export default defineConfig({
       PREVIEW: envField.boolean({ context: 'server', access: 'public', default: PREVIEW }),
       PREVIEW_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOINDEX: envField.boolean({ context: 'server', access: 'public', default: false }),
+      STATISTICS_ID: envField.string({ context: 'server', access: 'public', optional: true }),
     },
   },
   // Italics are a second entry: every weight of an entry comes in each of its styles

@@ -305,6 +305,7 @@ jobs:
             CMS_PUBLIC_URL=${{ vars.CMS_PUBLIC_URL }}
             SITE_URL=${{ vars.SITE_URL }}
             NOINDEX=${{ env.ENVIRONMENT == 'staging' }}
+            STATISTICS_ID=${{ vars.STATISTICS_ID }}
             CONTENT_VERSION=${{ steps.names.outputs.content }}
           cache-from: type=gha,scope=web-${{ env.ENVIRONMENT }}
           cache-to: type=gha,scope=web-${{ env.ENVIRONMENT }},mode=max

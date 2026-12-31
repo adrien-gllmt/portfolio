@@ -87,6 +87,7 @@ services:
         CMS_PUBLIC_URL: ${CMS_PUBLIC_URL}
         SITE_URL: ${SITE_URL}
         NOINDEX: ${NOINDEX:-false}
+        STATISTICS_ID: ${STATISTICS_ID:-}
         CONTENT_VERSION: ${CONTENT_VERSION:-}
     ports:
       - '127.0.0.1:${WEB_PORT:?set WEB_PORT}:8080'

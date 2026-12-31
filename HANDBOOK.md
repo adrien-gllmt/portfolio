@@ -110,9 +110,11 @@ src/
     components/         deco.css: rules the background shapes share
     index.css           the cascade: @layer reset, tokens, base, utilities
   scripts/              what runs in the browser: the menu, popovers, the theme, filterable lists,
-                        the contact form, the scrollbar, the picture viewer, what plays once in view
+                        the contact form, the scrollbar, the picture viewer, what plays once in
+                        view
     inline/             the few scripts written straight into a page (the theme before first paint,
-                        the language, page switches, the back link...), hashed into its CSP
+                        the language, page switches, the back link, the statistics...), hashed
+                        into its CSP
   cms/                  reads the CMS at build time: the client, an adapter per content type, rich
                         text helpers
   i18n/                 the site's languages (the list itself is in packages/shared)
@@ -209,9 +211,9 @@ npm run e2e:down   # stops it all and deletes its data
 
 - **What they go through**, on a computer's screen and on a phone's: every page and every link, the
   menu, the filters, the theme and the language, the contact form down to its email, the 404 page,
-  redirects, pictures and their viewer, drafts and their preview, the scrolling animations, and
-  accessibility (axe, in both themes). Any error the browser reports fails the test too, like a
-  script blocked by the CSP.
+  redirects, pictures and their viewer, drafts and their preview, the statistics, the scrolling
+  animations, and accessibility (axe, in both themes). Any error the browser reports fails the test
+  too, like a script blocked by the CSP.
 - **`e2e:up` deploys twice**: first on an empty CMS, like a new server's, to check that the site
   goes online with its first content alone, then with the sample content.
 - **It's a stack of its own**, named `portfolio-e2e`, with its database, ports and secrets
@@ -302,6 +304,27 @@ A click on a picture in a write-up opens it above the page. That's `Viewer.astro
 `BaseLayout` writes the canonical address, the `hreflang` links, the Open Graph tags and `noindex`,
 and `sitemap.xml` and `robots.txt` get built too. They all use `SITE_URL` as the public address. SEO
 fields are read in the page's own language only, never falling back to French.
+
+### Statistics
+
+Umami counts the visits. It runs on the server, set up by the `infra` repo; the pages load its
+script and report to it through the site's own address, `/stats/`.
+
+- **The setting** is `STATISTICS_ID`, the site's number in Umami (in the `infra` repo too, under the
+  site's `statistics`). Without one, as in development and in staging, the pages load nothing. The
+  preview never does.
+- **What's reported**: the pages opened, how fast they were, the errors the browser met, a message
+  sent (`contact-form.ts`), and clicks on whatever has a `data-umami-event`: the CV, a project's
+  site and code, the links in a text and the footer's. The attribute's text is the name Umami shows.
+- **What isn't** (`scripts/inline/statistics.js`): anything after a page's path, as the filters and
+  the picture viewer change it; which page of another site a visitor comes from, only the site;
+  browsers that say Do Not Track.
+- **The pages don't mention it**: there's no cookie, the server cuts the end off visitors' addresses
+  before Umami gets them, and the number it gives them changes every day.
+- **No page waits for it**: its script is `async`. Should Umami hang, the site works as usual.
+- **To leave a browser out**, one's own for instance: `localStorage.setItem('umami.disabled', 1)` in
+  its console, once, on the site.
+- **In the browser tests**, a stand-in answers for Umami's script (`e2e/test.ts`).
 
 ### Styling
 

@@ -5,7 +5,7 @@ import SiteHeader from '@/components/layout/SiteHeader.astro';
 import SiteFooter from '@/components/layout/SiteFooter.astro';
 import Scrollbar from '@/components/layout/Scrollbar.astro';
 import { CMS_PUBLIC_URL } from 'astro:env/client';
-import { NOINDEX, PREVIEW } from 'astro:env/server';
+import { NOINDEX, PREVIEW, STATISTICS_ID } from 'astro:env/server';
 import type { Img } from '@/cms/client';
 import type { Seo } from '@/cms/seo';
 import { getPages } from '@/cms/pages';
@@ -19,6 +19,7 @@ import livePreviewScript from '@/scripts/inline/live-preview.js?raw';
 import themeScript from '@/scripts/inline/theme.js?raw';
 import pageSwitchScript from '@/scripts/inline/page-switch.js?raw';
 import lastPageScript from '@/scripts/inline/last-page.js?raw';
+import statisticsScript from '@/scripts/inline/statistics.js?raw';
 
 interface Props {
   title?: string;
@@ -122,6 +123,12 @@ const share = shareSource && (await sharePicture(shareSource));
     />
     <script is:inline set:html={inlineScript(Astro, pageSwitchScript)} />
     {!notFound && <script is:inline set:html={inlineScript(Astro, lastPageScript)} />}
+    {STATISTICS_ID && !PREVIEW && (
+      <>
+        <script is:inline set:html={inlineScript(Astro, statisticsScript)} />
+        <script is:inline async src="/stats/script.js" data-website-id={STATISTICS_ID} />
+      </>
+    )}
   </head>
   <body>
     <SiteHeader current={current} />

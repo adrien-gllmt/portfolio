@@ -76,7 +76,8 @@ any of it means changing both repositories together.
   `PREVIEW_PORT`.
 - **nginx, with HTTPS**, on the environment's two names ([The environments](#the-environments)):
   - the site's name: everything to `web-blue`, and to `web-green` only when `web-blue` refuses a
-    request or, under `/_astro/`, doesn't have the file;
+    request or, under `/_astro/`, doesn't have the file; where visits are counted (`STATISTICS_ID`),
+    `/stats/script.js` and `/stats/api/send` to Umami;
   - the CMS's name: `/api/contact` (the contact form, up to 32 KB) and `/api/media/file/` (the
     files the pages link to, read only) to the CMS for everyone, with rate limits, in production
     and in staging once it's opened; `/preview/` to the preview server, the path left as it is;
@@ -211,6 +212,7 @@ Variables:
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | | | the address is required with `SMTP_HOST` |
 | `MAIL_DAILY_LIMIT` | | | e.g. `15`, per environment: together under the mail host's daily limit |
 | `REBUILD_DELAY` | | | seconds after the last publish, `60` if empty |
+| `STATISTICS_ID` | the site's `statistics` number in the `infra` repository | | for Umami to count the visits; empty, nothing is counted |
 
 Secrets. Variables show in the workflow's logs, which anyone can read, so the way into the server
 and the admin's address are in here too:

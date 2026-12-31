@@ -13,6 +13,7 @@ export const addresses = {
 export const admin = { email: 'admin@example.com', password: 'only for the test stack' };
 export const inbox = 'inbox@example.com';
 export const previewSecret = 'only for the test stack, 32 letters or more';
+export const statisticsId = '7d6d1f0e-0a51-4c0e-9d1b-3f3a5f1f0c11';
 
 /** What e2e/content.ts adds to the CMS's sample content. */
 export const content = {
