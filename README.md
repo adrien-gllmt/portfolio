@@ -20,7 +20,7 @@ One repo, three npm workspaces:
   Nodemailer, laid out with React Email.
 - **TypeScript** all the way through, on **Node 24**.
 - **Vitest** and **Playwright** test it, **Biome** and **Prettier** keep it tidy.
-- **Docker Compose** runs each environment (production, staging, dev) on the server, and
+- **Docker Compose** runs each environment (production, staging) on the server, and
   **GitHub Actions** checks every change, then builds the images and deploys them.
 
 ## Install
