@@ -14,7 +14,6 @@ server has its own file, [deploy/README.md](deploy/README.md).
   [Live Preview](#live-preview), [languages](#languages), [redirects](#redirects)
 - [Branches and commits](#branches-and-commits)
 - [Deploying, in short](#deploying-in-short)
-- [Still to do](#still-to-do)
 
 ## The big picture
 
@@ -49,8 +48,8 @@ flowchart LR
 ```
 
 Visitors only get the pages, the contact form and the files the pages link to; the admin and the
-preview are private. Each environment (production, staging, dev) runs these apps as Docker
-containers on the server, which its own repo sets up (`infra`). How they get there is in
+preview are private. Each environment (production, staging) runs these apps as Docker containers on
+the server, which its own repo sets up (`infra`). How they get there is in
 [deploy/README.md](deploy/README.md).
 
 ## Everyday commands
@@ -679,11 +678,10 @@ the right place, and search engines move the page's ranking along. They're all i
 
 ## Deploying, in short
 
-Three environments run on the server, each from its own Git reference: dev runs `main`, staging a
-release candidate (`v1.2.0-rc.1`) and production a release (`v1.2.0`). Pushing one of those tags
-deploys it: GitHub Actions builds the images and rolls them out, with no downtime for the site. Dev
-isn't deployed automatically yet. Setting it up, releasing and rolling back are all in
-[deploy/README.md](deploy/README.md).
+Two environments run on the server, each from its own tags: staging a release candidate
+(`v1.2.0-rc.1`) and production a release (`v1.2.0`). Pushing one of those tags deploys it: GitHub
+Actions builds the images and rolls them out, with no downtime for the site. Setting an environment
+up, releasing and rolling back are all in [deploy/README.md](deploy/README.md).
 
 The server itself is set up by its own repo, `infra`, whose README covers it. What the site needs
 from the server (an account per environment, a deploy gate, ports, nginx's routes) is listed in
@@ -714,8 +712,3 @@ The moving parts:
   content rebuild brings them in ([Redirects](#redirects)).
 - **The health check**: `GET /api/health` on the CMS answers 200 when it reaches its database, 503
   when it can't.
-
-## Still to do
-
-- Deploying dev from the workflow
-  ([deploy/README.md, Not ready yet](deploy/README.md#not-ready-yet)).

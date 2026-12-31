@@ -4,20 +4,18 @@ How the site gets from this repo to the server, and how a release goes from `mai
 The server itself is the `infra` repo's job, and its README covers it: this file only lists what the
 site needs from it ([What the site needs from the server](#what-the-site-needs-from-the-server)).
 
-**Dev isn't deployed yet**: the workflow knows staging and production only ([Not ready yet](#not-ready-yet)).
-
 ## The environments
 
-| | Production | Staging | Dev |
-| --- | --- | --- | --- |
-| The site | `adrien-guillemot.fr` (`www.` leads there) | `staging.portfolio.adrien-guillemot.fr` | `dev.portfolio.adrien-guillemot.fr` |
-| Its CMS, with the Live Preview under `/preview/` | `cms.adrien-guillemot.fr` | `staging.cms.adrien-guillemot.fr` | `dev.cms.adrien-guillemot.fr` |
-| Search engines | may index the site | told to leave it out | told to leave it out |
-| What it runs | a release (`v1.2.0`, then its hotfixes: `v1.2.1`) | a release candidate (`v1.2.0-rc.1`) | `main` |
-| Its account on the server | `portfolio-production` | `portfolio-staging` | `portfolio-dev` |
-| Its GitHub environment | `production` | `staging` | `dev` (not yet) |
+| | Production | Staging |
+| --- | --- | --- |
+| The site | `adrien-guillemot.fr` (`www.` leads there) | `staging.portfolio.adrien-guillemot.fr` |
+| Its CMS, with the Live Preview under `/preview/` | `cms.adrien-guillemot.fr` | `staging.cms.adrien-guillemot.fr` |
+| Search engines | may index the site | told to leave it out |
+| What it runs | a release (`v1.2.0`, then its hotfixes: `v1.2.1`) | a release candidate (`v1.2.0-rc.1`) |
+| Its account on the server | `portfolio-production` | `portfolio-staging` |
+| Its GitHub environment | `production` | `staging` |
 
-Each environment has its own database, uploads and settings: nothing done in one reaches another.
+Each environment has its own database, uploads and settings: nothing done in one reaches the other.
 
 ## How a deploy works
 
@@ -62,8 +60,8 @@ Run workflow, from the release branch, with **Content only**.
 The `infra` repository provides all of this, for each environment; its README says how. Changing
 any of it means changing both repositories together.
 
-- **An account** of its own (`portfolio-production`, `portfolio-staging`, `portfolio-dev`) with its
-  own Docker, where `dc` stands for `docker compose -f compose.yaml -f compose.<environment>.yaml`.
+- **An account** of its own (`portfolio-production`, `portfolio-staging`) with its own Docker, where
+  `dc` stands for `docker compose -f compose.yaml -f compose.<environment>.yaml`.
 - **A deploy gate**, which the environment's VPN member reaches over SSH with its deploy key:
   - `ping`;
   - `settings`: the `.env` lines, on standard input;
@@ -79,21 +77,22 @@ any of it means changing both repositories together.
     request or, under `/_astro/`, doesn't have the file; where visits are counted (`STATISTICS_ID`),
     `/stats/script.js` and `/stats/api/send` to Umami;
   - the CMS's name: `/api/contact` (the contact form, up to 32 KB) and `/api/media/file/` (the
-    files the pages link to, read only) to the CMS for everyone, with rate limits, in production
-    and in staging once it's opened; `/preview/` to the preview server, the path left as it is;
-    the rest (the admin, the API) to the CMS, with uploads up to 25 MB;
+    files the pages link to, read only) to the CMS for everyone, in production and in staging once
+    it's opened, with rate limits (none through the VPN, where the site's build reads every picture
+    at once); `/preview/` to the preview server, the path left as it is; the rest (the admin, the
+    API) to the CMS, with uploads up to 25 MB;
   - the visitor's address in `X-Real-IP`, which the contact form's limit counts by.
-- **Private**: the admin, the API and the preview answer VPN members only, as do dev and staging
-  (until the server opens staging); the deploy's build reads the CMS through the VPN.
+- **Private**: the admin, the API and the preview answer VPN members only, as does all of staging
+  until the server opens it; the deploy's build reads the CMS through the VPN.
 - **Out**: the containers may connect to ports 443 (the registry, GitHub's API for rebuilds), 465
   and 587 (mail) only: `SMTP_PORT` is 465 or 587.
-- **Search engines**: every answer from dev, staging and the CMSs carries `X-Robots-Tag: noindex`,
-  on top of the pages' own `noindex` (`NOINDEX`, in staging's build).
+- **Search engines**: every answer from staging and the CMSs carries `X-Robots-Tag: noindex`, on
+  top of the pages' own `noindex` (`NOINDEX`, in staging's build).
 
 ## Branches and releases
 
-`main` takes the work, and dev runs it. There's no `develop` branch: a release's own branch and its
-tags already say what's in staging and in production.
+`main` takes the work, which reaches the server with the next release. There's no `develop` branch:
+a release's own branch and its tags already say what's in staging and in production.
 
 | Branch | Cut from | Goes back into | For |
 | --- | --- | --- | --- |
@@ -121,7 +120,7 @@ tags already say what's in staging and in production.
 
 Every merge below goes through a pull request.
 
-1. **`main` is ready**: what the release holds is merged, its checks passed, and dev looks right.
+1. **`main` is ready**: what the release holds is merged, and its checks passed.
 2. **Cut the release branch and tag its first candidate.** Pushing the tag deploys it to staging,
    right away, as the commit already passed its checks on `main`:
 
@@ -175,7 +174,7 @@ git push origin v1.2.1
 
 - The workflow's summary says it succeeded: the images started, and both addresses answer.
 - The site: Home, a project, the blog, a missing address (its 404 page), in both languages. On
-  staging and dev, each page's source holds `noindex`.
+  staging, each page's source holds `noindex`.
 - Through the VPN: the CMS's admin (sign in, open a document and its Live Preview), and
   `/api/health` on the CMS, which answers 200 when it reaches its database.
 - The contact form: a message sent from the site shows in Inbox → Messages, and its email arrives
@@ -292,7 +291,7 @@ request before it's been looked at.
 
 Once a week, Dependabot opens pull requests for new versions of the actions, the npm packages and
 the Docker images (`.github/dependabot.yml`), and all the checks run on each, browser tests
-included. They are work like any other: merged into `main`, they reach dev, then the next release.
+included. They are work like any other: merged into `main`, they go out with the next release.
 The actions are pinned to commits: update them through Dependabot's pull requests rather than by
 hand. A few major versions are skipped, as something else decides when they can move: the file says
 what, for each.
@@ -340,10 +339,3 @@ preview up to the images already on the server, one at a time; a copy whose imag
 keeps running. To restart the site without a gap: `dc restart web-blue`, wait for `dc ps` to show
 it healthy, then `dc restart web-green`. The two copies don't list the requests they get: the
 server's nginx does, and Grafana shows them.
-
-## Not ready yet
-
-**Dev**, which runs `main`, isn't deployed by the workflow yet: the workflow and `deploy.sh` know
-only staging and production, both kept to release branches, and the server expects a
-`compose.dev.yaml` that today holds local development's database and Mailpit, so one of them gets
-renamed. Dev's build needs `NOINDEX` like staging's.
