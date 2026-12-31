@@ -67,13 +67,13 @@ const more = projects.filter((p) => p.slug !== project.slug).slice(0, 2);
       </ul>
     </div>
     {project.url && (
-      <Button slot="actions" href={project.url} variant="primary">
+      <Button slot="actions" href={project.url} variant="primary" data-umami-event="Project site">
         {s.visitSite}
         <Icon name="external" />
       </Button>
     )}
     {project.source && (
-      <Button slot="actions" href={project.source}>
+      <Button slot="actions" href={project.source} data-umami-event="Project code">
         <Icon name="github" />
         {s.sourceCode}
       </Button>

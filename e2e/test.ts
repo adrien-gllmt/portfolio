@@ -7,6 +7,9 @@ type Options = {
   asVisitor: boolean;
 };
 
+/** What stands in for Umami's script, which is the server's: the last event reported, on <html>. */
+const umami = 'window.umami = { track: (event) => (document.documentElement.dataset.reported = event) }';
+
 /** Also fails on anything the page reports: a script that throws, a missing file, the CSP refusing something. */
 export const test = base.extend<Options & { reports: undefined }>({
   expected: [null, { option: true }],
@@ -24,6 +27,9 @@ export const test = base.extend<Options & { reports: undefined }>({
       if (asVisitor) {
         await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
       }
+      await page
+        .context()
+        .route('**/stats/script.js', (route) => route.fulfill({ contentType: 'text/javascript', body: umami }));
       await use(undefined);
       expect(reports, 'reported by the page').toEqual([]);
     },

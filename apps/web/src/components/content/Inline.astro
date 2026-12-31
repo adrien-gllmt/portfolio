@@ -48,8 +48,9 @@ const link = (n: RtNode) => {
   if (n.type === 'link' || n.type === 'autolink') {
     const href = link(n);
     if (!href) return <Astro.self nodes={n.children ?? []} />;
+    const event = /^https?:/.test(href) ? 'Link' : undefined;
     return (
-      <a href={href}>
+      <a href={href} data-umami-event={event} data-umami-event-to={event && href}>
         <Astro.self nodes={n.children ?? []} />
       </a>
     );

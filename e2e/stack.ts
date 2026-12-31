@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { addContent } from './content.ts';
-import { addresses, admin, ports, previewSecret } from './settings.ts';
+import { addresses, admin, ports, previewSecret, statisticsId } from './settings.ts';
 
 const root = resolve(import.meta.dirname, '..');
 // What a deploy leaves on the server: the Compose files, the deploy script and the settings
@@ -33,6 +33,7 @@ const settings = {
   MAIL_FROM_ADDRESS: 'site@example.com',
   FIRST_ADMIN_EMAIL: admin.email,
   FIRST_ADMIN_PASSWORD: admin.password,
+  STATISTICS_ID: statisticsId,
 };
 
 function run(command: string, args: string[], cwd = root) {

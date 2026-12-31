@@ -67,6 +67,7 @@ test.describe('a message', () => {
     await send(page).click();
     await expect(notice(page, 'sent')).toBeVisible();
     await expect(page.getByLabel('Nom')).toHaveValue('');
+    await expect(page.locator('html')).toHaveAttribute('data-reported', 'Message sent');
 
     const { To, ReplyTo, Text } = await email(subject);
     expect(To).toMatchObject([{ Address: inbox }]);

@@ -39,7 +39,7 @@ const socials = [
       <ul class="plain socials">
         {socials.map((x) => (
           <li>
-            <a href={x.href} class="social" aria-label={x.label}>
+            <a href={x.href} class="social" aria-label={x.label} data-umami-event={x.icon}>
               <Icon name={x.icon} />
             </a>
           </li>

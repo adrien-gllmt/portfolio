@@ -17,7 +17,7 @@ const [site, home] = await Promise.all([getSite(lang), getHome(lang)]);
   <p class="intro">{home.hero.intro}</p>
   <div class="actions">
     {site.cv && (
-      <Button href={site.cv} variant="primary">
+      <Button href={site.cv} variant="primary" data-umami-event="CV">
         {home.hero.cvLabel} <span class="pdf">(PDF)</span>
       </Button>
     )}

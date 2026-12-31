@@ -6,6 +6,12 @@ import {
   contactValue,
 } from '@portfolio/shared/contact';
 
+declare global {
+  interface Window {
+    umami?: { track: (event: string) => void };
+  }
+}
+
 type Strings = { sending: string } & Record<ContactField, Partial<Record<ContactError, string>>>;
 
 const check = (field: ContactField, value: string) => contactError(field, contactValue(field, value));
@@ -168,6 +174,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-contact
       if (res.ok && body.ok) {
         form.reset();
         showNotice('sent');
+        window.umami?.track('Message sent');
       } else if (res.status === 400 && body.errors) {
         showErrors(body.errors);
       } else {
