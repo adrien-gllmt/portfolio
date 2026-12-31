@@ -336,7 +336,8 @@ Reach the environment's account as the infra README says (`ssh server`, then
 `dc restart cms`. `sh deploy.sh <environment> site` brings the two copies of the site and the
 preview up to the images already on the server, one at a time; a copy whose image hasn't changed
 keeps running. To restart the site without a gap: `dc restart web-blue`, wait for `dc ps` to show
-it healthy, then `dc restart web-green`.
+it healthy, then `dc restart web-green`. The two copies don't list the requests they get: the
+server's nginx does, and Grafana shows them.
 
 ## Not ready yet
 
